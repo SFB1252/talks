@@ -1,0 +1,200 @@
+---
+title: "High-throughput figures"
+subtitle: "Aggregate before you draw"
+author:
+  - name: "Job Schepens"
+    affiliation:
+      - name: Universität zu Köln
+        department: CRC 1252 Prominence in Language
+        city: Cologne, Germany
+date: "2 December 2026"
+date-format: "D MMMM YYYY"
+ai-assistance: heavy
+format:
+  revealjs:
+    theme: [default, ../../stylesheets/mytheme.scss]
+    logo: ../../logo.png
+    slide-number: true
+    scrollable: true
+    mouse-wheel: true
+    footer: "RDM Workshop Series – SFB 1252 Prominence in Language – Universität zu Köln – AI assistance: heavy"
+    output-file: slides-throughput.html
+    include-in-header: ai-assistance-meta.html
+    transition: none
+    background-transition: none
+    code-overflow: wrap
+    css: ../../stylesheets/slides.css
+    embed-resources: true
+execute:
+  enabled: false
+---
+
+## High-throughput {.smaller}
+
+The problem is not "big data". It is **more marks than a page can draw**:
+
+- 100,000 to 10,000,000 points: gaze samples, formant tracks over a corpus, EEG
+- Rasters: spectrograms, heatmaps, dense maps
+- The browser stalls before the data become interesting
+
+The rule is always the same: **aggregate before you draw**, and report the
+aggregation.
+
+---
+
+## The data {.smaller}
+
+::: {.columns}
+::: {.column width="55%"}
+**Audio (real):** 30 s of *Alice's Adventures in Wonderland*, LibriVox,
+public domain.
+
+- 16 kHz, mono, 480,000 samples
+- `data/wonderland_excerpt.wav`
+- The full chapter is about 15 million frames at 24 kHz
+
+**Cloud (resampled):** 1.2 million points from the 1,659 open lexical-decision
+trials, with jitter. Manufactured for scale, labelled as such: the density
+problem is real, the points are not new observations.
+:::
+::: {.column width="45%"}
+![](figures/through-naive-scatter.png){fig-alt="Waveform of 480,000 audio samples drawn as individual points" width="100%"}
+:::
+:::
+
+---
+
+## 480,000 marks still work here {.smaller}
+
+![](figures/through-naive-scatter.png){fig-alt="Waveform of 480,000 audio samples drawn as individual points" width="85%"}
+
+The waveform is a **one-dimensional trace**: most pixels stay empty, so a
+scatter survives. The failure comes with dense two-dimensional clouds, where
+every mark lands on top of another.
+
+---
+
+## 1.2 million marks, one colour {.smaller}
+
+![](figures/through-overplot-naive.png){fig-alt="1.2 million points drawn in one colour, saturating the plot" width="70%"}
+
+Every mark is the same faint colour. The cloud saturates, the tails disappear,
+and **density is invisible**: you cannot tell 10 points from 10,000. Alpha
+blending does not fix this; it just changes the shade of the smear.
+
+---
+
+## Datashader: count becomes colour {.smaller}
+
+![](figures/through-datashade-400.png){fig-alt="Datashader raster at 400 by 300 pixels" width="70%"}
+
+Datashader aggregates points into a pixel grid, then maps the **count** to a
+colour ramp. The image is a histogram with axes. At 400 × 300 the grid has
+120,000 pixels for 1.2 million points: ten points per pixel on average.
+
+---
+
+## The pixel grid is a choice {.smaller}
+
+::: {.columns}
+::: {.column width="50%"}
+![](figures/through-datashade-400.png){fig-alt="Datashader raster at 400 by 300 pixels" width="100%"}
+
+400 × 300: fast, blocky, sparse cells merge
+:::
+::: {.column width="50%"}
+![](figures/through-datashade-1200.png){fig-alt="Datashader raster at 1200 by 900 pixels" width="100%"}
+
+1200 × 900: sharper, slower, singletons reappear
+:::
+:::
+
+Report the raster size with the figure. A density plot at an unstated
+resolution is a claim without a units line.
+
+---
+
+## A spectrogram is already a raster {.smaller}
+
+![](figures/through-spectrogram-256.png){fig-alt="Spectrogram with a 256-sample window" width="85%"}
+
+480,000 samples become about **one million time-frequency cells**. The
+plotting question is not "how do I draw a million marks?" It is colour scale,
+dynamic range, and resolution.
+
+---
+
+## The window is a trade-off {.smaller}
+
+![](figures/through-spectrogram-1024.png){fig-alt="Spectrogram with a 1024-sample window" width="85%"}
+
+- Short window (256): time is sharp, frequency is smeared
+- Long window (1024): harmonics separate, time is smeared
+- No window is "correct"; the signal decides
+
+---
+
+## Colour scale is a statistic {.smaller}
+
+![](figures/through-spectrogram-scale.png){fig-alt="Spectrogram with linear magnitude and decibel colour scales" width="92%"}
+
+On a linear scale, everything above 1 kHz is black. In decibels, the same data
+show the harmonics and the noise floor. The transformation is not decoration;
+it decides what the reader can see.
+
+---
+
+## Phonetics at scale {.smaller}
+
+- **Formant tracks:** one point per frame per token; aggregate by speaker
+  before plotting, or the speaker with the most tokens wins.
+- **F0:** octave jumps and missing frames are data, not noise to smooth away.
+- **Forced alignment:** TextGrid intervals become a tidy table; plot
+  durations, not screenshots.
+- **Tools:** Datashader + Bokeh/HoloViews/Panel for exploration; `emuR`,
+  `wrassp`, `praatpicture` for the domain layer.
+
+---
+
+## When the browser is the bottleneck {.smaller}
+
+- **`deck.gl`** renders millions of spatial points on the GPU, with layers for
+  scatter, arcs, and heatmaps.
+- **WebGPU** is the newer GPU API behind deck.gl's and Three.js's backends; it
+  can also aggregate on the GPU.
+- Browser support still varies by platform. Treat WebGPU as an exploration
+  tool, not a submission format.
+- For a paper, the GPU produces the picture; the raster or vector export is
+  what gets archived.
+
+---
+
+## Quarto: rasters survive the PDF {.smaller}
+
+| Output | Raster figure | GPU / WebGL |
+| --- | --- | --- |
+| HTML | image or canvas | interactive |
+| PDF | image | not rendered |
+
+Export a static raster at the final size, keep the code that produced it, and
+state the resolution. The interactive version is the supplement.
+
+---
+
+## Hands-on (10 minutes) {.smaller}
+
+1. Load `data/wonderland_excerpt.wav`.
+2. Draw the waveform two ways: every sample, then a 1000-bin envelope.
+3. Compute a spectrogram with two window sizes.
+4. Change the colour scale from linear to dB.
+5. Write one sentence that states the resolution and the window.
+
+---
+
+## Takeaways {.smaller}
+
+- Mark count is not the only variable; **density** is what breaks a scatter.
+- Aggregate first, then map count to colour.
+- The pixel grid, the window, and the colour scale are analysis decisions.
+- Interactive scale is for exploration; the paper gets a static raster.
+- If the figure cannot state its resolution, it cannot be reproduced.

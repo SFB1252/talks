@@ -1,0 +1,6 @@
+figures/
+__pycache__/
+.quarto/
+
+/.quarto/
+**/*.quarto_ipynb

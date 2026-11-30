@@ -1,0 +1,241 @@
+---
+title: "Exploration"
+subtitle: "Many views, fast, thrown away"
+author:
+  - name: "Job Schepens"
+    affiliation:
+      - name: Universität zu Köln
+        department: CRC 1252 Prominence in Language
+        city: Cologne, Germany
+date: "2 December 2026"
+date-format: "D MMMM YYYY"
+ai-assistance: heavy
+format:
+  revealjs:
+    theme: [default, ../../stylesheets/mytheme.scss]
+    logo: ../../logo.png
+    slide-number: true
+    scrollable: true
+    mouse-wheel: true
+    footer: "RDM Workshop Series – SFB 1252 Prominence in Language – Universität zu Köln – AI assistance: heavy"
+    output-file: slides-exploration.html
+    include-in-header: ai-assistance-meta.html
+    transition: none
+    background-transition: none
+    code-overflow: wrap
+    css: ../../stylesheets/slides.css
+    embed-resources: true
+execute:
+  enabled: false
+---
+
+## Exploration {.smaller}
+
+The exploration contract:
+
+- **Many views, fast.** The goal is to find the pattern, not to keep the chart.
+- **Defaults are hypotheses.** A smoother, a bin width, or a CI is a claim
+  about the data until you check it.
+- **Nothing here goes in the paper unchanged.** Exploration produces the
+  question and the effect size, not the final figure.
+
+This deck: one real reading dataset, four tools, and the traps that survive
+into the manuscript.
+
+---
+
+## The data: lexical decision {.smaller}
+
+- 1,659 trials, 21 subjects, 79 words
+- RT in log milliseconds; frequency in log Hz
+- Source: `languageR::lexdec`, redistributed as `data/lexdec.csv`
+- Question: **how much does word frequency buy you?**
+
+The dataset is small enough to see every trial and rich enough to show every
+exploration problem: repeated measures, a skewed outcome, and a predictor that
+is correlated with length and class.
+
+---
+
+## First look: the outcome is skewed {.smaller}
+
+![](figures/explore-dist.png){fig-alt="Histograms of reaction time in milliseconds and on the log scale" width="88%"}
+
+Median RT is **570 ms**; the right tail runs past 1,400 ms. On the log scale
+the distribution is nearly symmetric. That transformation is an analysis
+decision, not a cosmetic one: it changes the model, the residuals, and the
+interval.
+
+---
+
+## Defaults decide what you see {.smaller}
+
+- **Bin width** changes the shape: 20 bins hides the tail, 80 bins invents
+  spikes.
+- **KDE bandwidth** smooths the same tail away.
+- **Colour** by subject and the plot becomes 21 overlapping clouds.
+- **Smoothing** is a model: `geom_smooth()` fits one, and the default is not
+  neutral.
+- **Sorting** categories by value turns a table into a finding.
+
+::: {.callout-note}
+Every default is a defensible choice for exploration and a liability in a
+caption. Write down the ones you change.
+:::
+
+---
+
+## The frequency effect, per subject {.smaller}
+
+![](figures/explore-spaghetti.png){fig-alt="Reaction time against word frequency with per-subject regression lines" width="82%"}
+
+Thin lines are per-subject OLS fits; the thick line is the pooled slope. Most
+subjects slope the same way, which is stronger evidence than a single pooled
+*p*-value. The outliers at the top are real trials, not errors: 1,659 trials,
+no trimming yet.
+
+---
+
+## The unit of analysis decides the interval {.smaller}
+
+::: {.columns}
+::: {.column width="52%"}
+![](figures/explore-units.png){fig-alt="High-minus-low frequency reaction time with trial-level and subject-level 95 percent intervals" width="100%"}
+:::
+::: {.column width="48%"}
+High-frequency words are about **83 ms faster**.
+
+The 95% interval is:
+
+- **±16.1 ms** if the unit is the trial
+- **±27.5 ms** if the unit is the subject
+
+Both are computed correctly. Only one answers "would this replicate with new
+subjects?" The mixed model in Workshop 27 is the formal version of this
+question.
+:::
+:::
+
+---
+
+## Plotly: hover is a reading aid {.smaller}
+
+```python
+import plotly.express as px
+
+fig = px.scatter(
+    df, x="Frequency", y="RT_ms", color="Class",
+    hover_data=["Word", "Subject"],
+)
+fig.show()
+```
+
+- Hover answers "which word is that?" without adding labels to the figure.
+- Linked views (select, filter, zoom) are exploration, not evidence.
+- The HTML file is the record; the PNG is the fallback.
+
+Live example: [lexdec-plotly.html](widgets/lexdec-plotly.html)
+
+---
+
+## Lets-Plot: the same grammar, another engine {.smaller}
+
+::: {.columns}
+::: {.column width="55%"}
+![](figures/explore-letsplot.png){fig-alt="Scatter of reaction time against frequency in Lets-Plot" width="100%"}
+:::
+::: {.column width="45%"}
+```python
+from lets_plot import *
+
+ggplot(df, aes("Frequency", "RT_ms", color="Class")) + \
+  geom_point(alpha=.45) + \
+  geom_smooth(method="lm", se=False)
+```
+
+- ggplot2 semantics without R
+- Static PNG and interactive HTML from one spec
+- Different defaults again: legend, grid, fonts, colour order
+:::
+:::
+
+---
+
+## Bokeh: linked brushing, then Datashader {.smaller}
+
+- Bokeh's strength is **shared data sources**: select in one panel, the other
+  panels update.
+- It ships a server and a standalone HTML file; the server is not a figure.
+- Past ~10^5 marks, pair Bokeh with **Datashader** instead of drawing every
+  point.
+- The deck's high-throughput section picks this up.
+
+Live example: [lexdec-bokeh.html](widgets/lexdec-bokeh.html)
+
+::: {.callout-note}
+If the result must be archived, export a static image or a self-contained HTML
+file. "It ran in a server last year" is not a replication package.
+:::
+
+---
+
+## No-code tools: when they are the right answer {.smaller}
+
+| Tool | Fast for | Archive cost |
+| --- | --- | --- |
+| Datawrapper | polished charts for the web | high |
+| RAWGraphs | unusual chart types from pasted data | high |
+| Gephi | network layout and exploration | high |
+| Tableau / Power BI | institutional dashboards | high |
+
+They are faster than code when the figure is one-off, the data are small, and
+the audience is the web. Archive the input data, the project file, the tool
+version, and the settings you clicked.
+
+---
+
+## Traps that survive into the manuscript {.smaller}
+
+- **Overplotting** hides density; jitter and alpha are not a fix.
+- **Smoothers** extrapolate beyond the data and hide the sparse ends.
+- **Default intervals** answer the trial question, not the subject question.
+- **The garden of forking paths**: ten views, one reported, no record of the
+  other nine.
+- **Interactive-only evidence**: a finding that exists only in a hover state
+  cannot be reviewed.
+
+---
+
+## Quarto: widgets in HTML, static in PDF {.smaller}
+
+| Tool | HTML | PDF |
+| --- | --- | --- |
+| matplotlib / seaborn / plotnine | image | image |
+| plotly | widget | static via Kaleido + Chrome |
+| Altair | widget | static via `vl-convert` |
+| Bokeh | widget | static export needed |
+| Observable Plot via OJS | interactive | not rendered |
+
+Include the widget only in HTML (`content-visible when-format="html"`) and keep
+the static figure as the paper version.
+
+---
+
+## Hands-on (10 minutes) {.smaller}
+
+1. Load `data/lexdec.csv`.
+2. Make three views: distribution, frequency effect, and one view split by
+   subject.
+3. Change a default in each and write down what changed.
+4. Compute the high/low frequency contrast with two intervals.
+5. Decide which view, if any, deserves a confirmatory test.
+
+---
+
+## Takeaways {.smaller}
+
+- Exploration is for finding the pattern; the paper figure is a separate job.
+- Defaults are hypotheses: bin width, smoothing, colour, interval.
+- The unit of analysis changes the interval, not just the standard error.
+- No-code tools trade archive cost for speed; budget for it.
+- Keep the widget as a supplement, never as the only evidence.

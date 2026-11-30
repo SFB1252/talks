@@ -1,0 +1,241 @@
+---
+title: "Static figures"
+subtitle: "One claim, exported and archived"
+author:
+  - name: "Job Schepens"
+    affiliation:
+      - name: Universität zu Köln
+        department: CRC 1252 Prominence in Language
+        city: Cologne, Germany
+date: "2 December 2026"
+date-format: "D MMMM YYYY"
+ai-assistance: heavy
+format:
+  revealjs:
+    theme: [default, ../../stylesheets/mytheme.scss]
+    logo: ../../logo.png
+    slide-number: true
+    scrollable: true
+    mouse-wheel: true
+    footer: "RDM Workshop Series – SFB 1252 Prominence in Language – Universität zu Köln – AI assistance: heavy"
+    output-file: slides-static.html
+    include-in-header: ai-assistance-meta.html
+    transition: none
+    background-transition: none
+    code-overflow: wrap
+    css: ../../stylesheets/slides.css
+    embed-resources: true
+execute:
+  enabled: false
+---
+
+## Static figures {.smaller}
+
+Three modes, one question each:
+
+| Mode | Question | Defaults |
+| --- | --- | --- |
+| **Static** | What is the claim, and can it be rebuilt? | `ggplot2`, `plotnine`, `matplotlib` + SciencePlots, TikZ |
+| Exploration | What is in the data? | `seaborn`, Lets-Plot, `plotly`, Altair, Bokeh |
+| High-throughput | What does the whole dataset look like? | Datashader, `deck.gl`, rasters |
+
+This deck: the static contract, one real dataset, three idioms, and the
+export path.
+
+---
+
+## The static contract {.smaller}
+
+A static figure has three jobs:
+
+1. **Make one claim** that the caption can state in a sentence.
+2. **Export** as vector where the reader will zoom or print it.
+3. **Rebuild** from the repository, by someone who is not you.
+
+If the figure fails the third job, it is a picture, not a result.
+
+::: {.callout-note}
+The test is not "does it look good on my screen?" It is "does it survive the
+journal's typesetting, the reader's PDF, and your co-author's laptop?"
+:::
+
+---
+
+## The data: Ohio vowels {.smaller}
+
+::: {.columns}
+::: {.column width="55%"}
+- 447 vowel tokens, 2 speakers, 25 vowel classes
+- F1, F2, F3 measured per token
+- Source: `vowels::ohiovowels`, redistributed as `data/ohiovowels.csv`
+- Question: **do two speakers share a vowel space?**
+:::
+::: {.column width="45%"}
+![](figures/static-raw.png){fig-alt="Raw F1 and F2 formants for two speakers, with 68 percent ellipses" width="100%"}
+:::
+:::
+
+---
+
+## Raw formants separate the speakers {.smaller}
+
+![](figures/static-raw.png){fig-alt="Raw F1 and F2 formants for two speakers, with 68 percent ellipses" width="78%"}
+
+Speaker means differ by **93 Hz (F1)** and **329 Hz (F2)**. The ellipses barely
+overlap. A plot of "the vowel space" that ignores speaker is a plot of two
+people, not of vowels.
+
+---
+
+## Lobanov normalisation collapses them {.smaller}
+
+![](figures/static-normalized.png){fig-alt="Lobanov-normalised formants for the same two speakers" width="78%"}
+
+Each formant is z-scored **within speaker** before plotting. Now the ellipses
+coincide, and the cost is explicit: between-speaker variation is gone. That is
+a decision to defend in the methods, not a default to inherit.
+
+---
+
+## The same figure in ggplot2
+
+```r
+ggplot(ohio, aes(F2z, F1z, colour = speaker)) +
+  geom_point(alpha = 0.55, size = 1.4) +
+  stat_ellipse(level = 0.68) +
+  scale_x_reverse() + scale_y_reverse() +
+  labs(x = "F2 (z)", y = "F1 (z)") +
+  theme_minimal(base_family = "Albert Sans")
+```
+
+The grammar states the mapping, the geom, and the scales. Normalisation happened
+before the plot, in the data frame, where it can be checked.
+
+---
+
+## The same figure in plotnine {.smaller}
+
+::: {.columns}
+::: {.column width="52%"}
+```python
+(ggplot(df, aes("F2z", "F1z", colour="speaker"))
+ + geom_point(alpha=.55, size=1.4)
+ + stat_ellipse(level=.68)
+ + scale_x_reverse() + scale_y_reverse()
+ + labs(x="F2 (z)", y="F1 (z)")
+ + theme_minimal(base_family="Albert Sans"))
+```
+
+Same grammar, different defaults: theme, colour cycle, legend title, font
+resolution.
+:::
+::: {.column width="48%"}
+![](figures/static-plotnine.png){fig-alt="The normalised vowel plot rendered in plotnine" width="100%"}
+:::
+:::
+
+---
+
+## The same figure in matplotlib + SciencePlots {.smaller}
+
+::: {.columns}
+::: {.column width="52%"}
+```python
+import scienceplots
+plt.style.use(["science", "no-latex"])
+
+fig, ax = plt.subplots()
+ax.scatter(f2z, f1z, s=9, alpha=.55)
+ax.invert_xaxis(); ax.invert_yaxis()
+```
+
+There is no statistical layer and no grammar: you compute the means and
+intervals, then place them. SciencePlots supplies the journal typography, not
+the plotting decisions.
+:::
+::: {.column width="48%"}
+![](figures/static-science.png){fig-alt="The normalised vowel plot with the SciencePlots journal style" width="100%"}
+:::
+:::
+
+---
+
+## What changed, what did not {.smaller}
+
+| Decision | ggplot2 | plotnine | matplotlib + SciencePlots |
+| --- | --- | --- | --- |
+| Mapping | `aes()` | `aes()` | explicit arrays |
+| Statistical layer | `stat_ellipse()` | `stat_ellipse()` | manual covariance |
+| Default theme | grey panel | minimal | journal style |
+| Colour order | manual | manual | manual |
+| Export | `ggsave()` | `save()` | `savefig()` |
+| **The claim** | same | same | same |
+
+The tool changed the code and the defaults. It did not change the normalisation,
+the unit, or the interval.
+
+---
+
+## Export is part of the figure {.smaller}
+
+- **Vector first:** SVG or PDF for anything a reader may zoom.
+- **PNG at final size:** 300 dpi is a floor, not a target; size in millimetres.
+- **Fonts:** embed them (`svglite`, `cairo_pdf`) and test IPA glyphs.
+- **Colour:** check a colour-blind-safe palette and a greyscale print.
+- **Caption:** state *n*, the unit, and what the interval is.
+- **One script:** both panels, one seed, `sessionInfo()` in the repository.
+
+::: {.callout-warning}
+Open the PDF at 400% before you send it. Clipping and font substitution are
+invisible at screen size.
+:::
+
+---
+
+## Assembly and archive {.smaller}
+
+- **Compose in code** where you can: `patchwork` for panels, `cowplot` for
+  labels, `grid` for insets.
+- **Inkscape is legitimate** for fixing one label. Record what you changed and
+  keep the pre-edit SVG.
+- **Name the figure after its claim**, not after the file that produced it.
+- **Ship the data and the script** next to the manuscript, not only the PDF.
+
+A figure that needs three packages to rebuild is easier to defend than one
+that needs thirteen.
+
+---
+
+## Quarto: static survives the PDF {.smaller}
+
+| Output | Static figure | Widget |
+| --- | --- | --- |
+| HTML | image | interactive |
+| PDF | image | not rendered |
+
+- The same `.qmd` renders both; include the widget only in HTML with
+  `content-visible when-format="html"`.
+- `embed-resources: true` keeps the HTML self-contained.
+- Static figures are the ones that reach the paper, the printer, and the
+  replication package.
+
+---
+
+## Hands-on (10 minutes) {.smaller}
+
+1. Open `data/ohiovowels.csv`.
+2. Change **one** decision: colour by vowel class, facet by speaker, or use
+   F3 instead of F2.
+3. Export an SVG and a 300 dpi PNG.
+4. Check the SVG at 400%: are the fonts embedded, are the labels clipped?
+5. Write one caption sentence with *n*, the unit, and the interval.
+
+---
+
+## Takeaways {.smaller}
+
+- The grammar is portable; the **decisions** are what you have to defend.
+- Normalisation is analysis, not styling: do it in the data frame.
+- Style packs change typography, not statistics.
+- Vector output and embedded fonts are part of reproducibility.
+- If the figure cannot be rebuilt from the repository, it is not finished.
