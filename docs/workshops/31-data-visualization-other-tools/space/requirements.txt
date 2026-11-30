@@ -1,0 +1,4 @@
+gradio==5.50.0
+pandas
+matplotlib
+numpy
