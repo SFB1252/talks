@@ -248,8 +248,6 @@ The loop is the grammar written out: subset by speaker, map `F2z` to x and
 extension — the SVG is what the journal zooms into, the PNG is what goes into
 the slides. Nothing is implicit, so nothing is silently wrong.
 
-
-
 ---
 
 ## What changed, what did not {.smaller}
@@ -257,7 +255,7 @@ the slides. Nothing is implicit, so nothing is silently wrong.
 | Decision | ggplot2 | plotnine | matplotlib + SciencePlots |
 | --- | --- | --- | --- |
 | Mapping | `aes()` | `aes()` | explicit arrays |
-| Statistical layer | `stat_ellipse()` | `stat_ellipse()` | manual covariance |
+| Statistical layer | `stat_ellipse()` | `stat_ellipse()` | covariance + χ² radius |
 | Default theme | grey panel | minimal | journal style |
 | Colour order | manual | manual | manual |
 | Export | `ggsave()` | `save()` | `savefig()` |

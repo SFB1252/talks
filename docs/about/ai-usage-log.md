@@ -91,8 +91,8 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   section to the workshop page and a "Where the app runs" slide to the
   exploration deck, summarising static, WASM, and server deployment and the
   University of Cologne services (ITCC, DCH, JupyterHub.nrw, git.nrw). It then
-  built and locally tested a Gradio app destined for Hugging Face Spaces,
-  checked the Spaces authentication requirement, and checked the public
+  built a Gradio app, deployed it to the `jobsch/vis` Space, uploaded the
+  analysis notebook to the UoC JupyterHub, and checked the public
   JupyterHub.nrw access list (the University of Cologne runs its own
   `uni-koeln.jupyterhub.nrw` instance and hub token).
 - **What a human did:** The author is the named speaker and is responsible for
@@ -119,13 +119,14 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   catalogue; availability and terms should be reconfirmed before the session.
   The Gradio app was served locally, deployed to `jobsch/vis`, and checked at
   <https://jobsch-vis.hf.space> (Space stage RUNNING, public URL 200, live page
-  screenshotted). On JupyterHub.nrw the hub API, server status, kernels, and
-  file upload were verified with a hub token; the kernel websocket redirects to
-  OIDC, so remote execution was not possible, but the notebook was uploaded.
-  The public JupyterHub.nrw access list covers nine NRW universities; the UoC
-  subdomain is a separate instance and does work with a UoC hub token for the
-  REST API. No browser-based layout check was possible in this environment,
-  so the author should open each deck once before the session. Quarto export
+  screenshotted; selecting "plant" reduced the table to 735 trials). On
+  JupyterHub.nrw the hub API, server status, kernels, and file upload were
+  verified with a hub token; the kernel websocket redirects to OIDC, so remote
+  execution was not possible, but the notebook was uploaded. The public
+  JupyterHub.nrw access list covers nine NRW universities; the UoC subdomain is
+  a separate instance and does work with a UoC hub token for the REST API. No
+  browser-based layout check of the reveal.js decks was possible in this
+  environment, so the author should open each deck once before the session. Quarto export
   behaviour was checked against the Quarto documentation (Observable JS,
   Jupyter widgets, and the absence of general interactivity in PDF). Each
   external link was requested once on 30 November 2026 and returned 200. The CI
