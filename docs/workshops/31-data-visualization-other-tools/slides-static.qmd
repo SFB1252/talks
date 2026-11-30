@@ -139,24 +139,116 @@ resolution.
 ## The same figure in matplotlib + SciencePlots {.smaller}
 
 ::: {.columns}
-::: {.column width="52%"}
-```python
-import scienceplots
-plt.style.use(["science", "no-latex"])
-
-fig, ax = plt.subplots()
-ax.scatter(f2z, f1z, s=9, alpha=.55)
-ax.invert_xaxis(); ax.invert_yaxis()
-```
-
-There is no statistical layer and no grammar: you compute the means and
-intervals, then place them. SciencePlots supplies the journal typography, not
-the plotting decisions.
-:::
 ::: {.column width="48%"}
 ![](figures/static-science.png){fig-alt="The normalised vowel plot with the SciencePlots journal style" width="100%"}
 :::
+::: {.column width="52%"}
+The style pack supplies the last row, and only the last row:
+
+| Job | ggplot2 | matplotlib |
+| --- | --- | --- |
+| Map data | `aes()` | arrays you pass |
+| Statistics | `stat_ellipse()` | covariance you compute |
+| Style | `theme_minimal()` | `plt.style.use()` |
+| Labels | `labs()` | `set_xlabel()` |
+| Export | `ggsave()` | `savefig()` |
 :::
+:::
+
+SciencePlots changes the typography. Every plotting *decision* stays in your
+script, where the next reader can find it.
+
+---
+
+## Step 1: normalise in the data frame {.smaller}
+
+```python
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.patches import Ellipse
+
+UZK_BLUE, UZK_CORAL, UZK_MUTED = "#005176", "#ea564f", "#547685"
+SPEAKERS = ["JOHG09", "OHDMTV_M"]
+COLORS = dict(zip(SPEAKERS, [UZK_BLUE, UZK_CORAL]))
+
+
+def load_normalised(path="data/ohiovowels.csv"):
+    """Lobanov: z-score F1 and F2 within each speaker."""
+    df = pd.read_csv(path)
+    for col in ("F1", "F2"):
+        df[f"{col}z"] = df.groupby("speaker")[col].transform(
+            lambda s: (s - s.mean()) / s.std(ddof=1)
+        )
+    df["speaker"] = pd.Categorical(df["speaker"], categories=SPEAKERS)
+    return df
+```
+
+`F2z` and `F1z` are not in the CSV: they are created here, one mean and SD per
+speaker, before a figure exists. That is the Lobanov step — analysis, not
+styling, so it belongs where it can be inspected and tested.
+
+---
+
+## Step 2: the style and the interval {.smaller}
+
+```python
+import scienceplots  # noqa: F401  (registers the styles)
+
+mpl.rcParams.update(mpl.rcParamsDefault)  # do not inherit a previous figure
+plt.style.use(["science", "no-latex"])
+mpl.rcParams["text.usetex"] = False
+
+
+def add_ellipse(ax, x, y, color, level=0.68):
+    cov = np.cov(x, y)
+    vals, vecs = np.linalg.eigh(cov)
+    order = vals.argsort()[::-1]
+    vals, vecs = vals[order], vecs[:, order]
+    angle = np.degrees(np.arctan2(*vecs[:, 0][::-1]))
+    scale = np.sqrt(-2.0 * np.log(1.0 - level))  # chi2.ppf(level, df=2)
+    width, height = 2 * scale * np.sqrt(vals)
+    ax.add_patch(Ellipse((x.mean(), y.mean()), width, height,
+                         angle=angle, fill=False,
+                         edgecolor=color, linewidth=1.0))
+```
+
+The style is **global state**: it changes every later figure in the kernel, so
+reset to defaults first. The ellipse is the statistical layer you now write
+yourself. The scale `sqrt(-2 log(1 - level))` is the chi-square radius for 2 df:
+**1.51** at 68%, **1.0** for the 1-SD ellipse, which covers only ~39% of the
+cloud.
+
+---
+
+## Step 3: draw and export {.smaller}
+
+```python
+df = load_normalised()
+fig, ax = plt.subplots(figsize=(5.2, 4.2), dpi=220)
+for speaker in SPEAKERS:
+    part = df[df["speaker"] == speaker]
+    ax.scatter(part["F2z"], part["F1z"], s=9, alpha=.55,
+               color=COLORS[speaker], linewidths=0, label=speaker)
+    add_ellipse(ax, part["F2z"].to_numpy(),
+                part["F1z"].to_numpy(), COLORS[speaker])
+
+ax.invert_xaxis(); ax.invert_yaxis()
+ax.set_xlabel("F2 (z)"); ax.set_ylabel("F1 (z)")
+ax.set_title("Same data, journal style", loc="left", fontweight="bold")
+ax.legend(frameon=False, loc="lower left")
+fig.tight_layout()
+for ext in ("svg", "png"):
+    fig.savefig(f"figures/static-science.{ext}")
+```
+
+The loop is the grammar written out: subset by speaker, map `F2z` to x and
+`F1z` to y, then choose size, alpha, colour, label. `savefig` runs once per
+extension — the SVG is what the journal zooms into, the PNG is what goes into
+the slides. Nothing is implicit, so nothing is silently wrong.
+
+
 
 ---
 

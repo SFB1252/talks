@@ -221,6 +221,19 @@ the static figure as the paper version.
 
 ---
 
+## Where the app runs {.smaller}
+
+| Model | Examples | Needs |
+| --- | --- | --- |
+| Static | GitHub/GitLab Pages, Quarto HTML, Observable Framework | a file host |
+| WASM in the browser | `shinylive`, `stlite`, marimo, JupyterLite | no server; a larger download |
+| Server | Shiny, Dash, Streamlit, Panel, Bokeh server | a process, updates, backups |
+
+At U Cologne: ITCC webspace (PHP), DCH hosting (static, dynamic, Compose),
+git.nrw Pages (static). JupyterHub.nrw is listed by C³RDM, but its current
+access list does not include UoC. Confirm support and lifetime before
+promising anyone a URL.
+
 ## Hands-on (10 minutes) {.smaller}
 
 1. Load `data/lexdec.csv`.

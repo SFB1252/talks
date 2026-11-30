@@ -1,6 +1,7 @@
 figures/
 __pycache__/
 .quarto/
+jupyterhub/output/
 
 /.quarto/
 **/*.quarto_ipynb

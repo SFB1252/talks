@@ -58,7 +58,9 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   their rendered HTML; the scripts in `scripts/` (the data preparation, audio
   excerpt, three figure generators, and `other-tools-demo.py`); `data/README.md`
   and the files in `data/`; the two files in `widgets/`; `examples/index.html`
-  and the vendored libraries in `examples/vendor/`; the shared
+  and the vendored libraries in `examples/vendor/`; the Gradio app and
+  deployment helper in `space/`; the JupyterHub client, notebook, and uploader
+  in `jupyterhub/`; the shared
   `docs/stylesheets/slides.css`; the `css:` line in the three Workshop 30
   decks that now use it; and the workshop numbering in
   `docs/agenda/winter-2026-27-schedule.md`.
@@ -85,7 +87,14 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   and Workshop 31 decks. It also built a static-hosted examples page
   (`examples/index.html`) that draws the lexical-decision data with Observable
   Plot, D3, Vega-Lite, and ECharts, embeds the Plotly and Bokeh widgets, and
-  vendors the browser libraries for offline use.
+  vendors the browser libraries for offline use. It also added a hosting
+  section to the workshop page and a "Where the app runs" slide to the
+  exploration deck, summarising static, WASM, and server deployment and the
+  University of Cologne services (ITCC, DCH, JupyterHub.nrw, git.nrw). It then
+  built and locally tested a Gradio app destined for Hugging Face Spaces,
+  checked the Spaces authentication requirement, and checked the public
+  JupyterHub.nrw access list (the University of Cologne runs its own
+  `uni-koeln.jupyterhub.nrw` instance and hub token).
 - **What a human did:** The author is the named speaker and is responsible for
   the published material. <!-- TODO: describe the review and the substantive
   edits actually made (for example, reordering the session plan, changing the
@@ -104,7 +113,18 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   re-rendered because their R chunks need packages that are not installed
   here. The examples page was served locally and checked with Playwright:
   1,659 Plot dots, 7 D3 bars, 2 canvases, 2 iframes, and no console or request
-  errors. No browser-based layout check was possible in this environment,
+  errors. The University of Cologne hosting statements were checked on
+  30 November 2026 against the ITCC web-projects page, the DCH
+  resource-support page, JupyterHub.nrw, git.nrw, and the C³RDM service
+  catalogue; availability and terms should be reconfirmed before the session.
+  The Gradio app was served locally, deployed to `jobsch/vis`, and checked at
+  <https://jobsch-vis.hf.space> (Space stage RUNNING, public URL 200, live page
+  screenshotted). On JupyterHub.nrw the hub API, server status, kernels, and
+  file upload were verified with a hub token; the kernel websocket redirects to
+  OIDC, so remote execution was not possible, but the notebook was uploaded.
+  The public JupyterHub.nrw access list covers nine NRW universities; the UoC
+  subdomain is a separate instance and does work with a UoC hub token for the
+  REST API. No browser-based layout check was possible in this environment,
   so the author should open each deck once before the session. Quarto export
   behaviour was checked against the Quarto documentation (Observable JS,
   Jupyter widgets, and the absence of general interactivity in PDF). Each

@@ -98,13 +98,26 @@ def plot_plotnine(df: pd.DataFrame) -> None:
         print(f"Wrote {path.relative_to(WORKSHOP)}")
 
 
-def add_ellipse(ax: plt.Axes, x: np.ndarray, y: np.ndarray, color: str) -> None:
+def add_ellipse(
+    ax: plt.Axes,
+    x: np.ndarray,
+    y: np.ndarray,
+    color: str,
+    level: float = 0.68,
+) -> None:
+    """Draw the `level` ellipse of a bivariate normal, as stat_ellipse() does.
+
+    For two degrees of freedom the chi-square quantile has a closed form,
+    so no scipy import is needed: ppf(p, 2) = -2 * log(1 - p).
+    """
     cov = np.cov(x, y)
     vals, vecs = np.linalg.eigh(cov)
     order = vals.argsort()[::-1]
     vals, vecs = vals[order], vecs[:, order]
     angle = np.degrees(np.arctan2(*vecs[:, 0][::-1]))
-    width, height = 2 * np.sqrt(vals)
+    # 0.68 -> scale 1.51; the 1-SD ellipse (scale 1) covers only ~39%.
+    scale = np.sqrt(-2.0 * np.log(1.0 - level))
+    width, height = 2 * scale * np.sqrt(vals)
     ax.add_patch(
         Ellipse(
             (x.mean(), y.mean()),

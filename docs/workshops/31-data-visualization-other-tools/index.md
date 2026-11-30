@@ -352,6 +352,53 @@ Rules that save time:
 4. **Self-contained HTML.** `embed-resources: true` (as in the Workshop 30
    decks) keeps a page working when the folder moves.
 
+## Hosting: where the figure or app runs
+
+A static figure needs a file host. An interactive app needs a runtime, and
+that is the decision that rules out most free options:
+
+| Need                   | Options                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Server-side Python app | Dash, Streamlit, Panel, Shiny for Python, Solara, NiceGUI, Gradio, Voila, FastAPI + HTMX                              |
+| Server-side R app      | Shiny (Shiny Server or Posit Connect), `plumber`                                                                      |
+| No server at all       | `shinylive`, `stlite`, marimo WASM, JupyterLite/Pyodide, Observable Framework, Quarto dashboards + OJS, Vega-Lite, D3 |
+| Hosted for you         | Hugging Face Spaces, shinyapps.io, Posit Connect Cloud, Streamlit Community Cloud, Binder, Codespaces                 |
+| University             | DCH hosting, ITCC webspace, JupyterHub.nrw, git.nrw Pages                                                             |
+
+**At the University of Cologne** (verify before relying on any of these):
+
+- **[ITCC web projects](https://itcc.uni-koeln.de/en/services/internet-access-web/web-projects)**
+  — webspace with PHP and MariaDB. Good for static or PHP sites, not for a
+  Shiny or Bokeh server.
+- **[DCH resource support](https://dch.phil-fak.uni-koeln.de/fdm-services-uebersicht/ressourcenbetreuung)**
+  — static and dynamic web hosting (Perl, PHP, **Python**, MySQL/MariaDB) and
+  Compose-stack deployment for more complex applications. The DCH does not
+  promise long-term maintenance after launch, and R/Shiny is not in the
+  dynamic-hosting list; ask about a Compose stack.
+- **[JupyterHub.nrw](https://jupyterhub.nrw/)** — multi-user notebooks for
+  research and teaching. It is listed in the
+  [C³RDM service catalogue](https://fdm.uni-koeln.de/en/rdm-services/service-catalogue),
+  but its current access list covers nine NRW universities and does **not**
+  include Cologne (checked 30 November 2026), so confirm before planning a
+  course around it.
+- **[git.nrw](https://git.nrw/)** — GitLab Ultimate with CI/CD and GitLab
+  Pages (static only). Useful when the repository and the site should stay
+  under a university account.
+- **Sciebo and SoFS** — storage and sharing, not application hosting.
+
+The CRC's own projects usually go through the DCH; the ITCC helpdesk is the
+route for webspace and accounts. Ask early: hosting a live system is a
+project decision, not an afternoon one.
+
+**First trial (30 November 2026).** The UoC JupyterHub accepts a hub token for
+the REST API: server status, kernels (`ir`, `python3`), and file upload work.
+The kernel websocket redirects to the OIDC provider even with the token, so
+notebooks have to be run in the browser; the uploaded
+[`lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb) is on the server.
+The Gradio app is deployed as a public Hugging Face Space
+([jobsch/vis](https://huggingface.co/spaces/jobsch/vis)), live at
+[jobsch-vis.hf.space](https://jobsch-vis.hf.space).
+
 ## Choosing a tool
 
 1. **Will someone else rebuild this figure?** If yes, script it, and keep the
@@ -387,6 +434,12 @@ rebuilt is a liability in a replication package.
 - **Widgets:** [`lexdec-plotly.html`](widgets/lexdec-plotly.html) and
   [`lexdec-bokeh.html`](widgets/lexdec-bokeh.html) — the interactive versions
   used in the exploration deck
+- **Gradio app:** [`space/app.py`](space/app.py) — the same data as a
+  server-side app; live at
+  [jobsch-vis.hf.space](https://jobsch-vis.hf.space), source at
+  [jobsch/vis](https://huggingface.co/spaces/jobsch/vis)
+- **JupyterHub trial:** [`jupyterhub/lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb)
+  — uploaded to the UoC server; open it in the browser and run the cells
 - **Live examples:** [`examples/`](examples/index.html) — the same data drawn
   with Observable Plot, D3, Vega-Lite, ECharts, Plotly, and Bokeh in the
   browser, plus a table of what a static host such as GitHub Pages can run
