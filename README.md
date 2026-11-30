@@ -1,6 +1,6 @@
 # Research Data and Methods Workshop Series
 
-Workshop series of CRC 1252 *Prominence in Language*, University of Cologne.
+Workshop series of CRC 1252 _Prominence in Language_, University of Cologne.
 Ninety-minute sessions on research data, methods, and research software,
 every second Wednesday at 14:00 in the House of Prominence.
 

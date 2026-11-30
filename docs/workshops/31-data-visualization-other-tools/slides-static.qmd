@@ -1,6 +1,6 @@
 ---
 title: "Static figures"
-subtitle: "One claim, exported and archived"
+subtitle: "One message, one file, one rebuild"
 author:
   - name: "Job Schepens"
     affiliation:
@@ -31,7 +31,7 @@ execute:
 
 ## Static figures {.smaller}
 
-Three modes, one question each:
+Three ways to work, three questions:
 
 | Mode | Question | Defaults |
 | --- | --- | --- |
@@ -39,24 +39,25 @@ Three modes, one question each:
 | Exploration | What is in the data? | `seaborn`, Lets-Plot, `plotly`, Altair, Bokeh |
 | High-throughput | What does the whole dataset look like? | Datashader, `deck.gl`, rasters |
 
-This deck: the static contract, one real dataset, three idioms, and the
-export path.
+This deck: what a static figure must do, one real dataset, three ways to draw
+it, and how to export it.
 
 ---
 
-## The static contract {.smaller}
+## What a static figure must do {.smaller}
 
 A static figure has three jobs:
 
-1. **Make one claim** that the caption can state in a sentence.
-2. **Export** as vector where the reader will zoom or print it.
-3. **Rebuild** from the repository, by someone who is not you.
+1. **Make one point** that the caption can state in a sentence.
+2. **Stay sharp** when the reader zooms or prints it. A vector file (SVG or
+   PDF) does; a screenshot does not.
+3. **Be rebuildable** from the repository, by someone who is not you.
 
-If the figure fails the third job, it is a picture, not a result.
+If someone else cannot rebuild it, it is a picture, not a result.
 
 ::: {.callout-note}
-The test is not "does it look good on my screen?" It is "does it survive the
-journal's typesetting, the reader's PDF, and your co-author's laptop?"
+The test is not whether it looks good on your screen. It is whether it survives
+the journal's layout, the reader's PDF, and your co-author's laptop.
 :::
 
 ---
@@ -91,9 +92,10 @@ people, not of vowels.
 
 ![](figures/static-normalized.png){fig-alt="Lobanov-normalised formants for the same two speakers" width="78%"}
 
-Each formant is z-scored **within speaker** before plotting. Now the ellipses
-coincide, and the cost is explicit: between-speaker variation is gone. That is
-a decision to defend in the methods, not a default to inherit.
+Each formant is turned into a **z-score within each speaker** (mean 0,
+standard deviation 1) before plotting. Now the ellipses overlap, and the cost is
+clear: the difference between speakers is gone. That is a decision to defend in
+the methods, not a default to inherit.
 
 ---
 
@@ -108,8 +110,8 @@ ggplot(ohio, aes(F2z, F1z, colour = speaker)) +
   theme_minimal(base_family = "Albert Sans")
 ```
 
-The grammar states the mapping, the geom, and the scales. Normalisation happened
-before the plot, in the data frame, where it can be checked.
+The code says which variable goes where and which shape to use. Normalisation
+happened before the plot, in the data table, where you can check it.
 
 ---
 
@@ -143,7 +145,7 @@ resolution.
 ![](figures/static-science.png){fig-alt="The normalised vowel plot with the SciencePlots journal style" width="100%"}
 :::
 ::: {.column width="52%"}
-The style pack supplies the last row, and only the last row:
+The style pack changes the look, not the data work:
 
 | Job | ggplot2 | matplotlib |
 | --- | --- | --- |
@@ -214,11 +216,11 @@ def add_ellipse(ax, x, y, color, level=0.68):
                          edgecolor=color, linewidth=1.0))
 ```
 
-The style is **global state**: it changes every later figure in the kernel, so
-reset to defaults first. The ellipse is the statistical layer you now write
-yourself. The scale `sqrt(-2 log(1 - level))` is the chi-square radius for 2 df:
-**1.51** at 68%, **1.0** for the 1-SD ellipse, which covers only ~39% of the
-cloud.
+A style affects **every later figure** in the session, so reset to the defaults
+first. The ellipse is the statistical part you now write yourself. The factor
+`sqrt(-2 log(1 - level))` is the radius for a two-dimensional normal cloud:
+**1.51** at 68%, and **1.0** for one standard deviation, which covers only about
+39% of the points.
 
 ---
 
@@ -243,10 +245,10 @@ for ext in ("svg", "png"):
     fig.savefig(f"figures/static-science.{ext}")
 ```
 
-The loop is the grammar written out: subset by speaker, map `F2z` to x and
-`F1z` to y, then choose size, alpha, colour, label. `savefig` runs once per
-extension — the SVG is what the journal zooms into, the PNG is what goes into
-the slides. Nothing is implicit, so nothing is silently wrong.
+The loop does the same steps as the grammar: take one speaker, put `F2z` on x
+and `F1z` on y, then choose size, transparency, colour, and label. `savefig`
+runs once per file type: the SVG is what the journal zooms into, the PNG is what
+goes into the slides. You can see every choice.
 
 ---
 
@@ -259,7 +261,7 @@ the slides. Nothing is implicit, so nothing is silently wrong.
 | Default theme | grey panel | minimal | journal style |
 | Colour order | manual | manual | manual |
 | Export | `ggsave()` | `save()` | `savefig()` |
-| **The claim** | same | same | same |
+| **The message** | same | same | same |
 
 The tool changed the code and the defaults. It did not change the normalisation,
 the unit, or the interval.

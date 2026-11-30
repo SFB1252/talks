@@ -1,6 +1,6 @@
 ---
 title: "Exploration"
-subtitle: "Many views, fast, thrown away"
+subtitle: "Look around quickly"
 author:
   - name: "Job Schepens"
     affiliation:
@@ -31,94 +31,97 @@ execute:
 
 ## Exploration {.smaller}
 
-The exploration contract:
+Exploration is how you find out what is in the data. The plots are working
+notes, not results.
 
-- **Many views, fast.** The goal is to find the pattern, not to keep the chart.
-- **Defaults are hypotheses.** A smoother, a bin width, or a CI is a claim
-  about the data until you check it.
-- **Nothing here goes in the paper unchanged.** Exploration produces the
-  question and the effect size, not the final figure.
+Three habits:
 
-This deck: one real reading dataset, four tools, and the traps that survive
-into the manuscript.
+- **Look at many views.** One plot never shows everything.
+- **Question the defaults.** Bin width, smoothing, and intervals are choices.
+- **Write down what you changed.** You will need it later.
 
----
-
-## The data: lexical decision {.smaller}
-
-- 1,659 trials, 21 subjects, 79 words
-- RT in log milliseconds; frequency in log Hz
-- Source: `languageR::lexdec`, redistributed as `data/lexdec.csv`
-- Question: **how much does word frequency buy you?**
-
-The dataset is small enough to see every trial and rich enough to show every
-exploration problem: repeated measures, a skewed outcome, and a predictor that
-is correlated with length and class.
+This deck uses one small reading dataset to show the habits and the tools.
 
 ---
 
-## First look: the outcome is skewed {.smaller}
+## The data {.smaller}
+
+People see a string of letters and decide whether it is a word. We measure how
+long they take.
+
+- 1,659 trials, 21 people, 79 words
+- Reaction time is stored on a log scale; frequency is log word frequency
+- Source: `languageR::lexdec` (open data), in `data/lexdec.csv`
+- Question: **how much faster are common words?**
+
+The data are small enough to see every trial and rich enough to show the usual
+problems: the same person appears many times, the outcome is skewed, and
+frequency is correlated with word length and meaning.
+
+---
+
+## First look: most answers are fast, a few are slow {.smaller}
 
 ![](figures/explore-dist.png){fig-alt="Histograms of reaction time in milliseconds and on the log scale" width="88%"}
 
-Median RT is **570 ms**; the right tail runs past 1,400 ms. On the log scale
-the distribution is nearly symmetric. That transformation is an analysis
-decision, not a cosmetic one: it changes the model, the residuals, and the
-interval.
+The median is **570 ms**. A few trials take more than a second. On the log
+scale the shape is closer to a bell curve, which makes the model easier to fit.
+
+Changing the scale is an analysis decision. It changes the model, the
+residuals, and the interval.
 
 ---
 
-## Defaults decide what you see {.smaller}
+## Every default is a choice {.smaller}
 
-- **Bin width** changes the shape: 20 bins hides the tail, 80 bins invents
-  spikes.
-- **KDE bandwidth** smooths the same tail away.
-- **Colour** by subject and the plot becomes 21 overlapping clouds.
-- **Smoothing** is a model: `geom_smooth()` fits one, and the default is not
-  neutral.
-- **Sorting** categories by value turns a table into a finding.
+- **Bin width:** 20 bins hides the slow tail; 80 bins invents spikes.
+- **Smoothing:** a smooth curve can erase the very trials you need to see.
+- **Colour:** colouring by person turns one cloud into 21 overlapping clouds.
+- **Order:** sorting categories by their value turns a table into a claim.
+- **A trend line:** it is a model, even when it is one line of code.
 
 ::: {.callout-note}
-Every default is a defensible choice for exploration and a liability in a
-caption. Write down the ones you change.
+For exploration, any default is fine. In a caption, you have to defend it.
+Write down the ones you change.
 :::
 
 ---
 
-## The frequency effect, per subject {.smaller}
+## The effect is in most people {.smaller}
 
 ![](figures/explore-spaghetti.png){fig-alt="Reaction time against word frequency with per-subject regression lines" width="82%"}
 
-Thin lines are per-subject OLS fits; the thick line is the pooled slope. Most
-subjects slope the same way, which is stronger evidence than a single pooled
-*p*-value. The outliers at the top are real trials, not errors: 1,659 trials,
-no trimming yet.
+Each thin line is one person. Most lines go down: common words are faster. The
+thick line is the average.
+
+Showing that most people show the effect is stronger evidence than one pooled
+*p*-value. The slow trials at the top are real data, not errors; nothing has
+been removed yet.
 
 ---
 
-## The unit of analysis decides the interval {.smaller}
+## What counts as one observation? {.smaller}
 
 ::: {.columns}
 ::: {.column width="52%"}
 ![](figures/explore-units.png){fig-alt="High-minus-low frequency reaction time with trial-level and subject-level 95 percent intervals" width="100%"}
 :::
 ::: {.column width="48%"}
-High-frequency words are about **83 ms faster**.
+Common words are about **83 ms faster**.
 
 The 95% interval is:
 
-- **±16.1 ms** if the unit is the trial
-- **±27.5 ms** if the unit is the subject
+- **±16 ms** if one observation is a trial
+- **±28 ms** if one observation is a person
 
-Both are computed correctly. Only one answers "would this replicate with new
-subjects?" The mixed model in Workshop 27 is the formal version of this
-question.
+Both numbers are correct. Only the second answers "would this hold for new
+people?" The mixed model in Workshop 27 is the formal version of this question.
 :::
 :::
 
 ---
 
-## Plotly: hover is a reading aid {.smaller}
+## Plotly: point at a point {.smaller}
 
 ```python
 import plotly.express as px
@@ -130,15 +133,15 @@ fig = px.scatter(
 fig.show()
 ```
 
-- Hover answers "which word is that?" without adding labels to the figure.
-- Linked views (select, filter, zoom) are exploration, not evidence.
-- The HTML file is the record; the PNG is the fallback.
+- Hovering answers "which word is that?" without filling the plot with labels.
+- Selecting and zooming help you look; they are not evidence.
+- Keep the HTML file and a static image.
 
 Live example: [lexdec-plotly.html](widgets/lexdec-plotly.html)
 
 ---
 
-## Lets-Plot: the same grammar, another engine {.smaller}
+## Lets-Plot: another way to write the same plot {.smaller}
 
 ::: {.columns}
 ::: {.column width="55%"}
@@ -153,102 +156,122 @@ ggplot(df, aes("Frequency", "RT_ms", color="Class")) + \
   geom_smooth(method="lm", se=False)
 ```
 
-- ggplot2 semantics without R
-- Static PNG and interactive HTML from one spec
+- The same grammar as ggplot2, in Python
+- Static PNG or interactive HTML from one specification
 - Different defaults again: legend, grid, fonts, colour order
 :::
 :::
 
 ---
 
-## Bokeh: linked brushing, then Datashader {.smaller}
+## Bokeh: select in one view, see it in another {.smaller}
 
-- Bokeh's strength is **shared data sources**: select in one panel, the other
+- Bokeh is built for **linked views**: select points in one panel and the other
   panels update.
-- It ships a server and a standalone HTML file; the server is not a figure.
-- Past ~10^5 marks, pair Bokeh with **Datashader** instead of drawing every
-  point.
-- The deck's high-throughput section picks this up.
+- It can run as a server or as one HTML file. The server is not a figure.
+- Above about 100,000 points, pair Bokeh with **Datashader** instead of drawing
+  every point.
 
 Live example: [lexdec-bokeh.html](widgets/lexdec-bokeh.html)
 
 ::: {.callout-note}
-If the result must be archived, export a static image or a self-contained HTML
-file. "It ran in a server last year" is not a replication package.
+If the result must last, export a static image or a self-contained HTML file.
+"It ran on a server last year" is not a replication package.
 :::
 
 ---
 
-## No-code tools: when they are the right answer {.smaller}
+## Try it live {.smaller}
 
-| Tool | Fast for | Archive cost |
+::: {.columns}
+::: {.column width="55%"}
+| Where | What runs | Link |
 | --- | --- | --- |
-| Datawrapper | polished charts for the web | high |
+| Hugging Face Space | Python on a server; three tabs | [jobsch-vis.hf.space](https://jobsch-vis.hf.space) |
+| UoC JupyterHub | the same analysis as a notebook | [open the notebook](https://uni-koeln.jupyterhub.nrw/user/jschepen@uni-koeln.de/lab/tree/lexdec-explorer.ipynb) (UoC login) |
+| Static examples | JavaScript in your browser | [examples/](examples/index.html) |
+
+The Space and the notebook run Python. The static page runs only JavaScript.
+That is the difference between a server app and a web page.
+:::
+::: {.column width="45%"}
+![](figures/space-lobanov.png){fig-alt="The live Hugging Face Space showing the normalised vowel plot" width="100%"}
+:::
+:::
+
+---
+
+## No-code tools: when speed matters more {.smaller}
+
+| Tool | Good for | Rebuild cost |
+| --- | --- | --- |
+| Datawrapper | quick, polished charts for the web | high |
 | RAWGraphs | unusual chart types from pasted data | high |
 | Gephi | network layout and exploration | high |
 | Tableau / Power BI | institutional dashboards | high |
 
 They are faster than code when the figure is one-off, the data are small, and
-the audience is the web. Archive the input data, the project file, the tool
-version, and the settings you clicked.
+the audience is the web. Save the input data, the project file, the version, and
+the settings you clicked.
 
 ---
 
-## Traps that survive into the manuscript {.smaller}
+## Mistakes that follow you into the paper {.smaller}
 
-- **Overplotting** hides density; jitter and alpha are not a fix.
-- **Smoothers** extrapolate beyond the data and hide the sparse ends.
-- **Default intervals** answer the trial question, not the subject question.
-- **The garden of forking paths**: ten views, one reported, no record of the
-  other nine.
-- **Interactive-only evidence**: a finding that exists only in a hover state
-  cannot be reviewed.
+- **Too many points:** overplotting hides density. Jitter and transparency are
+  not a fix.
+- **A smooth line:** it can invent a trend at the edges where data are sparse.
+- **The default interval:** it usually answers the trial question, not the
+  person question.
+- **Trying many views and reporting one:** keep a record of the others.
+- **Evidence that only exists on hover:** a reader of the PDF cannot check it.
 
 ---
 
-## Quarto: widgets in HTML, static in PDF {.smaller}
+## Quarto: moving on the web, still in the PDF {.smaller}
 
 | Tool | HTML | PDF |
 | --- | --- | --- |
 | matplotlib / seaborn / plotnine | image | image |
-| plotly | widget | static via Kaleido + Chrome |
-| Altair | widget | static via `vl-convert` |
-| Bokeh | widget | static export needed |
+| plotly | interactive | static export |
+| Altair | interactive | static export |
+| Bokeh | interactive | needs a static export |
 | Observable Plot via OJS | interactive | not rendered |
 
-Include the widget only in HTML (`content-visible when-format="html"`) and keep
-the static figure as the paper version.
+Put the interactive version only in the HTML and keep a static figure for the
+paper.
 
 ---
 
 ## Where the app runs {.smaller}
 
-| Model | Examples | Needs |
+| Model | Examples | What it needs |
 | --- | --- | --- |
-| Static | GitHub/GitLab Pages, Quarto HTML, Observable Framework | a file host |
-| WASM in the browser | `shinylive`, `stlite`, marimo, JupyterLite | no server; a larger download |
-| Server | Shiny, Dash, Streamlit, Panel, Bokeh server | a process, updates, backups |
+| Static | GitHub or GitLab Pages, Quarto HTML | a file host |
+| In the browser | `shinylive`, `stlite`, marimo, JupyterLite | no server; a bigger download |
+| Server | Shiny, Dash, Streamlit, Panel, Bokeh server | a running process, updates, backups |
 
-At U Cologne: ITCC webspace (PHP), DCH hosting (static, dynamic, Compose),
-git.nrw Pages (static). JupyterHub.nrw is listed by C³RDM, but its current
-access list does not include UoC. Confirm support and lifetime before
-promising anyone a URL.
+At U Cologne: ITCC webspace (PHP), DCH hosting (static, dynamic, Compose), and
+git.nrw Pages (static). The UoC JupyterHub runs notebooks for this workshop.
+Ask about support and lifetime before promising anyone a URL.
+
+---
 
 ## Hands-on (10 minutes) {.smaller}
 
-1. Load `data/lexdec.csv`.
-2. Make three views: distribution, frequency effect, and one view split by
-   subject.
-3. Change a default in each and write down what changed.
-4. Compute the high/low frequency contrast with two intervals.
-5. Decide which view, if any, deserves a confirmatory test.
+1. Open `data/lexdec.csv`.
+2. Make three views: the distribution, the frequency effect, and one view split
+   by person.
+3. Change one default in each and write down what changed.
+4. Compute the common-versus-rare contrast with both intervals.
+5. Decide which view, if any, deserves a follow-up test.
 
 ---
 
 ## Takeaways {.smaller}
 
 - Exploration is for finding the pattern; the paper figure is a separate job.
-- Defaults are hypotheses: bin width, smoothing, colour, interval.
-- The unit of analysis changes the interval, not just the standard error.
-- No-code tools trade archive cost for speed; budget for it.
-- Keep the widget as a supplement, never as the only evidence.
+- Defaults are choices: bin width, smoothing, colour, interval.
+- What counts as one observation changes the interval.
+- No-code tools save time but cost rebuildability.
+- Keep the interactive version as a supplement, never as the only evidence.

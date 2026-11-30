@@ -1,6 +1,6 @@
 ---
 title: "High-throughput figures"
-subtitle: "Aggregate before you draw"
+subtitle: "Summarise first, then draw"
 author:
   - name: "Job Schepens"
     affiliation:
@@ -29,16 +29,16 @@ execute:
   enabled: false
 ---
 
-## High-throughput {.smaller}
+## Too many points {.smaller}
 
-The problem is not "big data". It is **more marks than a page can draw**:
+The problem is not "big data". It is more marks than a page can draw well:
 
-- 100,000 to 10,000,000 points: gaze samples, formant tracks over a corpus, EEG
-- Rasters: spectrograms, heatmaps, dense maps
-- The browser stalls before the data become interesting
+- 100,000 to 10 million points: eye movements, pitch tracks over a corpus, EEG
+- Pictures made of cells: spectrograms, heatmaps, dense maps
+- The browser slows down before the data become interesting
 
-The rule is always the same: **aggregate before you draw**, and report the
-aggregation.
+The rule is always the same: **summarise first, then draw**, and say how you
+summarised.
 
 ---
 
@@ -46,16 +46,15 @@ aggregation.
 
 ::: {.columns}
 ::: {.column width="55%"}
-**Audio (real):** 30 s of *Alice's Adventures in Wonderland*, LibriVox,
-public domain.
+**Real audio:** 30 seconds of *Alice's Adventures in Wonderland* (LibriVox,
+public domain).
 
 - 16 kHz, mono, 480,000 samples
 - `data/wonderland_excerpt.wav`
-- The full chapter is about 15 million frames at 24 kHz
 
-**Cloud (resampled):** 1.2 million points from the 1,659 open lexical-decision
-trials, with jitter. Manufactured for scale, labelled as such: the density
-problem is real, the points are not new observations.
+**A large cloud:** 1.2 million points made by resampling the 1,659 open
+reading trials. It exists only to show the drawing problem. The points are not
+new observations, and the slide says so.
 :::
 ::: {.column width="45%"}
 ![](figures/through-naive-scatter.png){fig-alt="Waveform of 480,000 audio samples drawn as individual points" width="100%"}
@@ -68,9 +67,9 @@ problem is real, the points are not new observations.
 
 ![](figures/through-naive-scatter.png){fig-alt="Waveform of 480,000 audio samples drawn as individual points" width="85%"}
 
-The waveform is a **one-dimensional trace**: most pixels stay empty, so a
-scatter survives. The failure comes with dense two-dimensional clouds, where
-every mark lands on top of another.
+The waveform is a line: most of the page stays empty, so a scatter plot
+survives. The problem starts with a **dense cloud**, where every mark lands on
+another mark.
 
 ---
 
@@ -78,9 +77,9 @@ every mark lands on top of another.
 
 ![](figures/through-overplot-naive.png){fig-alt="1.2 million points drawn in one colour, saturating the plot" width="70%"}
 
-Every mark is the same faint colour. The cloud saturates, the tails disappear,
-and **density is invisible**: you cannot tell 10 points from 10,000. Alpha
-blending does not fix this; it just changes the shade of the smear.
+Every mark has the same faint colour. The middle turns into a smear, the edges
+disappear, and **you cannot see density**: 10 points and 10,000 look the same.
+Making marks more transparent only changes the shade of the smear.
 
 ---
 
@@ -88,9 +87,9 @@ blending does not fix this; it just changes the shade of the smear.
 
 ![](figures/through-datashade-400.png){fig-alt="Datashader raster at 400 by 300 pixels" width="70%"}
 
-Datashader aggregates points into a pixel grid, then maps the **count** to a
-colour ramp. The image is a histogram with axes. At 400 × 300 the grid has
-120,000 pixels for 1.2 million points: ten points per pixel on average.
+Datashader counts how many points fall in each pixel, then colours the count.
+The result is a map of density with axes. Here 1.2 million points land in
+120,000 pixels: about ten points per pixel.
 
 ---
 
@@ -100,27 +99,48 @@ colour ramp. The image is a histogram with axes. At 400 × 300 the grid has
 ::: {.column width="50%"}
 ![](figures/through-datashade-400.png){fig-alt="Datashader raster at 400 by 300 pixels" width="100%"}
 
-400 × 300: fast, blocky, sparse cells merge
+400 × 300: fast, blocky, nearby points merge
 :::
 ::: {.column width="50%"}
 ![](figures/through-datashade-1200.png){fig-alt="Datashader raster at 1200 by 900 pixels" width="100%"}
 
-1200 × 900: sharper, slower, singletons reappear
+1200 × 900: sharper, slower, single points reappear
 :::
 :::
 
-Report the raster size with the figure. A density plot at an unstated
-resolution is a claim without a units line.
+Say how many pixels the picture has. Without that number, the reader cannot
+tell what a blank or dark spot means.
 
 ---
 
-## A spectrogram is already a raster {.smaller}
+## Try it live {.smaller}
+
+::: {.columns}
+::: {.column width="58%"}
+The Hugging Face Space has a **High-throughput** tab. Move the resolution
+slider and watch the cloud turn from blocks into points. The second panel
+changes the spectrogram window.
+
+<https://jobsch-vis.hf.space>
+
+The static examples page shows the same idea in the browser:
+
+[examples/](examples/index.html)
+:::
+::: {.column width="42%"}
+![](figures/space-high.png){fig-alt="The live Space with the Datashader resolution slider and a spectrogram" width="100%"}
+:::
+:::
+
+---
+
+## A spectrogram is already a picture of cells {.smaller}
 
 ![](figures/through-spectrogram-256.png){fig-alt="Spectrogram with a 256-sample window" width="85%"}
 
-480,000 samples become about **one million time-frequency cells**. The
-plotting question is not "how do I draw a million marks?" It is colour scale,
-dynamic range, and resolution.
+480,000 audio samples become about **one million time-and-frequency cells**.
+The question is not "how do I draw a million marks?" It is the colour scale,
+the range, and the resolution.
 
 ---
 
@@ -128,9 +148,9 @@ dynamic range, and resolution.
 
 ![](figures/through-spectrogram-1024.png){fig-alt="Spectrogram with a 1024-sample window" width="85%"}
 
-- Short window (256): time is sharp, frequency is smeared
-- Long window (1024): harmonics separate, time is smeared
-- No window is "correct"; the signal decides
+- Short window (256): time is sharp, frequency is blurry
+- Long window (1024): harmonics separate, time is blurry
+- No window is "correct"; the sound decides
 
 ---
 
@@ -138,63 +158,64 @@ dynamic range, and resolution.
 
 ![](figures/through-spectrogram-scale.png){fig-alt="Spectrogram with linear magnitude and decibel colour scales" width="92%"}
 
-On a linear scale, everything above 1 kHz is black. In decibels, the same data
-show the harmonics and the noise floor. The transformation is not decoration;
-it decides what the reader can see.
+On a linear scale, everything above 1 kHz looks black. In decibels, the same
+data show the harmonics and the quiet parts. The scale is not decoration; it
+decides what the reader can see.
 
 ---
 
-## Phonetics at scale {.smaller}
+## Speech data at scale {.smaller}
 
-- **Formant tracks:** one point per frame per token; aggregate by speaker
-  before plotting, or the speaker with the most tokens wins.
-- **F0:** octave jumps and missing frames are data, not noise to smooth away.
-- **Forced alignment:** TextGrid intervals become a tidy table; plot
+- **Formant tracks:** one point per frame per token. Summarise by speaker first,
+  or the speaker with the most tokens wins.
+- **Pitch (F0):** octave jumps and missing frames are data, not noise to smooth
+  away.
+- **Forced alignment:** turn TextGrid intervals into a table and plot
   durations, not screenshots.
-- **Tools:** Datashader + Bokeh/HoloViews/Panel for exploration; `emuR`,
-  `wrassp`, `praatpicture` for the domain layer.
+- **Tools:** Datashader with Bokeh, HoloViews, or Panel to explore; `emuR`,
+  `wrassp`, and `praatpicture` for speech data.
 
 ---
 
-## When the browser is the bottleneck {.smaller}
+## When the browser is too slow {.smaller}
 
-- **`deck.gl`** renders millions of spatial points on the GPU, with layers for
-  scatter, arcs, and heatmaps.
-- **WebGPU** is the newer GPU API behind deck.gl's and Three.js's backends; it
-  can also aggregate on the GPU.
-- Browser support still varies by platform. Treat WebGPU as an exploration
-  tool, not a submission format.
-- For a paper, the GPU produces the picture; the raster or vector export is
-  what gets archived.
+- **`deck.gl`** draws millions of points on the graphics card (GPU) in the
+  browser.
+- **WebGPU** is the newer way for a web page to use the GPU; `deck.gl` and
+  Three.js can use it.
+- Browser support still varies. Use WebGPU to explore, not as the format you
+  submit.
+- For a paper, the GPU makes the picture; the raster or vector file is what you
+  keep.
 
 ---
 
-## Quarto: rasters survive the PDF {.smaller}
+## Quarto: pictures survive the PDF {.smaller}
 
-| Output | Raster figure | GPU / WebGL |
+| Output | A picture made of cells | A GPU view |
 | --- | --- | --- |
 | HTML | image or canvas | interactive |
 | PDF | image | not rendered |
 
-Export a static raster at the final size, keep the code that produced it, and
-state the resolution. The interactive version is the supplement.
+Export a static picture at the final size, keep the code that made it, and state
+the resolution. The interactive version is the supplement.
 
 ---
 
 ## Hands-on (10 minutes) {.smaller}
 
-1. Load `data/wonderland_excerpt.wav`.
-2. Draw the waveform two ways: every sample, then a 1000-bin envelope.
-3. Compute a spectrogram with two window sizes.
-4. Change the colour scale from linear to dB.
-5. Write one sentence that states the resolution and the window.
+1. Open `data/wonderland_excerpt.wav`.
+2. Draw the waveform two ways: every sample, then a 1,000-bin summary.
+3. Make a spectrogram with a short and a long window.
+4. Change the colour scale from linear to decibels.
+5. Write one sentence that gives the resolution and the window.
 
 ---
 
 ## Takeaways {.smaller}
 
-- Mark count is not the only variable; **density** is what breaks a scatter.
-- Aggregate first, then map count to colour.
+- The number of marks matters, but **density** is what breaks a scatter plot.
+- Summarise first, then colour by the count.
 - The pixel grid, the window, and the colour scale are analysis decisions.
-- Interactive scale is for exploration; the paper gets a static raster.
+- Interactive scale is for exploration; the paper gets a static picture.
 - If the figure cannot state its resolution, it cannot be reproduced.

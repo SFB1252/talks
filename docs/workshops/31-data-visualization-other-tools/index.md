@@ -22,53 +22,60 @@ ai-assistance: heavy
 
 ## Overview
 
-Workshop 30 built figures in `ggplot2` and argued that a plot is a
-specification: data, mapping, geom, scale, coordinates, facets. This session
-asks what survives when the tool changes. The short answer is the grammar and
-the honesty rules; the long answer is the session.
+Workshop 30 built figures in `ggplot2`. A plot there is a recipe: data, what
+goes on each axis, which shape to draw, and how to scale it. This session asks
+what happens when you use a different tool. The short answer: the recipe and
+the honesty rules travel; the defaults do not.
 
-The grammar of graphics is not an R feature. `plotnine` implements it in
-Python. `matplotlib` replaces it with an artist model in which you place
-objects on axes. `seaborn` wraps that model in statistical defaults.
-`plotly`, Vega-Lite, and Observable Plot move the specification into the
-browser, while D3 hands you the browser's primitives and no grammar at all.
-Datawrapper, RAWGraphs, and Flourish remove the code. Each
-choice buys something — speed, interactivity, polish, a particular data
-shape — and each one costs something, usually reproducibility.
+Every tool makes the same choices in a different way. `plotnine` brings the
+ggplot2 recipe to Python. `matplotlib` asks you to place every object on the
+axes yourself. `seaborn` adds statistical defaults on top. `plotly`, Vega-Lite,
+and Observable Plot move the work into the browser; D3 gives you the browser's
+building blocks and no recipe at all. Datawrapper, RAWGraphs, and Flourish
+remove the code. Each choice buys speed, interaction, or polish, and each one
+costs something, usually the ability to rebuild the figure.
 
-This is not a catalogue of every package, and it is not an argument that
-`ggplot2` is obsolete. It is a session about choosing, organised by what the
-figure has to do — static publication, exploration, or high-throughput data —
-rather than by tool family. Participants leave with one decision rule and one
-figure rebuilt in a second tool.
+This is not a list of every package, and it is not an argument that `ggplot2`
+is obsolete. It is a session about choosing by what the figure has to do:
+publish, explore, or survive a very large dataset. You leave with one rule for
+choosing and one figure rebuilt in a second tool.
+
+## Try it now
+
+- **Hugging Face Space:** [jobsch-vis.hf.space](https://jobsch-vis.hf.space) —
+  three tabs: vowel space, interval unit, and high-throughput. Runs Python on a
+  server.
+- **UoC JupyterHub:** [the analysis notebook](https://uni-koeln.jupyterhub.nrw/user/jschepen@uni-koeln.de/lab/tree/lexdec-explorer.ipynb)
+  — the same ideas in a notebook, next to the data (UoC login).
+- **Browser-only examples:** [`examples/`](examples/index.html) — Plotly, D3,
+  Vega-Lite, ECharts, and Observable Plot with no server at all.
 
 ## Learning objectives
 
 By the end of the session, you can:
 
-1. **Read** the same figure in three idioms: the grammar (`ggplot2`/
-   `plotnine`), the artist model (`matplotlib`), and a declarative web
-   specification.
+1. **Read** the same figure in three ways: a grammar (`ggplot2`/`plotnine`),
+   direct drawing (`matplotlib`), and a web specification.
 2. **Rebuild** a familiar figure in Python and say what the library decided
    for you.
-3. **Choose** a mode (static, exploration, high-throughput) and a tool from
-   the claim, the audience, and the archive requirements — not from habit.
-4. **Predict** what survives a Quarto build: which figures stay vector, which
-   become widgets, and which disappear in the PDF.
-5. **Document** the reproducibility cost of a GUI tool so that the figure can
-   still be defended in a methods section.
+3. **Choose** a mode (static, exploration, high-throughput) and a tool by what
+   the figure must do and whether someone else must be able to rebuild it.
+4. **Predict** what survives a Quarto build: which figures stay sharp, which
+   become interactive, and which disappear in the PDF.
+5. **Explain** what it would take for a colleague to rebuild a figure made with
+   a point-and-click tool.
 
 ## Three modes, not three tool families
 
 The session is organised by what the figure has to do, because that is the
 choice that constrains the tool:
 
-- **Static** — one figure, one claim, exported and archived. Defaults:
+- **Static** — one figure, one message, saved and archived. Defaults:
   `ggplot2`/`plotnine`, `matplotlib` with SciencePlots, TikZ if the manuscript
-  is LaTeX. Success is a vector file someone else can rebuild.
-- **Exploration** — many views, fast, thrown away. Defaults: `seaborn`,
-  Lets-Plot, `plotly`, Altair, Bokeh, and the no-code tools. Success is finding
-  the pattern, not keeping the chart.
+  is LaTeX. Success is a sharp file that someone else can rebuild.
+- **Exploration** — many quick views, usually thrown away. Defaults:
+  `seaborn`, Lets-Plot, `plotly`, Altair, Bokeh, and the no-code tools. Success
+  is finding the pattern, not keeping the chart.
 - **High-throughput** — more marks than a page can draw: gaze samples, formant
   tracks over a corpus, spectrograms. Defaults: Datashader, `deck.gl`, raster
   tools. Success is an honest summary of millions of points.
@@ -290,34 +297,33 @@ moves. Fonts, IPA glyphs, and colour profiles are the usual casualties.
 
 ## High-throughput figures
 
-"High-throughput" here means data where the number of marks exceeds what a
-browser or an SVG can draw: hundreds of thousands to millions of points, not
-"big data". Eye-tracking samples, formant tracks over a corpus, EEG, and
-spectrograms all qualify.
+"High-throughput" here means more points than a browser or a PDF can draw well:
+hundreds of thousands to millions, not "big data". Eye-tracking samples, pitch
+tracks over a corpus, EEG, and spectrograms all qualify.
 
-The strategy is always the same: aggregate before drawing.
+The rule is the same every time: **summarise first, then draw**.
 
-- **Datashader** rasterises points into a pixel grid, so the image is a
-  histogram; pair it with Bokeh, HoloViews, or Panel for interaction.
+- **Datashader** turns points into a grid of cells and colours each cell by how
+  many points it contains; pair it with Bokeh, HoloViews, or Panel to explore.
 - **`plotly-resampler`** downsamples long time series while keeping the plot
   interactive.
-- **`scattermore` and `ggpointdensity`** do the R equivalent: rasterised or
-  density-coloured points.
+- **`scattermore` and `ggpointdensity`** do the same in R.
 - **`deck.gl`** renders millions of spatial points on the GPU in the browser.
-- **Spectrograms are already rasters.** Praat, `seewave`, `tuneR`, `librosa`,
-  and the `emuR`/`wrassp` stack compute and display them; the plotting
-  question is colour scale, dynamic range, and resolution, not mark count.
+- **A spectrogram is already a picture of cells.** Praat, `seewave`, `tuneR`,
+  `librosa`, and the `emuR`/`wrassp` stack compute and display them; the
+  question is colour scale, the range from quiet to loud, and resolution, not
+  mark count.
 
 Two traps. First, the pixel grid is a choice: change the resolution and the
 apparent pattern changes. Second, a rasterised density is not a scatter plot;
 it answers "where are the points dense?" and cannot show a single outlier.
 Report the bin size or resolution with the figure.
 
-**WebGPU** is the browser's newer GPU API, and it is what makes some of this
-possible: `deck.gl` and Three.js have WebGPU backends, and the compute side can
-aggregate on the GPU. Browser support still varies by platform, so treat it as
-an exploration tool, not a submission format. Nothing in this section belongs
-in a journal figure; it belongs in the analysis that produces one.
+**WebGPU** lets a web page use the graphics card directly. `deck.gl` and
+Three.js can use it, and it can also do the counting on the GPU. Browser support
+still varies, so treat it as an exploration tool, not something to submit.
+Nothing in this section belongs in a journal figure; it belongs in the analysis
+that produces one.
 
 ## Quarto compatibility
 
@@ -434,12 +440,13 @@ rebuilt is a liability in a replication package.
 - **Widgets:** [`lexdec-plotly.html`](widgets/lexdec-plotly.html) and
   [`lexdec-bokeh.html`](widgets/lexdec-bokeh.html) — the interactive versions
   used in the exploration deck
-- **Gradio app:** [`space/app.py`](space/app.py) — the same data as a
-  server-side app; live at
+- **Gradio app:** [`space/app.py`](space/app.py) - a server-side app with three
+  tabs (vowel space, interval unit, high-throughput); live at
   [jobsch-vis.hf.space](https://jobsch-vis.hf.space), source at
   [jobsch/vis](https://huggingface.co/spaces/jobsch/vis)
 - **JupyterHub trial:** [`jupyterhub/lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb)
-  — uploaded to the UoC server; open it in the browser and run the cells
+  - the two decisions as a notebook, uploaded to the UoC server; open it in the
+    browser and run the cells
 - **Live examples:** [`examples/`](examples/index.html) — the same data drawn
   with Observable Plot, D3, Vega-Lite, ECharts, Plotly, and Bokeh in the
   browser, plus a table of what a static host such as GitHub Pages can run

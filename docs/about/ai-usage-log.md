@@ -53,7 +53,8 @@ language model of a tool could not be confirmed, we say so instead of guessing.
 
 ### 30 November 2026 — Workshop 31, Data Visualization with Other Tools
 
-- **Pages:** `docs/workshops/31-data-visualization-other-tools/index.md`;
+- **Pages:** `README.md`;
+  `docs/workshops/31-data-visualization-other-tools/index.md`;
   `slides-static.qmd`, `slides-exploration.qmd`, `slides-throughput.qmd` and
   their rendered HTML; the scripts in `scripts/` (the data preparation, audio
   excerpt, three figure generators, and `other-tools-demo.py`); `data/README.md`
@@ -94,7 +95,11 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   built a Gradio app, deployed it to the `jobsch/vis` Space, uploaded the
   analysis notebook to the UoC JupyterHub, and checked the public
   JupyterHub.nrw access list (the University of Cologne runs its own
-  `uni-koeln.jupyterhub.nrw` instance and hub token).
+  `uni-koeln.jupyterhub.nrw` instance and hub token). It also rewrote the root
+  README for the current series, added a high-throughput tab to the Space
+  (Datashader resolution slider and spectrogram window), added live-demo slides
+  to the exploration and high-throughput decks, and simplified the language in
+  all three decks.
 - **What a human did:** The author is the named speaker and is responsible for
   the published material. <!-- TODO: describe the review and the substantive
   edits actually made (for example, reordering the session plan, changing the
@@ -113,13 +118,16 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   re-rendered because their R chunks need packages that are not installed
   here. The examples page was served locally and checked with Playwright:
   1,659 Plot dots, 7 D3 bars, 2 canvases, 2 iframes, and no console or request
-  errors. The University of Cologne hosting statements were checked on
+  errors. All three decks were re-rendered after the language pass, and the two
+  "Try it live" slides were screenshotted in the browser. The University of Cologne hosting statements were checked on
   30 November 2026 against the ITCC web-projects page, the DCH
   resource-support page, JupyterHub.nrw, git.nrw, and the C³RDM service
   catalogue; availability and terms should be reconfirmed before the session.
   The Gradio app was served locally, deployed to `jobsch/vis`, and checked at
   <https://jobsch-vis.hf.space> (Space stage RUNNING, public URL 200, live page
-  screenshotted; selecting "plant" reduced the table to 735 trials). On
+  screenshotted; selecting "plant" reduced the table to 735 trials; the
+  high-throughput tab was tested at 1,200 × 900 pixels, 1.1 points per pixel,
+  and with the 1,024-sample spectrogram window). On
   JupyterHub.nrw the hub API, server status, kernels, and file upload were
   verified with a hub token; the kernel websocket redirects to OIDC, so remote
   execution was not possible, but the notebook was uploaded. The public
