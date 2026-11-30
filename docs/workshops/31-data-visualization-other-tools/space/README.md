@@ -1,5 +1,5 @@
 ---
-title: Lexical decision explorer
+title: Two visualization decisions
 emoji: 📊
 colorFrom: blue
 colorTo: gray
@@ -8,56 +8,42 @@ sdk_version: 5.50.0
 app_file: app.py
 pinned: false
 license: cc-by-4.0
-short_description: Filter the open lexical-decision data and redraw the figure
+short_description: Flip a decision and watch the figure change
 ---
 
-# Lexical decision explorer
+# Two visualization decisions
 
-A small Gradio app for the Workshop 31 session on data visualization with other
-tools. It runs a Python process on Hugging Face Spaces: the reader moves a
-frequency slider, the server filters 1,659 trials, and matplotlib redraws the
-figure.
+A small Gradio app for Workshop 31. Each tab lets the reader flip one decision
+and see the figure change:
 
-**Status:** deployed as <https://huggingface.co/spaces/jobsch/vis>, running at
-<https://jobsch-vis.hf.space>. It is a ZeroGPU Space; the dummy `@spaces.GPU`
-function at the top of `app.py` only satisfies the ZeroGPU startup check, the
-app itself is CPU-only. Gradio's SSR/Node layer is disabled in `launch()`.
+- **Vowel space** — toggle raw formants and Lobanov normalisation. Raw, the two
+  speakers occupy different regions (93 Hz in F1, 329 Hz in F2). Normalised,
+  the ellipses coincide.
+- **Interval unit** — toggle a trial-level and a subject-level interval for the
+  frequency effect. The estimate stays at about −83 ms; the interval is ±16 ms
+  over trials and ±28 ms over subjects.
+- **High-throughput** — 1.2 million resampled points through Datashader with a
+  resolution slider, and a speech spectrogram with a short or long window.
 
-That is the contrast with the static examples in `../examples/`: a static page
-ships the data to the browser and draws it there; this app keeps the data on
-the server and sends back a PNG.
+That is the contrast with `../examples/`: a static page ships the data to the
+browser; this app keeps it on the server and sends back a PNG.
+
+**Status:** live at <https://jobsch-vis.hf.space>, source at
+<https://huggingface.co/spaces/jobsch/vis>. It runs on a ZeroGPU Space; the
+dummy `@spaces.GPU` function only satisfies the ZeroGPU startup check, the app
+itself is CPU-only. Gradio's SSR/Node layer is disabled in `launch()`.
 
 ## Data
 
-`languageR::lexdec` (Baayen), 1,659 trials from 21 subjects and 79 words. The
-CSV is the same file used in `../data/lexdec.csv`. Reaction time is log
-milliseconds; the app converts to milliseconds.
+- `ohiovowels.csv` — `vowels::ohiovowels`, 447 tokens, 2 speakers
+- `lexdec.csv` — `languageR::lexdec`, 1,659 trials, 21 subjects
 
-## Run locally
+## Run and deploy
 
 ```sh
-python -m venv .venv
-.venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
 
-## Deploy to Spaces
-
-This folder is a complete Space. Create a Space with the Gradio SDK, then
-upload `app.py`, `requirements.txt`, `README.md`, and `lexdec.csv` — or push
-the folder with `huggingface_hub`:
-
-```python
-from huggingface_hub import HfApi
-
-api = HfApi()
-api.create_repo("viz-lexdec", repo_type="space", space_sdk="gradio")
-api.upload_folder(
-    folder_path="space",
-    repo_id="<user>/viz-lexdec",
-    repo_type="space",
-)
-```
-
-The Space builds on CPU basic hardware; no GPU or secrets are needed.
+`python deploy.py [repo_id]` uploads the folder to an existing or new Space.
+The token is read from `HF_TOKEN` or `%TEMP%/hf-token.txt`.

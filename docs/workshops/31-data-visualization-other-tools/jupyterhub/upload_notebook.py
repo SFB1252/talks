@@ -62,14 +62,15 @@ def main() -> None:
         "lexdec-explorer.ipynb",
         {"type": "notebook", "content": notebook},
     )
-    upload(
-        "lexdec.csv",
-        {
-            "type": "file",
-            "format": "text",
-            "content": (HERE.parent / "data" / "lexdec.csv").read_text(),
-        },
-    )
+    for name in ("lexdec.csv", "ohiovowels.csv"):
+        upload(
+            name,
+            {
+                "type": "file",
+                "format": "text",
+                "content": (HERE.parent / "data" / name).read_text(),
+            },
+        )
     print(
         "Open: "
         f"https://uni-koeln.jupyterhub.nrw/user/{USER}/lab/tree/lexdec-explorer.ipynb"
