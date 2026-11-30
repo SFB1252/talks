@@ -6,11 +6,11 @@ Research data repositories can be general-purpose, discipline-specific, run by u
 
 ## Distinguishing Different Goals
 
-- **Ongoing work:** Use your SFB project 2TB project box on [Sciebo](https://www.uni-koeln.sciebo.de/) for shared online storage. Do not use it for sensitive data (Datenschutz-Grundverordnung). Alternatively, use the online UzK-ITCC storage called [SoFS](https://itcc.uni-koeln.de/services/daten-speichern-teilen/online-speicher-sofs). Note that this is unencrypted storage and also not suited for personal data. The [ITCC storage and sharing overview](https://itcc.uni-koeln.de/services/daten-speichern-teilen) also lists other options
-- **(Large) research data:** The newly established [DataStorage.nrw](https://datastorage.nrw/) provides 100 GB of storage automatically and more on request, see the [ITCC service page](https://itcc.uni-koeln.de/services/daten-speichern-teilen/datastoragenrw). This should be ideal for NRW based researchers.
-- **Transferring (large) files:** [GigaMove 2.0](https://gigamove.rwth-aachen.de/en) lets you easily share data up to 1 TB. The service is available to most European researchers, see:  [DFN-AAI entity list](https://tools.aai.dfn.de/entities/).
-- **Code:** [University of Cologne GitLab](https://gitlab.uni-koeln.de/) supports version control and collaboration, with most features that are also available on [GitHub](https://github.com/). Non-textual data is better stored in a repository or shared folder.
-- **Sharing finished work:** Ideally choose a disciplinary-specific repository.  See the options below. Think carefully about the access and usage rights of your data.
+- **Ongoing work:** Use your SFB project 2TB project box on [Sciebo](https://uni-koeln.sciebo.de/) for shared online storage. Do not use it for sensitive data (Datenschutz-Grundverordnung). Alternatively, use the online UzK-ITCC storage called [SoFS](https://itcc.uni-koeln.de/services/daten-speichern-teilen/online-speicher-sofs). Note that this is unencrypted storage and also not suited for personal data. The [ITCC storage and sharing overview](https://itcc.uni-koeln.de/services/daten-speichern-teilen) also lists other options
+- **(Large) research data:** The newly established [DataStorage.nrw](https://itcc.uni-koeln.de/en/services/data-storage-and-share/datastoragenrw) provides 100 GB of storage automatically and more on request, see the [ITCC service page](https://itcc.uni-koeln.de/services/daten-speichern-teilen/datastoragenrw). This should be ideal for NRW based researchers.
+- **Transferring (large) files:** [GigaMove 2.0](https://gigamove.rwth-aachen.de/en) lets you easily share data up to 1 TB. The service is available to most European researchers, see: [DFN-AAI entity list](https://tools.aai.dfn.de/entities/).
+- **Code:** [git.nrw](https://git.nrw/) (GitLab for NRW universities) supports version control and collaboration, with most features that are also available on [GitHub](https://github.com/). Non-textual data is better stored in a repository or shared folder.
+- **Sharing finished work:** Ideally choose a disciplinary-specific repository. See the options below. Think carefully about the access and usage rights of your data.
 - **Archiving finished work:** All projects in the SFB use the pipeline provided by the [Data Center for the Humanities](https://dch.phil-fak.uni-koeln.de/).
 
 ## Language Research Data Repositories
@@ -22,7 +22,6 @@ There is already very sophisticated infrastructure available for language resear
 - [IDS Mannheim's Archive for Spoken German (AGD)](https://agd.ids-mannheim.de/index_en.shtml) archives and provides access to spoken German corpora, including FOLK. Its search interface, the Database for Spoken German (DGD), is currently offline.
 - [TROLLing](https://site.uit.no/trolling/) is a repository for (applied) language and linguistics research data. Part of the CLARIN-Norway infrastructure, it is hosted by the University of Tromsø.
 - [IRIS](https://www.iris-database.org/)
-
 
 ## Generalist repositories
 

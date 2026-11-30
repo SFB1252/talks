@@ -63,8 +63,11 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   deployment helper in `space/`; the JupyterHub client, notebook, and uploader
   in `jupyterhub/`; the shared
   `docs/stylesheets/slides.css`; the `css:` line in the three Workshop 30
-  decks that now use it; and the workshop numbering in
-  `docs/agenda/winter-2026-27-schedule.md`.
+  decks that now use it; the workshop numbering in
+  `docs/agenda/winter-2026-27-schedule.md`; `.lychee.toml`; and the link fixes
+  in `docs/resources/repositories/repo.md`, `docs/resources/additional-links/additional-links.md`,
+  `docs/workshops/02-research-data-management/index.md`, and
+  `docs/workshops/10-coding-python-vscode-llms/index.md`.
 - **Tool:** DeepSeek v4.1 Flash (model ID `deepseek-v4.1-flash-1017`), accessed
   through [SAIA](https://saia.gwdg.de) on AcademicCloud.
 - **What the AI did:** Drafted the session description, learning objectives,
@@ -99,7 +102,10 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   README for the current series, added a high-throughput tab to the Space
   (Datashader resolution slider and spectrogram window), added live-demo slides
   to the exploration and high-throughput decks, and simplified the language in
-  all three decks.
+  all three decks. Finally it fixed the link-check failures: generated deck
+  figures are excluded from lychee, the dead Sciebo, DataStorage, GitLab, and
+  GO FAIR URLs were replaced, and the public deck/notebook/Space links were
+  checked.
 - **What a human did:** The author is the named speaker and is responsible for
   the published material. <!-- TODO: describe the review and the substantive
   edits actually made (for example, reordering the session plan, changing the
@@ -137,8 +143,10 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   environment, so the author should open each deck once before the session. Quarto export
   behaviour was checked against the Quarto documentation (Observable JS,
   Jupyter widgets, and the absence of general interactivity in PDF). Each
-  external link was requested once on 30 November 2026 and returned 200. The CI
-  link checker remains the authoritative check.
+  external link was requested once on 30 November 2026 and returned 200. A full
+  lychee 0.24.2 run over `docs/**/*.md` reports 635 links, 0 errors; a copy of
+  the three deck sources with the generated `figures/` folder removed also
+  reports 0 errors. The CI link checker remains the authoritative check.
   <!-- TODO: confirm the links after the first CI run. -->
 - **Caveat:** The decks use openly licensed datasets from phonetics and
   psycholinguistics (Ohio vowels, English lexical decision, a public-domain

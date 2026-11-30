@@ -25,7 +25,7 @@ academic best practices.
 
 ### National and International
 
-- [FAIR Data Principles](https://www.gofair.foundation/fair-principles) - Findable,
+- [FAIR Data Principles](https://doi.org/10.1038/sdata.2016.18) - Findable,
   Accessible, Interoperable, Reusable
 - [DFG Guidelines on Handling Research Data](https://www.dfg.de/en/research_funding/principles_dfg_funding/research_data/) -
   German Research Foundation guidelines
@@ -92,7 +92,6 @@ academic best practices.
 - [ELAN](https://archive.mpi.nl/tla/elan) - Multimedia annotation tool
 - [WebAnno](https://webanno.github.io/webanno/) - Web-based annotation platform
 
-
 ### Programming and Analysis
 
 - [R for Data Science](https://r4ds.had.co.nz/) - Comprehensive R guide
@@ -100,8 +99,6 @@ academic best practices.
   NLP
 - [quanteda](https://quanteda.io/) - R package for quantitative text analysis
 - [tidytext](https://www.tidytextmining.com/) - Text mining with R
-
-
 
 ---
 
