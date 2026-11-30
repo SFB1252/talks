@@ -23,7 +23,7 @@ format:
     transition: none
     background-transition: none
     code-overflow: wrap
-    css: slides.css
+    css: ../../stylesheets/slides.css
 bibliography: "references.bib"
 csl: "../24-latex-thesis-workflows/apa.csl"
 execute:

@@ -51,6 +51,70 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   [AI Assistance Levels](ai-assistance-levels.md).
 - **Reviewed by:** JS.
 
+### 30 November 2026 — Workshop 31, Data Visualization with Other Tools
+
+- **Pages:** `docs/workshops/31-data-visualization-other-tools/index.md`;
+  `slides-static.qmd`, `slides-exploration.qmd`, `slides-throughput.qmd` and
+  their rendered HTML; the scripts in `scripts/` (the data preparation, audio
+  excerpt, three figure generators, and `other-tools-demo.py`); `data/README.md`
+  and the files in `data/`; the two files in `widgets/`; the shared
+  `docs/stylesheets/slides.css`; the `css:` line in the three Workshop 30
+  decks that now use it; and the workshop numbering in
+  `docs/agenda/winter-2026-27-schedule.md`.
+- **Tool:** DeepSeek v4.1 Flash (model ID `deepseek-v4.1-flash-1017`), accessed
+  through [SAIA](https://saia.gwdg.de) on AcademicCloud.
+- **What the AI did:** Drafted the session description, learning objectives,
+  run-of-show, tool map, and reading list; wrote the Python demo script that
+  draws the same figure in `matplotlib`, `seaborn`, and `plotnine`; and
+  corrected the workshop numbers in the schedule, which had drifted from the
+  folders and the calendar. Follow-up rounds added D3.js and the other missing
+  tools (base R graphics, Altair, ECharts, QGIS, TikZ/PGFPlots, Inkscape,
+  Tableau/Power BI), restructured the session around static, exploration, and
+  high-throughput modes, added Bokeh, Lets-Plot, SciencePlots, Datashader, and
+  `deck.gl` to the tool map, and added the Quarto compatibility table, the
+  high-throughput section, and the WebGPU note. It then drafted the three
+  reveal.js decks (`slides-static.qmd`, `slides-exploration.qmd`,
+  `slides-throughput.qmd`), the helper scripts that prepare the open datasets
+  (Ohio vowels, English lexical decision, a public-domain LibriVox excerpt)
+  and generate every figure, the `data/README.md` provenance page, and the
+  standalone Plotly and Bokeh widgets. A later pass simplified the data README
+  (one intro, a compact file table, per-file sections, and a commented rebuild
+  block) and moved the duplicated deck CSS into the shared
+  `docs/stylesheets/slides.css`, updating the `css:` line in the Workshop 30
+  and Workshop 31 decks.
+- **What a human did:** The author is the named speaker and is responsible for
+  the published material. <!-- TODO: describe the review and the substantive
+  edits actually made (for example, reordering the session plan, changing the
+  running example, or cutting a tool from the table). -->
+- **Verification:** The demo script was run against
+  `30-data-visualization-ggplot2/data/prominence_trials.csv` and all three
+  output figures were inspected, the plotnine panel with plotnine 0.15.9; the
+  interval widths quoted on the page (±2.4 Hz and ±11.7 Hz) were computed from
+  that run. The three decks were rendered with Quarto 1.8.25, their figures
+  inspected, and the quoted numbers (93/329 Hz, 570 ms, ±16.1/±27.5 ms,
+  480,000 samples, 1.2 million resampled points) recomputed from the helper
+  scripts. Each deck was checked for embedded images and fonts (no external
+  figure or font URLs) and every figure carries alt text; the widget files open
+  standalone. After the CSS move, the three Workshop 31 decks were re-rendered
+  and still embedded all five local font faces; the Workshop 30 decks were not
+  re-rendered because their R chunks need packages that are not installed
+  here. No browser-based layout check was possible in this environment,
+  so the author should open each deck once before the session. Quarto export
+  behaviour was checked against the Quarto documentation (Observable JS,
+  Jupyter widgets, and the absence of general interactivity in PDF). Each
+  external link was requested once on 30 November 2026 and returned 200. The CI
+  link checker remains the authoritative check.
+  <!-- TODO: confirm the links after the first CI run. -->
+- **Caveat:** The decks use openly licensed datasets from phonetics and
+  psycholinguistics (Ohio vowels, English lexical decision, a public-domain
+  LibriVox excerpt); they are not CRC 1252 project data. The high-throughput
+  deck's 1.2-million-point cloud is a bootstrap resample of the lexical-decision
+  data, not new observations. The deck and `data/README.md` label it as a
+  rendering stress test.
+- **Declaration:** `ai-assistance: heavy` — see
+  [AI Assistance Levels](ai-assistance-levels.md).
+- **Reviewed by:** pending.
+
 ## Earlier site development
 
 This website was developed with the assistance of AI tools (including GitHub
