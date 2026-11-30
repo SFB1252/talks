@@ -57,7 +57,8 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   `slides-static.qmd`, `slides-exploration.qmd`, `slides-throughput.qmd` and
   their rendered HTML; the scripts in `scripts/` (the data preparation, audio
   excerpt, three figure generators, and `other-tools-demo.py`); `data/README.md`
-  and the files in `data/`; the two files in `widgets/`; the shared
+  and the files in `data/`; the two files in `widgets/`; `examples/index.html`
+  and the vendored libraries in `examples/vendor/`; the shared
   `docs/stylesheets/slides.css`; the `css:` line in the three Workshop 30
   decks that now use it; and the workshop numbering in
   `docs/agenda/winter-2026-27-schedule.md`.
@@ -81,7 +82,10 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   (one intro, a compact file table, per-file sections, and a commented rebuild
   block) and moved the duplicated deck CSS into the shared
   `docs/stylesheets/slides.css`, updating the `css:` line in the Workshop 30
-  and Workshop 31 decks.
+  and Workshop 31 decks. It also built a static-hosted examples page
+  (`examples/index.html`) that draws the lexical-decision data with Observable
+  Plot, D3, Vega-Lite, and ECharts, embeds the Plotly and Bokeh widgets, and
+  vendors the browser libraries for offline use.
 - **What a human did:** The author is the named speaker and is responsible for
   the published material. <!-- TODO: describe the review and the substantive
   edits actually made (for example, reordering the session plan, changing the
@@ -98,7 +102,9 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   standalone. After the CSS move, the three Workshop 31 decks were re-rendered
   and still embedded all five local font faces; the Workshop 30 decks were not
   re-rendered because their R chunks need packages that are not installed
-  here. No browser-based layout check was possible in this environment,
+  here. The examples page was served locally and checked with Playwright:
+  1,659 Plot dots, 7 D3 bars, 2 canvases, 2 iframes, and no console or request
+  errors. No browser-based layout check was possible in this environment,
   so the author should open each deck once before the session. Quarto export
   behaviour was checked against the Quarto documentation (Observable JS,
   Jupyter widgets, and the absence of general interactivity in PDF). Each

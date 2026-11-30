@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live examples — Data Visualization with Other Tools</title>
+<style>
+  @font-face {
+    font-family: "Albert Sans";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../../../stylesheets/fonts/AlbertSans-400.ttf") format("truetype");
+  }
+  @font-face {
+    font-family: "Albert Sans";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../../../stylesheets/fonts/AlbertSans-700.ttf") format("truetype");
+  }
+  :root {
+    --blue: #005176;
+    --coral: #ea564f;
+    --muted: #547685;
+    --line: #d8e1e5;
+    --surface: #f6fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Albert Sans", system-ui, sans-serif;
+    color: #102631;
+    background: #eef3f6;
+    line-height: 1.5;
+  }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 36px; }
+  .back { color: var(--blue); text-decoration: none; font-size: 0.9rem; }
+  h1 { color: var(--blue); font-size: 2rem; margin: 0.3rem 0 0.2rem; }
+  .subtitle { color: var(--muted); margin: 0 0 1.2rem; }
+  .note {
+    background: #fff;
+    border-left: 5px solid var(--coral);
+    padding: 0.9rem 1rem;
+    margin: 1rem 0 1.6rem;
+    font-size: 0.95rem;
+  }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: var(--surface); color: var(--blue); }
+  .yes { color: #1a7f4b; font-weight: 700; }
+  .no { color: #b3261e; font-weight: 700; }
+  .partial { color: #9a5b00; font-weight: 700; }
+  section.demo {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1rem 1.1rem 1.2rem;
+    margin: 1.2rem 0;
+  }
+  section.demo h2 { color: var(--blue); font-size: 1.15rem; margin: 0 0 0.2rem; }
+  section.demo p { margin: 0.2rem 0 0.8rem; color: #344b56; font-size: 0.95rem; }
+  .chart { width: 100%; overflow-x: auto; }
+  .chart svg, .chart canvas { max-width: 100%; height: auto; }
+  .meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.6rem; }
+  iframe { width: 100%; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  footer { color: var(--muted); font-size: 0.82rem; padding: 1.5rem 24px 3rem; }
+  code { font-family: "Fira Code", ui-monospace, monospace; font-size: 0.88em; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../">← Workshop 31</a>
+  <h1>Live examples on GitHub Pages</h1>
+  <p class="subtitle">The same open lexical-decision data, drawn by client-side libraries. No Python or R runs on the server.</p>
+</header>
+
+<main>
+  <div class="note">
+    <strong>How this page works.</strong> GitHub Pages serves static files only. The CSV is fetched by the
+    browser; every chart below is rendered in JavaScript. Tools that need a Python or R process
+    (Bokeh server, Shiny, a Datashader callback) do not run here; tools that export HTML do.
+  </div>
+
+  <h2>What runs where</h2>
+  <table>
+    <thead>
+      <tr><th>Tool</th><th>On GitHub Pages</th><th>How</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>ggplot2, plotnine, matplotlib, seaborn</td><td class="yes">Yes, as images</td><td>Render locally or in CI; commit PNG/SVG or embed them in HTML.</td></tr>
+      <tr><td>Plotly</td><td class="yes">Yes</td><td>Standalone HTML with <code>plotly.js</code> (inline or vendored).</td></tr>
+      <tr><td>Altair / Vega-Lite</td><td class="yes">Yes</td><td>Export the Vega-Lite spec; <code>vega-embed</code> renders it in the browser.</td></tr>
+      <tr><td>Observable Plot</td><td class="yes">Yes</td><td>A JavaScript library; one script tag and a container.</td></tr>
+      <tr><td>D3.js</td><td class="yes">Yes</td><td>Client-side SVG/canvas; no build step required.</td></tr>
+      <tr><td>Bokeh (standalone)</td><td class="yes">Yes</td><td><code>save(..., resources=INLINE)</code>; the BokehJS runtime is in the file.</td></tr>
+      <tr><td>Bokeh server, Shiny, Panel server</td><td class="no">No</td><td>Needs a running Python/R process. Use a hosted service or a WASM build.</td></tr>
+      <tr><td>Datashader</td><td class="partial">Static only</td><td>Export the shaded PNG; interactive zoom needs a server or Panel/WASM.</td></tr>
+      <tr><td>deck.gl</td><td class="yes">Yes</td><td>WebGL/WebGPU in the browser; the data must be static files.</td></tr>
+      <tr><td>ECharts</td><td class="yes">Yes</td><td>Client-side canvas/SVG.</td></tr>
+      <tr><td>Quarto</td><td class="yes">Yes</td><td>Render to HTML; OJS and widgets are client-side, PDF output is separate.</td></tr>
+      <tr><td>Datawrapper, Flourish</td><td class="partial">Embeds</td><td>Use their embed URL or export a static image; check the licence and link lifetime.</td></tr>
+      <tr><td>Tableau, Power BI</td><td class="no">No</td><td>Only public embeds; the workbooks need the vendor platform.</td></tr>
+      <tr><td>Gephi, QGIS, Inkscape</td><td class="no">No</td><td>Desktop tools; export an image or SVG and publish that.</td></tr>
+    </tbody>
+  </table>
+
+  <section class="demo">
+    <h2>1. Observable Plot</h2>
+    <p>A grammar of graphics in JavaScript: a dot mark plus binned medians, in about twenty lines.</p>
+    <div id="plot" class="chart"></div>
+    <p class="meta">Observable Plot 0.6.19 · data: <code>../data/lexdec.csv</code> · y-axis clipped to 300–1400 ms</p>
+  </section>
+
+  <section class="demo">
+    <h2>2. D3.js</h2>
+    <p>No grammar: bins, scales, axes, and rectangles placed by hand. The same aggregation as the Plot panel above.</p>
+    <div id="d3" class="chart"></div>
+    <p class="meta">D3 7.9.2 · mean RT by frequency bin</p>
+  </section>
+
+  <section class="demo">
+    <h2>3. Vega-Lite</h2>
+    <p>A declarative JSON specification. Drag to pan, scroll to zoom; the interaction is part of the spec.</p>
+    <div id="vega" class="chart"></div>
+    <p class="meta">Vega-Lite 6.5.0 · vega-embed 7.4.0</p>
+  </section>
+
+  <section class="demo">
+    <h2>4. ECharts</h2>
+    <p>A canvas renderer with tooltips and inside zoom. The option object is the whole figure.</p>
+    <div id="echarts" style="width:100%; height:420px;"></div>
+    <p class="meta">ECharts 6.1.0 · tooltip shows word, subject, frequency, and RT</p>
+  </section>
+
+  <section class="demo">
+    <h2>5. Plotly (standalone HTML)</h2>
+    <p>The widget from the exploration deck, embedded in an iframe. It carries its own copy of plotly.js, so it works without a build step.</p>
+    <iframe src="../widgets/lexdec-plotly.html" height="520" loading="lazy" title="Plotly lexical decision widget"></iframe>
+    <p class="meta">Plotly 7.2.0 · <a href="../widgets/lexdec-plotly.html">open full screen</a></p>
+  </section>
+
+  <section class="demo">
+    <h2>6. Bokeh (standalone HTML)</h2>
+    <p>Bokeh's linked hover without the Bokeh server: <code>resources=INLINE</code> puts the runtime in the file.</p>
+    <iframe src="../widgets/lexdec-bokeh.html" height="480" loading="lazy" title="Bokeh lexical decision widget"></iframe>
+    <p class="meta">Bokeh 3.10.2 · <a href="../widgets/lexdec-bokeh.html">open full screen</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Data: <code>languageR::lexdec</code> (1,659 trials, 21 subjects), via
+    <a href="../data/README.md">the workshop data notes</a>. Libraries are vendored under
+    <code>vendor/</code> with their licences. No request leaves this page except the CSV and the
+    library files themselves.
+  </p>
+</footer>
+
+<script src="vendor/d3-7.9.2.min.js"></script>
+<script src="vendor/plot-0.6.19.umd.min.js"></script>
+<script src="vendor/vega-6.4.0.min.js"></script>
+<script src="vendor/vega-lite-6.5.0.min.js"></script>
+<script src="vendor/vega-embed-7.4.0.min.js"></script>
+<script src="vendor/echarts-6.1.0.min.js"></script>
+<script>
+(async () => {
+  const rows = await d3.csv("../data/lexdec.csv", d => ({
+    subject: d.Subject,
+    word: d.Word,
+    cls: d.Class,
+    freq: +d.Frequency,
+    rt: Math.exp(+d.RT),
+    length: +d.Length
+  }));
+
+  const domain = d3.extent(rows, d => d.freq).map((v, i) => i === 0 ? v - 0.05 : v + 0.05);
+
+  // 1. Observable Plot ---------------------------------------------------
+  const binner = d3.bin().domain(domain).thresholds(24).value(d => d.freq);
+  const medians = binner(rows)
+    .map(b => ({
+      freq: (b.x0 + b.x1) / 2,
+      median: d3.median(b, d => d.rt),
+      n: b.length
+    }))
+    .filter(d => d.n >= 5);
+
+  document.querySelector("#plot").append(
+    Plot.plot({
+      width: 980,
+      height: 380,
+      marginLeft: 62,
+      style: { fontFamily: "Albert Sans, system-ui, sans-serif", fontSize: "12px" },
+      x: { label: "log word frequency", domain, labelAnchor: "center" },
+      y: { label: "RT (ms)", domain: [300, 1400], labelAnchor: "center" },
+      grid: true,
+      marks: [
+        Plot.dot(rows, { x: "freq", y: "rt", fill: "#005176", fillOpacity: 0.22, r: 2 }),
+        Plot.line(medians, { x: "freq", y: "median", stroke: "#ea564f", strokeWidth: 2 }),
+      ]
+    })
+  );
+
+  // 2. D3 -----------------------------------------------------------------
+  const d3bins = d3.bin().domain(domain).thresholds(8).value(d => d.freq)(rows);
+  const summary = d3bins.map(b => ({
+    x0: b.x0,
+    x1: b.x1,
+    mean: d3.mean(b, d => d.rt),
+    n: b.length
+  }));
+
+  const m = { top: 20, right: 20, bottom: 55, left: 65 };
+  const w = 980 - m.left - m.right;
+  const h = 380 - m.top - m.bottom;
+  const svg = d3.select("#d3").append("svg")
+    .attr("viewBox", [0, 0, 980, 380])
+    .attr("role", "img")
+    .attr("aria-label", "Bar chart of mean reaction time by word-frequency bin");
+
+  const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+  const x = d3.scaleBand().domain(d3.range(summary.length)).range([0, w]).padding(0.18);
+  const y = d3.scaleLinear().domain([0, d3.max(summary, d => d.mean) * 1.06]).nice().range([h, 0]);
+
+  g.append("g")
+    .attr("transform", `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickFormat(i => summary[i].x0.toFixed(1)))
+    .selectAll("text").attr("font-size", 11);
+
+  g.append("g")
+    .call(d3.axisLeft(y))
+    .selectAll("text").attr("font-size", 11);
+
+  g.selectAll("rect")
+    .data(summary)
+    .join("rect")
+    .attr("x", (d, i) => x(i))
+    .attr("y", d => y(d.mean))
+    .attr("width", x.bandwidth())
+    .attr("height", d => h - y(d.mean))
+    .attr("fill", "#005176");
+
+  g.append("text")
+    .attr("x", w / 2)
+    .attr("y", h + 42)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 12)
+    .attr("fill", "#344b56")
+    .text("log word frequency (bin start)");
+
+  g.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -h / 2)
+    .attr("y", -46)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 12)
+    .attr("fill", "#344b56")
+    .text("mean RT (ms)");
+
+  // 3. Vega-Lite ----------------------------------------------------------
+  const vlSpec = {
+    width: 940,
+    height: 360,
+    data: { values: rows },
+    mark: { type: "point", size: 12, opacity: 0.4, color: "#005176" },
+    encoding: {
+      x: { field: "freq", type: "quantitative", title: "log word frequency" },
+      y: {
+        field: "rt",
+        type: "quantitative",
+        title: "RT (ms)",
+        scale: { domain: [300, 1400] }
+      },
+      tooltip: [
+        { field: "word", title: "word" },
+        { field: "subject", title: "subject" },
+        { field: "rt", title: "RT (ms)", format: ".0f" }
+      ]
+    },
+    params: [{ name: "zoom", select: "interval", bind: "scales" }]
+  };
+
+  vegaEmbed("#vega", vlSpec, { actions: false, renderer: "canvas" });
+
+  // 4. ECharts ------------------------------------------------------------
+  const chart = echarts.init(document.querySelector("#echarts"), null, { renderer: "canvas" });
+  chart.setOption({
+    animation: false,
+    grid: { left: 70, right: 25, top: 25, bottom: 90 },
+    tooltip: {
+      trigger: "item",
+      formatter: p =>
+        `${p.data[2]} (${p.data[3]})<br>freq ${p.data[0].toFixed(2)}<br>RT ${p.data[1].toFixed(0)} ms`
+    },
+    xAxis: {
+      type: "value",
+      name: "log word frequency",
+      nameLocation: "middle",
+      nameGap: 36,
+      scale: true
+    },
+    yAxis: { type: "value", name: "RT (ms)", nameLocation: "middle", nameGap: 45, nameRotate: 90, min: 300, max: 1400 },
+    dataZoom: [
+      { type: "inside" },
+      { type: "slider", height: 18, bottom: 8 }
+    ],
+    series: [{
+      type: "scatter",
+      symbolSize: 6,
+      itemStyle: { color: "#005176", opacity: 0.45 },
+      data: rows.map(r => [r.freq, r.rt, r.word, r.subject])
+    }]
+  });
+  window.addEventListener("resize", () => chart.resize());
+})();
+</script>
+</body>
+</html>

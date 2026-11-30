@@ -387,6 +387,9 @@ rebuilt is a liability in a replication package.
 - **Widgets:** [`lexdec-plotly.html`](widgets/lexdec-plotly.html) and
   [`lexdec-bokeh.html`](widgets/lexdec-bokeh.html) — the interactive versions
   used in the exploration deck
+- **Live examples:** [`examples/`](examples/index.html) — the same data drawn
+  with Observable Plot, D3, Vega-Lite, ECharts, Plotly, and Bokeh in the
+  browser, plus a table of what a static host such as GitHub Pages can run
 - **Demo script:** [`scripts/other-tools-demo.py`](scripts/other-tools-demo.py)
   — one figure in `matplotlib`, `seaborn`, and `plotnine`, with the two
   interval definitions
