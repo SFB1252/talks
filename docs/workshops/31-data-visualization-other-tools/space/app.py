@@ -125,7 +125,7 @@ _R_SAFE_IDENT = re.compile(r"^[A-Za-z.][A-Za-z0-9._]*$")
 
 
 def _py_str(value: Any) -> str:
-    return json.dumps(str(value))
+    return json.dumps(str(value), ensure_ascii=False)
 
 
 def _r_sym(name: str) -> str:
