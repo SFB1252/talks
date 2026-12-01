@@ -33,16 +33,16 @@ execute:
 
 **Deck 3 of 3:** [1. Static](slides-static.html) · [2. Exploration](slides-exploration.html) · **3. High-throughput** *(this deck)*
 
-The problem is not "big data". It is **more marks than a page, PDF, or browser can draw honestly**:
+The problem is not "big data". It is **more marks than a page, PDF, or browser can draw well**:
 
-- **100,000 to 10 million points:** eye-tracking gaze samples, corpus formant/F0 tracks, EEG
-- **Grid-native data:** spectrograms, dense spatial maps, acoustic matrices
-- **Two failure modes:** vector files bloat to tens of megabytes (crashing viewers), while overlapping marks erase density
+- 100,000 to 10 million points: eye-tracking samples, pitch or formant tracks across a corpus, EEG
+- Pictures made of cells: spectrograms, heatmaps, dense maps
+- Two things go wrong: vector files grow huge and freeze PDF viewers, and overlapping dots turn into a flat smear
 
-The rule is always the same: **summarise first, then draw** — and report how you summarised.
+The rule is always the same: **summarise first, then draw**, and say how you summarised.
 
 ::: {.notes}
-Deck 3 (~20–25 minutes). Frame high-throughput plotting for linguistic and cognitive research: even a single 30-second audio file or one eye-tracking session crosses the threshold where vector scatter plots fail.
+Deck 3 takes about 20 to 25 minutes. Even one 30-second audio clip or a single eye-tracking session has too many points for a normal scatter plot.
 :::
 
 ---
@@ -54,24 +54,24 @@ Deck 3 (~20–25 minutes). Frame high-throughput plotting for linguistic and cog
 ### 1. Real speech audio
 
 - First 30 seconds of *Alice's Adventures in Wonderland* (LibriVox, public domain)
-- **16 kHz, mono → 480,000 samples**
-- Stored locally at `data/wonderland_excerpt.wav`
-- Used for waveform rendering and spectrogram trade-offs
+- 16 kHz, mono: **480,000 audio samples**
+- Saved locally at `data/wonderland_excerpt.wav`
+- Used for waveforms and spectrograms
 :::
 ::: {.column width="50%"}
-### 2. A manufactured dense cloud
+### 2. A large test cloud
 
-- **1,200,000 points** built by bootstrap-resampling the 1,659 `lexdec.csv` trials with small Gaussian jitter (`scripts/make-throughput-figures.py`)
-- Exists strictly as a **rendering stress test**
+- **1,200,000 points** made by resampling the 1,659 `lexdec.csv` trials with small random jitter (`scripts/make-throughput-figures.py`)
+- Built only to show what breaks when dots pile up
 
 ::: {.callout-important}
-The 1.2M cloud contains **no new empirical observations**. Synthetic stress tests must always be labelled as such.
+These 1.2 million points are **not new data**. Always label synthetic test data clearly so no one mistakes them for real observations.
 :::
 :::
 :::
 
 ::: {.notes}
-Make the provenance of both datasets explicit up front. Researchers sometimes accidentally treat synthetic benchmark datasets as real data — modelling clear labelling in the slides reinforces the honesty theme of the workshop.
+Be upfront about where both datasets come from. Labelling synthetic stress tests clearly is part of the same honesty rule as the earlier decks.
 :::
 
 ---
@@ -80,12 +80,12 @@ Make the provenance of both datasets explicit up front. Researchers sometimes ac
 
 ![](figures/through-naive-scatter.png){fig-alt="Waveform of 480,000 audio samples drawn as individual points" width="88%"}
 
-- Nearly half a million points, yet the waveform remains readable because it is a **1D trajectory**: most of the plotting area stays white.
-- Exporting this as an unrasterised SVG/PDF would still be huge — notice `make-throughput-figures.py` already sets `rasterized=True`.
-- Visual failure starts with **2D spatial density**, where thousands of marks land on the same pixel.
+- Nearly half a million dots, yet the waveform is still easy to read because it is a **line over time**: most of the page stays white.
+- Saving this as a raw vector SVG or PDF would still make a huge file (`make-throughput-figures.py` sets `rasterized=True` to avoid that).
+- The visual problem starts with a **dense 2D cloud**, where thousands of dots land on top of each other.
 
 ::: {.notes}
-Key distinction: raw point count breaks file size and rendering speed, whereas spatial density breaks human visual perception. Here 480,000 points spread across 30 seconds still leave the envelope legible.
+Point count hurts file size and speed, while density hurts readability. Here 480,000 samples spread across 30 seconds still leave the shape clear.
 :::
 
 ---
@@ -97,16 +97,16 @@ Key distinction: raw point count breaks file size and rendering speed, whereas s
 ![](figures/through-overplot-naive.png){fig-alt="1.2 million points drawn in one colour, saturating the plot" width="100%"}
 :::
 ::: {.column width="44%"}
-Every point is drawn with `alpha = 0.02` in the same blue.
+Every dot is drawn in the same blue with `alpha = 0.02`.
 
-- An 8-bit alpha channel **saturates** once ~50–100 points overlap: **100 points and 10,000 points render as the same solid ink**.
-- Meanwhile, sparse regions and outliers vanish into faint grey.
-- Lowering `alpha` further only shifts which density band saturates — it never makes density readable.
+- Once about 50 to 100 faint dots stack on the same spot, the colour hits full strength: **100 points and 10,000 points look the same**.
+- Meanwhile, isolated points at the edges nearly vanish.
+- Making dots even more transparent only changes the shade of the smear. It never shows true density.
 :::
 :::
 
 ::: {.notes}
-Point out that tweaking `alpha` or point size `s` is a losing game at 10^6 scale: you either saturate the core or erase the tails. You need to count points per pixel *before* assigning colour.
+Tweaking `alpha` or dot size does not fix a million overlapping points. You either wash out the edges or turn the middle into one flat block. You have to count points per pixel before colouring them.
 :::
 
 ---
@@ -125,14 +125,14 @@ img = tf.shade(agg, cmap=["#ffffff", UZK_BLUE],
                how="eq_hist")
 ```
 
-- **Aggregate first:** 1.2M points are counted into a 400 × 300 pixel grid (~10 points/pixel on average).
-- **Then map counts to colour:** `how="eq_hist"` (histogram equalisation) allocates colour contrast by density percentiles rather than linear counts.
-- That transfer function is a **statistical choice** — report it in the caption.
+- **Count first:** 1.2M points are counted into a 400 × 300 grid of pixels (about 10 points per pixel on average).
+- **Then colour the count:** `how="eq_hist"` spreads shades evenly across low and high counts instead of using a straight linear scale.
+- That colour mapping is an **analysis choice**. Mention it in the caption.
 :::
 :::
 
 ::: {.notes}
-Highlight `how="eq_hist"`! Without histogram equalisation, a linear colour map would show only the single densest peak and make the rest white; with `eq_hist`, colour differences reflect rank/percentile density, not linear count differences.
+Point out `how="eq_hist"`: on a straight linear scale, one very dense peak would hog the dark colour and everything else would look white. Equalised colouring reveals structure across the whole cloud, but equal steps in darkness no longer mean equal steps in point count.
 :::
 
 ---
@@ -143,24 +143,24 @@ Highlight `how="eq_hist"`! Without histogram equalisation, a linear colour map w
 ::: {.column width="50%"}
 ![](figures/through-datashade-400.png){fig-alt="Datashader raster at 400 by 300 pixels" width="100%"}
 
-**400 × 300** (120k pixels): fast, smooth, nearby clusters merge.
+**400 × 300** (120k pixels): fast, blocky, nearby points merge.
 :::
 ::: {.column width="50%"}
 ![](figures/through-datashade-1200.png){fig-alt="Datashader raster at 1200 by 900 pixels" width="100%"}
 
-**1200 × 900** (1.08M pixels): sharper, slower, individual bands separate.
+**1200 × 900** (1.08M pixels): sharper, slower, vertical word bands appear.
 :::
 :::
 
 ::: {.callout-warning}
-### Two raster traps
+### Two things to watch out for
 
-1. **Resolution changes the apparent pattern** — always state the grid size (pixels or bin width).
-2. **Density rasters hide single outliers** — a 1-count pixel is nearly invisible unless highlighted or overlaid separately.
+1. **Grid size changes what you see.** Always report the pixel grid or bin size.
+2. **Density maps hide single outliers.** One lone point in a pixel is easy to miss unless you highlight or plot it separately.
 :::
 
 ::: {.notes}
-Compare the two panels side by side: the exact same 1.2 million coordinates look like soft clouds at 400×300 and vertical frequency stripes at 1200×900 (reflecting the discrete word frequencies in the resampled `lexdec` dataset).
+Look at both panels together: the exact same 1.2M points look like soft blobs at 400×300 and distinct vertical frequency stripes at 1200×900 (because the original `lexdec` dataset has 79 discrete words).
 :::
 
 ---
@@ -169,26 +169,26 @@ Compare the two panels side by side: the exact same 1.2 million coordinates look
 
 ::: {.columns}
 ::: {.column width="56%"}
-### Server-side rasterisation
+### Live on a server
 
-The Hugging Face Space (**High-throughput** tab) runs Datashader and SciPy on a Python server and streams back PNGs:
+The Hugging Face Space (**Scale** tab) runs Datashader and SciPy in Python on whatever columns you map:
 
-- Drag the **resolution slider** (200 to 1,200 px) to watch the 1.2M cloud sharpen from blocks into stripes.
-- Toggle the **spectrogram window** (256 vs. 1,024 samples) and read the exact time/frequency step.
+- Move the **raster width** (160 to 1,200 px) and watch structure appear and vanish.
+- Switch the **spectrogram window** (128 vs. 2,048 samples) and check the time and frequency steps.
 
 Link: **[jobsch-vis.hf.space](https://jobsch-vis.hf.space)**
 
-### What runs without a server?
+### Without a server
 
-See **[examples/index.html](examples/index.html)** for the client-side hosting matrix (why static hosts like GitHub Pages serve pre-rendered Datashader PNGs or GPU canvas, not live Python callbacks).
+See **[examples/index.html](examples/index.html)** for a table of what works on a static host like GitHub Pages (pre-rendered Datashader PNGs or browser graphics, not live Python callbacks).
 :::
 ::: {.column width="44%"}
-![](figures/space-high.png){fig-alt="The live Space with the Datashader resolution slider and a spectrogram" style="max-height: 480px; width: auto;"}
+![](figures/space-scale.png){fig-alt="The live Space with the Datashader raster-width slider and a spectrogram" style="max-height: 480px; width: auto;"}
 :::
 :::
 
 ::: {.notes}
-If connected, open the third tab of `jobsch-vis.hf.space` and drag the width slider from 200 to 1200 pixels. Note that `examples/index.html` is static JavaScript on GitHub Pages, so its hosting table explicitly shows that Datashader runs there only as pre-rendered static images.
+If you have internet, open the **Scale** tab of `jobsch-vis.hf.space` and slide the width from 160 to 1,200 pixels. Note that `examples/index.html` is a static site, so Datashader only appears there in the hosting table as static images.
 :::
 
 ---
@@ -197,11 +197,11 @@ If connected, open the third tab of `jobsch-vis.hf.space` and drag the width sli
 
 ![](figures/through-spectrogram-256.png){fig-alt="Spectrogram with a 256-sample window" width="86%"}
 
-- Short-time Fourier transform (STFT) converts **480,000 audio samples** into a dense grid of time–frequency cells (Hann window, 256 samples = **16 ms**, 75% overlap → 4.0 ms time step, 62.5 Hz frequency step, 0–5 kHz).
-- You never plot a million marks; you choose **window length, overlap, dynamic range, and colour map**.
+- A spectrogram turns **480,000 audio samples** into a grid of time and frequency cells (here: Hann window, 256 samples = **16 ms**, 75% overlap, 4.0 ms time step, 62.5 Hz frequency step, 0–5 kHz).
+- You are not asking how to draw a million dots. You are choosing the **window, step size, range, and colour scale**.
 
 ::: {.notes}
-Connect Datashader's binning logic to a domain figure every phonetician already uses: a spectrogram is simply a 2D raster over time and frequency.
+A spectrogram is the exact same idea as Datashader, just in phonetics: a grid of summarised cells rather than individual sample marks.
 :::
 
 ---
@@ -210,15 +210,15 @@ Connect Datashader's binning logic to a domain figure every phonetician already 
 
 ![](figures/through-spectrogram-1024.png){fig-alt="Spectrogram with a 1024-sample window" width="86%"}
 
-| Window (at 16 kHz, 75% overlap) | Time step | Freq. step | What stays sharp | What blurs |
+| Window (at 16 kHz, 75% overlap) | Time step | Freq. step | Sharp | Blurry |
 | --- | --- | --- | --- | --- |
-| **Short (256 samples = 16 ms)** | 4.0 ms | 62.5 Hz | Stop bursts, glottal pulses, broadband formants | Individual harmonics |
-| **Long (1,024 samples = 64 ms)** | 16.0 ms | 15.6 Hz | Narrowband harmonics (F0 & overtones) | Rapid consonant transitions |
+| **Short (256 samples = 16 ms)** | 4.0 ms | 62.5 Hz | Stop bursts, glottal pulses, formants | Harmonics |
+| **Long (1,024 samples = 64 ms)** | 16.0 ms | 15.6 Hz | Harmonics (F0 and overtones) | Fast consonant changes |
 
-No window is universally "correct" — the **acoustic question** decides (Oppenheim & Schafer, 2010).
+No window is "correct" for everything. The sound you are studying decides (Oppenheim & Schafer, 2010).
 
 ::: {.notes}
-Tie the time–frequency uncertainty principle directly to speech analysis: broadband (short window) for formants and stop releases; narrowband (long window) for harmonic structure and pitch tracking.
+Short (broadband) windows give sharp timing for bursts and formants; long (narrowband) windows separate individual harmonics and blur rapid transitions.
 :::
 
 ---
@@ -227,53 +227,53 @@ Tie the time–frequency uncertainty principle directly to speech analysis: broa
 
 ![](figures/through-spectrogram-scale.png){fig-alt="Spectrogram with linear magnitude and decibel colour scales" width="90%"}
 
-- **Left (linear magnitude):** almost everything above 1 kHz collapses into black.
-- **Right (decibels, $20\log_{10}|X|$):** upper harmonics, fricative energy, and quiet intervals become visible.
-- **Dynamic range clipping** (`vmin`/`vmax` percentiles, or Praat's dB dynamic range) is just as influential — shifting the floor turns room noise into dark ink.
+- **Left (linear scale):** almost everything above 1 kHz looks black.
+- **Right (decibels, $20\log_{10}|X|$):** upper harmonics, fricatives, and quiet parts show up clearly.
+- **Range limits** (`vmin`/`vmax`, or Praat's dynamic range in dB) matter just as much. Raising the range turns quiet background noise into dark ink.
 
 ::: {.notes}
-Remind participants to use perceptually uniform colour maps (`magma`, `viridis`, `inferno`, or greyscale) rather than rainbow/jet palettes, which invent false spectral boundaries.
+Stick to colour scales where equal steps look equal (`magma`, `viridis`, or greyscale) instead of rainbow scales, which create fake bands in the image.
 :::
 
 ---
 
-## Speech and linguistic data at scale {.smaller}
+## Speech data at scale {.smaller}
 
 ::: {.columns}
 ::: {.column width="54%"}
-### Domain-specific traps
+### Common speech data
 
-- **Formant tracks:** one row per frame per token. Summarise within token and speaker first, or speakers with more/longer tokens dominate the mean.
-- **Pitch (F0) contours:** octave jumps and unvoiced gaps are **signal or tracker artefacts** — inspect them, never smooth them away silently.
-- **Forced alignment:** parse TextGrid intervals into a tabular dataset and plot duration distributions, not cropped Praat screenshots.
+- **Formant tracks:** one row per frame per word. Summarise per speaker first, or the speaker with the most tokens dominates the average.
+- **Pitch (F0):** octave jumps and missing frames are real clues or tracker mistakes. Look at them; do not smooth them away quietly.
+- **Forced alignment:** turn TextGrid intervals into a table and plot durations, rather than pasting Praat screenshots.
 :::
 ::: {.column width="46%"}
-### Ecosystem tools
+### Useful tools
 
-- **Python:** Datashader + HoloViews/Panel (millions of 2D points), `plotly-resampler` (long interactive time series), `librosa` / `scipy.signal` (audio).
-- **R:** `scattermore` & `ggpointdensity` (fast rasterised/density scatters inside `ggplot2`), `emuR`, `wrassp`, `seewave`, `praatpicture` (speech).
+- **Python:** Datashader with Bokeh, HoloViews, or Panel for millions of points; `plotly-resampler` for long time series; `librosa` and `scipy.signal` for audio.
+- **R:** `scattermore` and `ggpointdensity` for fast large scatters in `ggplot2`; `emuR`, `wrassp`, `seewave`, and `praatpicture` for speech.
 :::
 :::
 
 ::: {.notes}
-Highlight R equivalents (`scattermore` and `ggpointdensity`) alongside Python's Datashader so R users leave with an immediate drop-in upgrade for large `ggplot2` scatter plots.
+Point out `scattermore` and `ggpointdensity` for R users: they drop straight into `ggplot2` when `geom_point()` gets slow or turns into a solid block.
 :::
 
 ---
 
-## Scaling strategies: raster, downsample, or GPU {.smaller}
+## Three ways to handle large data {.smaller}
 
-| Strategy | Tools | How it scales | Best role |
+| Approach | Tools | What it does | Best for |
 | --- | --- | --- | --- |
-| **CPU rasterisation** | Datashader (Python), `scattermore` (R) | Counts points into a fixed pixel grid | Dense 2D clouds; static publication PNGs |
-| **Time-series downsampling** | `plotly-resampler` (Python) | Re-aggregates visible window on zoom (LTTB / min–max) | Long interactive waveforms, EEG, gaze traces |
-| **Browser GPU** | `deck.gl`, Three.js (WebGL / **WebGPU**) | Draws millions of vertices directly on the graphics card | Large interactive spatial/point exploration |
+| **Raster grid** | Datashader (Python), `scattermore` (R) | Counts points into pixels | Dense 2D clouds and static paper PNGs |
+| **Smart downsampling** | `plotly-resampler` (Python) | Summarises only what is on screen as you zoom | Long waveforms, EEG, eye-tracking traces |
+| **Browser GPU** | `deck.gl`, Three.js (WebGL / **WebGPU**) | Draws millions of points on the graphics card | Interactive exploration of huge point maps |
 
-- **WebGPU** lets browsers compute and render directly on the GPU, but browser support still varies — use it to **explore**, not as a submission format.
-- For the paper, the GPU or rasteriser builds the view; **a static image + code** is what you archive.
+- **WebGPU** lets a web page use the graphics card directly, though browser support still varies. Use it to explore, not as a file you submit.
+- For a paper, the GPU or raster tool builds the picture; **the static image and code** are what you keep.
 
 ::: {.notes}
-Reiterate the architectural rule from Decks 1 and 2: GPU rendering is brilliant for interactive exploration of large spatial or eye-tracking datasets, while the archival record remains a scripted static export.
+Same takeaway as Decks 1 and 2: use GPU tools to explore big datasets interactively, then export a scripted static figure for the manuscript.
 :::
 
 ---
@@ -282,41 +282,41 @@ Reiterate the architectural rule from Decks 1 and 2: GPU rendering is brilliant 
 
 ::: {.columns}
 ::: {.column width="50%"}
-| Output | Raster / cell image | GPU / interactive view |
+| Output | Picture of cells | Interactive GPU view |
 | --- | --- | --- |
 | **HTML** | PNG or canvas | interactive |
-| **PDF** | PNG (at final dpi) | **not rendered** |
+| **PDF** | PNG (at final size) | **not rendered** |
 
-Keep interactive high-throughput views as HTML supplements (`when-format="html"`); put the rasterised PNG at final print size in the paper.
+Put interactive large-data views only in HTML (`when-format="html"`), and put a sharp PNG at final print size in the PDF.
 :::
 ::: {.column width="50%"}
 ::: {.callout-note}
-### What the caption & methods must state
+### What to state in the caption or methods
 
-- **Density raster:** pixel grid (e.g., 1200 × 900 px), aggregation (`count`), and colour transfer (`eq_hist`, `log`, `linear`).
-- **Spectrogram:** sampling rate, window type & length (samples / ms), overlap, frequency cutoff, and dynamic range (dB).
+- **Density map:** pixel grid (e.g. 1200 × 900 px), count rule, and colour scale (`eq_hist`, log, or linear).
+- **Spectrogram:** sampling rate, window type and length (samples or ms), overlap, frequency limit, and dB range.
 :::
 :::
 :::
 
 ::: {.notes}
-A rasterised figure without its grid resolution or window length is as incomplete as a histogram without its bin width. Reporting these parameters takes one sentence in the caption or methods.
+A density map without its grid size, or a spectrogram without its window length, is like a histogram without a bin width. One clear sentence in the caption or methods covers it.
 :::
 
 ---
 
 ## Hands-on (10 minutes) {.smaller}
 
-Work locally with `data/wonderland_excerpt.wav` and `scripts/make-throughput-figures.py` *(or explore Tab 3 at [jobsch-vis.hf.space](https://jobsch-vis.hf.space))*:
+Work locally with `data/wonderland_excerpt.wav` and `scripts/make-throughput-figures.py` *(or try Tab 3 at [jobsch-vis.hf.space](https://jobsch-vis.hf.space))*:
 
 1. Load `data/wonderland_excerpt.wav` (480,000 samples at 16 kHz).
-2. Plot the waveform two ways: every sample, then a **1,000-bin min/max envelope** summary.
-3. Compute a spectrogram with a **short (256)** and a **long (1,024)** Hann window.
-4. Switch the colour scale from **linear magnitude** to **decibels** (and vary `vmin` by 20 dB).
-5. Write **one caption sentence** stating the sampling rate, window length, overlap, and colour scale.
+2. Draw the waveform two ways: every sample, then a **1,000-bin min/max** summary.
+3. Make a spectrogram with a **short (256)** and a **long (1,024)** Hann window.
+4. Switch the colour scale from **linear** to **decibels** (and shift the dB floor by 20 dB).
+5. Write **one caption sentence** giving the sampling rate, window length, overlap, and colour scale.
 
 ::: {.notes}
-Give 10 minutes. Note that step 2 (min/max envelope binning) is the exact principle behind Audacity, Praat waveforms, and `plotly-resampler`: preserving peak extrema per horizontal pixel bin rather than naive point subsampling, which misses spikes.
+Ten minutes. Mention that step 2 (keeping the min and max in each bin) is how Audacity and Praat draw waveforms quickly without missing loud spikes.
 :::
 
 ---
@@ -327,18 +327,18 @@ Give 10 minutes. Note that step 2 (min/max envelope binning) is the exact princi
 ::: {.column width="58%"}
 ### High-throughput takeaways
 
-- **Spatial density**, not mark count alone, breaks a scatter plot.
-- **Summarise first, then colour by count** — and report the grid and transfer function (`eq_hist` vs. linear).
-- **Window length and dynamic range** are analysis decisions, not cosmetic knobs.
-- **Explore at interactive scale; archive a static figure + script.**
+- **Density**, not point count alone, is what breaks a scatter plot.
+- **Summarise first, then colour by count**, and report the grid and colour rule.
+- **Window length and dB range** are analysis decisions, not decoration.
+- **Explore at interactive scale; put a static picture and script in the archive.**
 
-### Across all three modes
+### Choosing across all three decks
 
-1. **Static** → one claim, vector/sharp, rebuildable (`ggplot2`, `plotnine`, `matplotlib`)
-2. **Exploration** → many fast views, check defaults (`seaborn`, `plotly`, Bokeh, web grammars)
-3. **High-throughput** → aggregate first (`Datashader`, `scattermore`, `deck.gl`)
+1. **Static:** one claim, sharp vector file, rebuildable (`ggplot2`, `plotnine`, `matplotlib`)
+2. **Exploration:** many quick views, check the defaults (`seaborn`, `plotly`, Bokeh, browser tools)
+3. **High-throughput:** summarise first (`Datashader`, `scattermore`, `deck.gl`)
 
-> **If two rules conflict, the archive wins.**
+> **If two rules clash, the archive wins.**
 :::
 ::: {.column width="42%"}
 ### Key references
@@ -348,10 +348,10 @@ Give 10 minutes. Note that step 2 (min/max envelope binning) is the exact princi
 - Rougier, N. P., Droettboom, M., & Bourne, P. E. (2014). Ten simple rules for better figures. *PLOS Comput. Biol.*, 10(9), e1003833.
 - Wilke, C. O. (2019). *Fundamentals of Data Visualization*. O'Reilly.
 
-**Navigate:** [← Deck 1: Static](slides-static.html) · [← Deck 2: Exploration](slides-exploration.html) · [Workshop overview](./)
+**Navigate:** [Deck 1: Static](slides-static.html) · [Deck 2: Exploration](slides-exploration.html) · [Workshop page](./)
 :::
 :::
 
 ::: {.notes}
-Bring the whole 90-minute workshop together with the three-mode framework and the archive tie-breaker rule. Open the floor for questions and remind participants of Workshop 33 (Open Debugging) for figures that refuse to render.
+Pull all three decks together with the three modes and the main rule. Open for questions, and mention Workshop 33 (Open Debugging) for any figures that will not render.
 :::

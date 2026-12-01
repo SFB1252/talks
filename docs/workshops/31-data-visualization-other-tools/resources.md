@@ -256,7 +256,11 @@ nbgitpuller link on the [workshop page](index.md#try-it-now) (using your
 institutional login and cloning the repository and data into your workspace),
 and the interactive Gradio app runs publicly on Hugging Face Spaces at
 [jobsch-vis.hf.space](https://jobsch-vis.hf.space) (source at
-[jobsch/vis](https://huggingface.co/spaces/jobsch/vis)).
+[jobsch/vis](https://huggingface.co/spaces/jobsch/vis)). The Space is a figure
+builder: it accepts an uploaded table, returns the figure together with the
+Python and `ggplot2` code that rebuilds it, and audits whether the interval in
+the figure is computed over trials or over subjects. That is the `esquisse`
+model — interaction that ends in a script rather than in a screenshot.
 
 ## Environment setup for rebuilding the decks
 

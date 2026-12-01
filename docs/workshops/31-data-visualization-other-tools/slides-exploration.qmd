@@ -33,18 +33,18 @@ execute:
 
 **Deck 2 of 3:** [1. Static](slides-static.html) · **2. Exploration** *(this deck)* · [3. High-throughput](slides-throughput.html)
 
-Exploration is how you find out what is in the data. Exploratory plots are **working notes, not results**.
+Exploration is how you find out what is in the data. The plots are **working notes, not results**.
 
 Three habits:
 
-- **Look at many views.** One plot never shows the whole structure.
-- **Question the defaults.** Bin width, smoothing, colour, and error bars are statistical choices.
-- **Write down what you changed.** You will need the record when you build the publication figure.
+- **Look at many views.** One plot never shows everything.
+- **Question the defaults.** Bin width, smoothing, colour, and error bars are choices.
+- **Write down what you changed.** You will need that record when you build the paper figure.
 
-This deck follows one open psycholinguistic dataset across `seaborn`, `plotly`, Lets-Plot, Bokeh, web grammars, and no-code tools.
+This deck uses one small reading dataset to try `seaborn`, `plotly`, Lets-Plot, Bokeh, browser tools, and no-code tools.
 
 ::: {.notes}
-Deck 2 (~25–30 minutes). Contrast this mode with Deck 1: in exploration, speed and curiosity matter most, and most charts are thrown away. The danger is letting an exploratory default silently slip into the manuscript.
+Deck 2 takes about 25 to 30 minutes. Unlike Deck 1, here speed matters most and you throw most plots away. The trap is copying an exploratory plot straight into a paper without checking what the defaults did.
 :::
 
 ---
@@ -53,28 +53,28 @@ Deck 2 (~25–30 minutes). Contrast this mode with Deck 1: in exploration, speed
 
 ::: {.columns}
 ::: {.column width="54%"}
-Participants see a string of letters and decide whether it is an English word. We measure reaction time.
+People see a string of letters and decide whether it is a word. We measure how long they take.
 
-- **1,659 trials**, **21 subjects**, **79 words** (`animal` and `plant` nouns)
-- `RT` is stored on the log scale (log ms); `Frequency` is log word frequency
-- Source: `languageR::lexdec` (Baayen, 2008; GPL), in `data/lexdec.csv`
+- 1,659 trials, 21 people, 79 English words (`animal` and `plant` nouns)
+- Reaction time (`RT`) is stored on the log scale; `Frequency` is log word frequency
+- Open data from `languageR::lexdec` (Baayen, 2008; GPL), in `data/lexdec.csv`
 - **Question:** how much faster are common words?
 :::
 ::: {.column width="46%"}
 ::: {.callout-note}
-### Why this dataset is useful
+### Why this dataset is handy
 
-Small enough to inspect every trial, yet rich enough to exhibit the standard psycholinguistic pitfalls:
+It is small enough to see every trial, and rich enough to show three usual problems:
 
-- **Repeated measures:** the same subject and word recur many times
-- **Skewed outcome:** median 570 ms, tail up to 1,973 ms
-- **Collinear predictors:** frequency correlates with word length and semantic class
+- The same person and the same word appear many times.
+- Most answers are fast (median 570 ms), with a long tail up to 1,973 ms.
+- Common words also tend to be shorter, and differ across word classes.
 :::
 :::
 :::
 
 ::: {.notes}
-Introduce `lexdec` briefly. Remind participants that `RT` in the CSV is natural-log milliseconds, so `exp(RT)` converts back to raw milliseconds.
+Introduce `lexdec` briefly. Remind everyone that `RT` in the CSV is natural-log milliseconds, so `exp(RT)` turns it back into milliseconds.
 :::
 
 ---
@@ -83,65 +83,65 @@ Introduce `lexdec` briefly. Remind participants that `RT` in the CSV is natural-
 
 ![](figures/explore-dist.png){fig-alt="Histograms of reaction time in milliseconds and on the log scale" width="88%"}
 
-- Median RT is **570 ms** (coral line); a long right tail reaches **1,973 ms**.
-- On the log scale the distribution is much closer to symmetric — and the right panel quietly adds a **KDE smoother**, itself a default.
-- Transforming the scale is an **analysis decision**: it changes the model, the residuals, and back-transformed intervals.
+- The median is **570 ms** (coral line). A few trials take nearly two seconds (up to 1,973 ms).
+- On the log scale the shape is closer to a bell curve. Notice the right panel also adds a smooth density curve, which is already a default choice.
+- Changing the scale is an **analysis decision**: it changes the model, the residuals, and the intervals.
 
 ::: {.notes}
-Before plotting predictors, look at the outcome distribution. Point out that `sns.histplot(..., kde=True)` in the right panel already embeds two defaults: bin count (45) and Gaussian kernel bandwidth.
+Always look at the outcome on its own first. Point out that `sns.histplot(..., kde=True)` on the right already made two choices for you: 45 bins and a smooth curve bandwidth.
 :::
 
 ---
 
 ## Every default is a choice {.smaller}
 
-| Default | What it silently decides | Example in `lexdec` |
+| Default | What it decides for you | Example in `lexdec` |
 | --- | --- | --- |
-| **Bin width** | How rough or smooth the shape appears | 20 bins hide the slow tail; 80 bins invent spikes |
-| **Smoothing** | Functional form and edge behaviour | A smoother can erase slow trials or bend at sparse ends |
-| **Colour** | Grouping and visual hierarchy | Colouring by 21 subjects turns one cloud into unreadable noise |
-| **Ordering** | What counts as high, low, or baseline | Sorting categories by mean turns a table into an implicit claim |
-| **Trend line** | A statistical model — even in one line of code | Pooled OLS ignores subject and word clustering |
+| **Bin width** | How rough or smooth the shape looks | 20 bins hide the slow tail; 80 bins invent spikes |
+| **Smoothing** | How the curve bends | A smoother can hide slow trials or curve oddly at the edges |
+| **Colour** | Which groups stand out | Colouring by 21 people turns one cloud into 21 tangled clouds |
+| **Order** | What looks high or low | Sorting bars by value turns a table into a claim |
+| **Trend line** | A statistical model, even in one line of code | A single straight line ignores that trials come from 21 people |
 
 ::: {.callout-note}
-For exploration, any default is fine. In a caption, you have to defend it. Record every default you override.
+For exploration, any default is fine. In a caption, you have to defend it. Write down every one you change.
 :::
 
 ::: {.notes}
-Use this table to shift attention from aesthetics to implicit statistical assumptions. Every plotting library makes these five decisions even when you pass only `x` and `y`.
+Every plotting library makes these five choices even if you only give it `x` and `y`. That is fine while you look around, as long as you notice them before publishing.
 :::
 
 ---
 
-## seaborn: fast statistical views, hidden defaults {.smaller}
+## seaborn: quick statistical plots, hidden defaults {.smaller}
 
 ::: {.columns}
 ::: {.column width="56%"}
 ```{.python code-line-numbers="4-5,8-9"}
 import seaborn as sns
 
-# Default: resamples individual rows (trials)
+# Default: treats every row (trial) as independent
 sns.pointplot(data=df, x="band", y="RT_ms",
               errorbar=("ci", 95))
 
-# Explicit: match the unit of generalisation
+# Explicit: group trials by person first
 sns.pointplot(data=df, x="band", y="RT_ms",
               errorbar=("ci", 95), units="Subject")
 ```
 :::
 ::: {.column width="44%"}
-`seaborn` builds fast statistical summaries on top of `matplotlib` — ideal for exploration, risky if unread.
+`seaborn` sits on top of `matplotlib` and computes summaries for you. That makes it fast for exploration and risky if you skip the docs.
 
-Check three arguments before citing any `seaborn` figure:
+Check three settings before putting a `seaborn` plot in a paper:
 
-- `estimator`: mean by default (sensitive to the slow RT tail)
-- `errorbar`: 95% bootstrap CI by default (not SD or SE)
-- `units`: **row-level** by default, assuming every trial is independent
+- `estimator`: uses the mean by default (pulled up by slow trials)
+- `errorbar`: 95% bootstrap interval by default (not SD or SE)
+- `units`: treats every **row** as one independent observation unless you tell it otherwise
 :::
 :::
 
 ::: {.notes}
-This bridges directly to the `other-tools-demo.py` script on the workshop page. Emphasise that `seaborn`'s defaults are well documented, but reading the docstring for `estimator`, `errorbar`, and `units` is mandatory before reusing an exploratory plot in a paper.
+This connects straight to `scripts/other-tools-demo.py` on the workshop page. `seaborn`'s defaults are well documented, so always check `estimator`, `errorbar`, and `units` before citing a plot.
 :::
 
 ---
@@ -153,16 +153,16 @@ This bridges directly to the `other-tools-demo.py` script on the workshop page. 
 ![](figures/explore-spaghetti.png){fig-alt="Reaction time against word frequency with per-subject regression lines" width="100%"}
 :::
 ::: {.column width="42%"}
-- **Thin blue lines:** one OLS slope per subject (*n* = 21). Almost every line slopes downward — common words are faster.
-- **Thick coral line:** the pooled slope across all 1,659 trials.
-- **Slow trials at the top** are real responses, not errors; nothing has been trimmed yet.
+- Each thin blue line is one person (*n* = 21). Almost every line slopes down: common words are faster.
+- The thick coral line is the overall average across all 1,659 trials.
+- The slow trials at the top are real answers, not errors. Nothing has been cut out yet.
 
-Showing that *nearly every participant* shows the direction of the effect is stronger visual evidence than one pooled *p*-value.
+Showing that nearly every person shows the same direction is stronger evidence than one pooled *p*-value.
 :::
 :::
 
 ::: {.notes}
-Pause on the individual slopes: one subject's baseline RT sits several hundred milliseconds above another's, yet the downward slope is remarkably consistent. That visual heterogeneity motivates the next slide on units of analysis.
+Look at how much people differ in baseline speed: some average around 500 ms, others around 800 ms. Yet almost every line slopes downward. That sets up the next slide on what counts as one observation.
 :::
 
 ---
@@ -174,19 +174,19 @@ Pause on the individual slopes: one subject's baseline RT sits several hundred m
 ![](figures/explore-units.png){fig-alt="High-minus-low frequency reaction time with trial-level and subject-level 95 percent intervals" width="100%"}
 :::
 ::: {.column width="48%"}
-Splitting at median word frequency, common words are about **83 ms faster**.
+Splitting the words into common vs. rare (at the median), common words are about **83 ms faster**.
 
-The 95% *t*-interval for that exact same contrast is:
+The 95% interval for that exact same difference is:
 
-- **±16 ms** when one observation is a **trial** (*n* = 1,659)
-- **±28 ms** when one observation is a **subject** (*n* = 21)
+- **±16 ms** if one observation is a **trial** (*n* = 1,659)
+- **±28 ms** if one observation is a **person** (*n* = 21)
 
-Both intervals are arithmetically correct. Only the second answers *"would this hold for new people?"* — the mixed model in [Workshop 27](../27-lme4-model-criticism/index.md) formalises this for both subjects and words.
+Both numbers are right. Only the second answers *"would this hold for new people?"* The mixed model in [Workshop 27](../27-lme4-model-criticism/index.md) handles both people and words together.
 :::
 :::
 
 ::: {.notes}
-Highlight why the trial-level interval is nearly half as wide: treating 79 repeated trials per person as independent inflates the effective sample size. Ask participants which interval a default `regplot` or `pointplot` returns.
+Ask why the trial interval is so much narrower: counting 79 repeated trials from the same person as independent makes the sample look much larger than it is.
 :::
 
 ---
@@ -207,22 +207,22 @@ fig.write_html("widgets/lexdec-plotly.html",
 ```
 :::
 ::: {.column width="44%"}
-- **Hovering** answers *"which word and subject is that outlier?"* without cluttering the figure with 1,659 text labels.
-- Panning and zooming aid inspection; **they are not evidence** in a manuscript.
-- `include_plotlyjs=True` embeds the JS runtime so the HTML works offline (~4.9 MB).
-- Always keep a static PNG/SVG alongside the HTML.
+- Hovering answers *"which word and person is that slow dot?"* without covering the chart in 1,659 labels.
+- Selecting and zooming help you look; they are not evidence on their own.
+- `include_plotlyjs=True` puts the JavaScript inside the HTML so the file opens offline (~4.9 MB).
+- Keep a static PNG or SVG next to the HTML file.
 :::
 :::
 
 Live example: [lexdec-plotly.html](widgets/lexdec-plotly.html)
 
 ::: {.notes}
-Click the live Plotly link if time permits and hover over one of the slowest points (>1,500 ms) to show how hover metadata immediately reveals the exact word and participant without cluttering the scatter.
+Open the Plotly link if time allows and hover over one of the slowest points (>1,500 ms) to see the word and participant immediately.
 :::
 
 ---
 
-## Lets-Plot: another grammar in Python {.smaller}
+## Lets-Plot: another way to write the same plot {.smaller}
 
 ::: {.columns}
 ::: {.column width="54%"}
@@ -237,20 +237,20 @@ from lets_plot import *
  + geom_smooth(method="lm", se=False))
 ```
 
-- Follows `ggplot2`'s grammar closely (`Class` splits `animal` vs. `plant` nouns).
-- Emits either **interactive HTML** or **static PNG/SVG** from one specification.
-- Different defaults again (theme, palette, tooltips, fonts).
-- **Project rule:** choose `plotnine` *or* Lets-Plot per project — mixing both doubles review effort.
+- Same grammar as `ggplot2`, in Python (`Class` splits `animal` vs. `plant` words).
+- Exports either interactive HTML or static PNG/SVG from the same code.
+- Different defaults again (theme, colours, tooltips, fonts).
+- Pick either `plotnine` *or* Lets-Plot for a project. Using both doubles what you have to check.
 :::
 :::
 
 ::: {.notes}
-Note that Lets-Plot (from JetBrains) is a strong alternative to plotnine when you want ggplot2 syntax plus built-in interactive tooltips. Remind participants not to mix both grammar libraries inside one replication script.
+Lets-Plot (from JetBrains) is handy when you want ggplot2 syntax in Python plus built-in hover tooltips. Just stick to one Python grammar per project.
 :::
 
 ---
 
-## Bokeh: shared sources and standalone HTML {.smaller}
+## Bokeh: linked panels and standalone HTML {.smaller}
 
 ::: {.columns}
 ::: {.column width="56%"}
@@ -267,37 +267,37 @@ save(p, "widgets/lexdec-bokeh.html", resources=INLINE)
 ```
 :::
 ::: {.column width="44%"}
-- Bokeh's signature feature is **linked brushing**: panels sharing one `ColumnDataSource` update together on selection.
-- Above ~100,000 points, pair Bokeh with **Datashader** (Deck 3).
-- Standalone `save(..., resources=INLINE)` needs no server — see [lexdec-bokeh.html](widgets/lexdec-bokeh.html) (single-panel hover and zoom).
+- Bokeh's main strength is **linked views**: when two panels share a `ColumnDataSource`, selecting points in one updates the other.
+- Above about 100,000 points, pair Bokeh with **Datashader** (Deck 3).
+- `save(..., resources=INLINE)` writes one HTML file that needs no server. See [lexdec-bokeh.html](widgets/lexdec-bokeh.html) (single panel with hover and zoom).
 :::
 :::
 
 ::: {.callout-note}
-If the result must last, export a static image or a self-contained HTML file. *"It ran on a Bokeh server last year"* is not a replication package.
+If the result must last, save a static image or one self-contained HTML file. *"It ran on a server last year"* is not a replication package.
 :::
 
 ::: {.notes}
-Be transparent if you open `lexdec-bokeh.html`: it demonstrates the standalone `resources=INLINE` single-file hover/zoom export rather than a multi-panel linked server app. That contrast itself illustrates the archive trade-off.
+If you open `lexdec-bokeh.html`, mention that it is a single-panel standalone file showing `resources=INLINE` without a server, rather than a multi-panel Bokeh server app.
 :::
 
 ---
 
-## Web-native tools: grammars and toolkits {.smaller}
+## Browser tools: grammars and toolkits {.smaller}
 
-When exploration moves directly into the browser, tools divide by how much of the chart they build for you:
+When you plot directly in the browser, tools differ in how much of the chart they draw for you:
 
-| Tool | Interface | Abstraction | Best fit |
+| Tool | Language | How you write it | Good for |
 | --- | --- | --- | --- |
-| **Altair / Vega-Lite** | Python / JSON | Declarative spec | Linked selections + reproducible JSON spec |
-| **Observable Plot** | JavaScript | Grammar of graphics | Concise web charts (dot + binned median in ~20 lines) |
-| **Apache ECharts** | JS / Python / R | Option objects | Canvas rendering, smooth zoom sliders, dashboards |
-| **D3.js** | JavaScript | DOM + scales toolkit | Bespoke marks no grammar offers *(high authoring cost, low archive cost)* |
+| **Altair / Vega-Lite** | Python / JSON | Short chart spec | Linked views and a clean, readable JSON spec |
+| **Observable Plot** | JavaScript | Grammar of graphics | Quick web charts (dots + binned median in ~20 lines) |
+| **Apache ECharts** | JS / Python / R | Settings object | Fast canvas charts, zoom sliders, dashboards |
+| **D3.js** | JavaScript | Building blocks | Custom visuals no chart library has (slow to build, easy to archive) |
 
-See all four (plus Plotly and Bokeh) render `data/lexdec.csv` purely in your browser: **[examples/index.html](examples/index.html)**
+See all four (plus Plotly and Bokeh) draw `data/lexdec.csv` directly in your browser: **[examples/index.html](examples/index.html)**
 
 ::: {.notes}
-Open `examples/index.html` briefly if connected. Highlight the distinction between D3 (a low-level toolkit where you place every `<rect>` and axis manually) and Observable Plot / Vega-Lite (high-level grammars that cover 95% of research charts in a fraction of the code).
+Open `examples/index.html` briefly if you have internet or local files ready. Point out the gap between D3 (where you place every bar and axis by hand) and Observable Plot or Vega-Lite (which handle almost all standard research charts in far fewer lines).
 :::
 
 ---
@@ -308,19 +308,19 @@ Open `examples/index.html` briefly if connected. Highlight the distinction betwe
 ::: {.column width="56%"}
 | Where | What runs | Link |
 | --- | --- | --- |
-| **Hugging Face Space** | Python on a server; 3 tabs (vowel space, interval unit, high-throughput) | [jobsch-vis.hf.space](https://jobsch-vis.hf.space) |
-| **UoC JupyterHub** | Clones the workshop repo into *your* hub workspace | [open the notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *(institutional login)* |
-| **Static examples** | JavaScript in your browser; zero server | [examples/index.html](examples/index.html) |
+| **Hugging Face Space** | A figure builder that returns the script | [jobsch-vis.hf.space](https://jobsch-vis.hf.space) |
+| **UoC JupyterHub** | Copies the workshop into *your* hub folder and opens the notebook | [open the notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *(university login)* |
+| **Static examples** | JavaScript in your browser; no server | [examples/index.html](examples/index.html) |
 
-The Space and JupyterHub run **Python on a server**. The static page ships the CSV and runs **only JavaScript** in your browser.
+The Space reads a file you bring, runs Python on a server and returns a figure **and the script that builds it**. The static page sends the CSV to your browser and runs **only JavaScript**.
 :::
 ::: {.column width="44%"}
-![](figures/space-lobanov.png){fig-alt="The live Hugging Face Space showing the normalised vowel plot" style="max-height: 460px; width: auto;"}
+![](figures/space-build.png){fig-alt="The Space building a lexical-decision figure with the generated Python and ggplot2 code beside it" style="max-height: 460px; width: auto;"}
 :::
 :::
 
 ::: {.notes}
-Point out the architectural difference: the Hugging Face Space keeps the computation on the server and returns rendered PNGs (Tab 1 shown here; Tab 2 lets you flip trial vs. subject intervals on `lexdec`), whereas `examples/` works on GitHub Pages with no backend at all. The JupyterHub link uses `nbgitpuller`, so every participant gets their own editable copy.
+Point out the difference between server and browser: the Space runs Python on a server, reads whatever file you upload, and sends back a figure plus the code — Python for the engine you picked and ggplot2 for the reader who will rebuild it. The static page works on GitHub Pages with no backend at all. The JupyterHub link gives each participant their own copy. The **Audit** tab is the Rule 6 demo: same estimate, interval over trials versus over subjects.
 :::
 
 ---
@@ -329,103 +329,101 @@ Point out the architectural difference: the Hugging Face Space keeps the computa
 
 ::: {.columns}
 ::: {.column width="58%"}
-| Tool | Good for | Archive cost |
+| Tool | Good for | Rebuild cost |
 | --- | --- | --- |
-| **Datawrapper** | Fast, accessible charts for web & press | High |
-| **RAWGraphs** | Unusual chart layouts from pasted data | High |
-| **Flourish** | Animated and scrollytelling graphics | High |
-| **Gephi** | Interactive network layout & exploration | High |
-| **QGIS** | Spatial joins, maps, print layouts | Medium–high |
-| **Tableau / Power BI** | Institutional dashboards *(licence lock-in)* | High |
+| **Datawrapper** | Quick, clean charts for web and press | High |
+| **RAWGraphs** | Unusual chart types from pasted data | High |
+| **Flourish** | Animated web graphics | High |
+| **Gephi** | Network layout and exploration | High |
+| **QGIS** | Maps and print layouts | Medium to high |
+| **Tableau / Power BI** | Institutional dashboards (needs a licence) | High |
 :::
 ::: {.column width="42%"}
-They beat code when the figure is one-off, the data are small, and the target is the web.
+These are faster than code for a one-off chart, small data, or a web post.
 
 ::: {.callout-important}
-### Minimum archive bundle
+### What to save if a GUI chart enters a paper
 
-If a GUI chart enters a paper, archive:
-
-1. Input CSV
-2. Exported project / config file
-3. Tool version number
-4. Screenshot of mappings & settings
-5. Plain-text description in the methods
+1. The input CSV
+2. The saved project or settings file
+3. The tool version
+4. A screenshot of what you clicked
+5. A plain-text note in the methods
 :::
 :::
 :::
 
 ::: {.notes}
-Emphasise that "high archive cost" is not a moral judgement — Datawrapper is often the right choice for science communication or a blog post. For a peer-reviewed paper, however, clicks are invisible unless archived deliberately, and commercial licences can lock future readers out of Tableau/Power BI workbooks.
+"High rebuild cost" does not mean "bad tool". Datawrapper is often the right pick for a blog post or press release. For a paper, clicks disappear unless you save the project bundle. Also warn about Tableau/Power BI licences expiring.
 :::
 
 ---
 
 ## Mistakes that follow you into the paper {.smaller}
 
-- **Overplotting hides density:** transparency and jitter saturate quickly → bin, facet, or rasterise (Deck 3).
-- **Smoothers invent edge trends:** LOESS/GAM ribbons bend wildly where data are sparse → show raw data alongside any curve.
-- **Default intervals ignore clustering:** row-level CIs answer the trial question, not the participant/item question → match the unit of generalisation.
-- **Undocumented exploratory branching:** trying 20 views and reporting the most striking one inflates false positives (Gelman & Loken, 2014) → log discarded views and separate exploration from confirmation.
-- **Hover-only evidence:** a reader of the printed PDF cannot hover over a point → directly label key points in the static figure.
+- **Too many overlapping dots:** transparency and jitter stop helping quickly. Bin the data, split into panels, or rasterise (Deck 3).
+- **Wobbly smooth lines:** smooth curves can bend sharply at the edges where few data points sit. Show the raw points underneath.
+- **Wrong error bars:** default intervals usually count trials, not people or words. Match the interval to what you want to generalise to.
+- **Trying 20 plots and showing only 1:** picking the sharpest-looking view after looking around inflates false positives (Gelman & Loken, 2014). Keep notes on what you tried, and keep exploration separate from confirmation.
+- **Facts hidden in tooltips:** a reader of the PDF cannot hover. Label key points directly in the static figure.
 
 ::: {.notes}
-This slide synthesises the scientific risks of exploratory tools. Highlight Gelman & Loken's "garden of forking paths": interactive dashboards make it effortless to test dozens of slices without leaving a trail.
+Interactive tools make it very easy to slice the data 20 ways without leaving a trace. Mention Gelman & Loken's "garden of forking paths": keep a quick log of the views you rejected.
 :::
 
 ---
 
 ## Quarto: moving on the web, still in the PDF {.smaller}
 
-| Tool | HTML output | PDF output | Static path / requirement |
+| Tool | HTML | PDF | What the PDF build needs |
 | --- | --- | --- | --- |
-| `matplotlib` / `seaborn` / `plotnine` | static image | static image | set figure size & dpi in chunk |
+| `matplotlib` / `seaborn` / `plotnine` | static image | static image | set width, height, and dpi in the chunk |
 | Lets-Plot | image or widget | static image | `LetsPlot.setup_html()` for HTML |
-| `plotly` | interactive widget | static export | requires **Kaleido + Chrome** |
-| Altair | interactive widget | static export | requires **`vl-convert`** |
-| Bokeh | interactive widget | **manual export** | Quarto does not auto-convert |
-| Observable Plot (`{ojs}`) | interactive | **not rendered** | wrap in `when-format="html"` + static fallback |
+| `plotly` | interactive | static export | **Kaleido + Chrome** installed |
+| Altair | interactive | static export | **`vl-convert`** installed |
+| Bokeh | interactive | **export by hand** | Quarto does not convert it for you |
+| Observable Plot (`{ojs}`) | interactive | **not rendered** | show only in HTML + keep a static backup |
 
-Test the PDF build early — missing headless converters fail right before a submission deadline.
+Test the PDF render early. Missing converters have a habit of failing right before a deadline.
 
 ::: {.notes}
-Walk quickly through the rightmost column: Plotly and Altair can auto-export to PDF only if Kaleido/Chrome or `vl-convert` are installed in the build environment; Bokeh and `{ojs}` always need an explicit static fallback.
+Point to the last column: Plotly and Altair can export to PDF automatically, but only if Kaleido/Chrome or `vl-convert` are installed on the machine building the PDF. Bokeh and `{ojs}` always need a static fallback.
 :::
 
 ---
 
 ## Where the app runs {.smaller}
 
-| Hosting model | Examples | What it needs |
+| Setup | Examples | What it needs |
 | --- | --- | --- |
-| **Static files** | GitHub / GitLab Pages, Quarto HTML, `examples/` | Any web file host; survives for years |
-| **In the browser (WASM)** | `shinylive`, `stlite`, marimo WASM, JupyterLite | No server; larger initial download (~10–30 MB) |
-| **Server process** | Shiny, Dash, Streamlit, Panel, Gradio, Bokeh server | Running process, security updates, backups |
+| **Static files** | GitHub / GitLab Pages, Quarto HTML, `examples/` | Any basic web host; lasts for years |
+| **In the browser (no server)** | `shinylive`, `stlite`, marimo, JupyterLite | No server; a bigger initial download (~10–30 MB) |
+| **Server** | Shiny, Dash, Streamlit, Panel, Gradio, Bokeh server | A running server, security updates, backups |
 
-**At the University of Cologne** *(verify before promising a URL in a paper)*:
+**At the University of Cologne** *(check before promising a URL in a paper)*:
 
-- **ITCC webspace** (static / PHP) · **git.nrw Pages** (static GitLab CI) · **UoC JupyterHub** (`uni-koeln.jupyterhub.nrw`, institutional login)
-- **DCH hosting** (static, Python dynamic hosting, or Compose stacks — does not guarantee indefinite post-launch maintenance)
-- **Sciebo & SoFS** are storage and sharing, **not** application hosting.
+- **ITCC webspace** (static / PHP) · **git.nrw Pages** (static GitLab site) · **UoC JupyterHub** (`uni-koeln.jupyterhub.nrw`, university login)
+- **DCH hosting** (static, Python hosting, or Docker Compose; does not promise long-term upkeep after launch)
+- **Sciebo and SoFS** are for file storage and sharing, **not** running apps.
 
 ::: {.notes}
-Researchers frequently ask "where can I host my interactive appendix for reviewers?" Answer: static HTML (GitHub Pages / git.nrw Pages / Zenodo archive) has near-zero maintenance cost; server apps require an institutional hosting plan before submission.
+People often ask where to host an interactive supplement for reviewers. Static HTML on GitHub Pages, git.nrw Pages, or Zenodo needs almost no upkeep. Anything that needs a live server has to be planned with hosting support first.
 :::
 
 ---
 
 ## Hands-on (10 minutes) {.smaller}
 
-Start from the [UoC JupyterHub notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *or* local `data/lexdec.csv` (`scripts/make-exploration-figures.py`):
+Use the [UoC JupyterHub notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *or* local `data/lexdec.csv` (`scripts/make-exploration-figures.py`):
 
-1. Make **three exploratory views**: the RT distribution, the frequency effect, and one view split by `Subject` or `Class`.
-2. Override **one default** in each view (bin width, scale, smoother, or colour) and note what changed.
-3. Compute the high- vs. low-frequency contrast with **both** the trial-level and subject-level 95% intervals.
-4. Open [widgets/lexdec-plotly.html](widgets/lexdec-plotly.html) and inspect the three slowest trials: are they one subject or one word?
-5. Decide **which single view** deserves a confirmatory mixed model and a static paper figure.
+1. Make **three quick views**: the reaction-time distribution, the frequency trend, and one view split by `Subject` or `Class`.
+2. Change **one default** in each view (bin width, scale, smoother, or colour) and note what changed.
+3. Compute the common-vs.-rare difference with **both** the trial interval and the person interval.
+4. Open [widgets/lexdec-plotly.html](widgets/lexdec-plotly.html) and hover over the three slowest points: are they one person or one word?
+5. Pick **one view** that deserves a proper model and a static figure.
 
 ::: {.notes}
-Give 10 minutes. Step 4 is a great conversation starter: hovering quickly reveals whether the slow tail is driven by a specific participant or unusual low-frequency words.
+Give 10 minutes. Step 4 is a nice talking point: hovering immediately shows whether the slowest points come from one participant or a few rare words.
 :::
 
 ---
@@ -434,13 +432,13 @@ Give 10 minutes. Step 4 is a great conversation starter: hovering quickly reveal
 
 ::: {.columns}
 ::: {.column width="58%"}
-- **Exploration finds patterns; the paper figure is a separate job.**
-- **Defaults are statistical choices:** bin width, smoother, estimator, and interval unit.
-- **The unit of analysis** determines what the interval generalises to.
-- **No-code tools save time** at the cost of rebuildability — archive the project bundle if you use one.
-- **Keep interactive views as supplements**, never as the sole record of evidence.
+- **Exploration is for finding the pattern; the paper figure is a separate job.**
+- **Defaults are choices:** bin width, smoother, average, and error-bar unit.
+- **What counts as one observation** changes how wide your interval is.
+- **No-code tools save time**, but make rebuilding harder. Save the project bundle if you use one.
+- **Keep interactive plots as extras**, never as the only evidence.
 
-**Navigate:** [← Deck 1: Static](slides-static.html) · [Deck 3: High-throughput →](slides-throughput.html) · [Workshop overview](./)
+**Navigate:** [Deck 1: Static](slides-static.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop page](./)
 :::
 ::: {.column width="42%"}
 ### Key references
@@ -453,5 +451,5 @@ Give 10 minutes. Step 4 is a great conversation starter: hovering quickly reveal
 :::
 
 ::: {.notes}
-Transition to Deck 3 (High-throughput): what happens when our dataset grows from 1,659 rows to 500,000 audio samples or 1.2 million gaze/formant points, and scatter plots break completely?
+Next up is Deck 3: what do you do when you have 500,000 audio samples or a million gaze points, and ordinary scatter plots turn into a solid blob?
 :::

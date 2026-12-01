@@ -24,9 +24,7 @@ and a public-domain audio excerpt. Sources in ../data/README.md.
 
 from __future__ import annotations
 
-import base64
 import hashlib
-import io
 import tempfile
 import traceback
 from dataclasses import dataclass, field
@@ -109,7 +107,7 @@ NONE = "(none)"
 
 # A good first mapping for each example; uploads fall back to the heuristics.
 DEFAULTS = {
-    "lexdec-rt.csv": {"x": "Class", "y": "RT_ms", "colour": NONE,
+    "lexdec-rt.csv": {"x": "Frequency", "y": "RT_ms", "colour": "Class",
                       "audit_x": "Class", "unit": "Subject"},
     "ohiovowels.csv": {"x": "F2", "y": "F1", "colour": "speaker",
                        "audit_x": "speaker", "unit": "speaker"},
@@ -271,7 +269,7 @@ def prepare(source: str, upload: str | None, x: str, y: str, colour: str,
 
 def check_geom(spec: Spec) -> None:
     """Validate the mapping against the shape the geom needs."""
-    numeric, categorical = column_roles(spec.df)
+    numeric, _ = column_roles(spec.df)
     x_num, y_num = spec.x in numeric, spec.y in numeric
     if spec.geom in ("points", "smooth") and not (x_num and y_num):
         raise SpecError(
@@ -284,7 +282,6 @@ def check_geom(spec: Spec) -> None:
         raise SpecError(f"A density needs a numeric x; `{spec.x}` is not.")
     if spec.geom in ("box", "violin", "mean_ci") and spec.x == spec.y:
         raise SpecError("Use a categorical x and a numeric y for this geom.")
-    del categorical
 
 
 # --------------------------------------------------------------------------
@@ -706,7 +703,6 @@ def build_status(spec: Spec) -> str:
     return "\n\n".join(bits)
 
 
-ERROR_TAIL = {"value": None}
 def build(source: str, upload: str | None, x: str, y: str, colour: str,
           facet: str, geom: str, engine: str, normalise: bool,
           filter_col: str, filter_values: list[str]):
@@ -1181,4 +1177,4 @@ with gr.Blocks(title="Sketch a figure, keep the script") as demo:
 
 if __name__ == "__main__":
     # Spaces' proxy does not need Gradio's experimental SSR/Node layer.
-    demo.launch(ssr_mode=False, theme=gr.themes.Soft())
+    demo.launch(ssr_mode=False)

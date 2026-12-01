@@ -74,8 +74,10 @@ walk through six questions:
 ## Try it now
 
 - **Hugging Face Space:** [jobsch-vis.hf.space](https://jobsch-vis.hf.space) —
-  three tabs (vowel space, interval unit, high-throughput) running Python on a
-  server.
+  an `esquisse` for the workshop: pick a dataset or upload your own, map the
+  columns, and get the figure plus the script that builds it, in Python and in
+  `ggplot2`. Its **Audit** tab shows the same estimate with the interval over
+  trials and over subjects.
 - **UoC JupyterHub:**
   [open the analysis notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb)
   — one click clones the repository into your own hub workspace next to its
@@ -190,7 +192,8 @@ licences, and rebuild commands are listed in [`data/README.md`](data/README.md).
 
 **Interactive demos and code**
 
-- **Gradio app:** [`space/app.py`](space/app.py) — live at
+- **Gradio app:** [`space/app.py`](space/app.py) — an `esquisse`-style
+  builder (upload a table, map the columns, leave with the script) live at
   [jobsch-vis.hf.space](https://jobsch-vis.hf.space), source at
   [jobsch/vis](https://huggingface.co/spaces/jobsch/vis)
 - **JupyterHub notebook:**
