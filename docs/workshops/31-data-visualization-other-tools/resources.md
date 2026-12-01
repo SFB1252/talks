@@ -249,17 +249,14 @@ The CRC's own projects usually go through the DCH; the ITCC helpdesk is the
 route for webspace and accounts. Ask early: hosting a live system is a project
 decision, not an afternoon one.
 
-### Workshop deployment note (30 November 2026)
+### Live workshop deployments
 
-The UoC JupyterHub accepts a hub token for the REST API: server status, kernels
-(`ir`, `python3`), and file upload work. The kernel websocket redirects to the
-OIDC provider even with the token, so notebooks have to be run in the browser.
-Participants need none of that: the nbgitpuller link on the
-[workshop page](index.md#try-it-now) logs them in with their own Kennung and
-clones the repository into their own workspace, data included. The Gradio app
-is deployed as a public Hugging Face Space
-([jobsch/vis](https://huggingface.co/spaces/jobsch/vis)), live at
-[jobsch-vis.hf.space](https://jobsch-vis.hf.space).
+For this workshop, the browser-based notebook opens in UoC JupyterHub via the
+nbgitpuller link on the [workshop page](index.md#try-it-now) (using your
+institutional login and cloning the repository and data into your workspace),
+and the interactive Gradio app runs publicly on Hugging Face Spaces at
+[jobsch-vis.hf.space](https://jobsch-vis.hf.space) (source at
+[jobsch/vis](https://huggingface.co/spaces/jobsch/vis)).
 
 ## Environment setup for rebuilding the decks
 

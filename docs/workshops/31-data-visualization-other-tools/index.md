@@ -15,7 +15,7 @@ ai-assistance: heavy
 | Location           | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne                                             |
 | Speaker            | Job Schepens                                                                                                      |
 | Prerequisites      | Bring a laptop; Python or R installed if you want to code along (setup below)                                     |
-| Materials status   | Draft program — three decks, demo script, data, live demos, and [resources](resources.md) available.              |
+| Materials status   | Available — three decks, demo script, data, live demos, and [resources](resources.md).                            |
 | Slides / recording | [Static](slides-static.html) · [Exploration](slides-exploration.html) · [High-throughput](slides-throughput.html) |
 
 </div>

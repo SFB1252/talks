@@ -29,35 +29,53 @@ execute:
   enabled: false
 ---
 
-## Static figures {.smaller}
+## Three modes, three questions {.smaller}
 
-Three ways to work, three questions:
+Workshop 31 is organised by **what the figure must do** — Deck 1 of 3:
 
-| Mode | Question | Defaults |
+| Mode | Question | Typical tools |
 | --- | --- | --- |
-| **Static** | What is the claim, and can it be rebuilt? | `ggplot2`, `plotnine`, `matplotlib` + SciencePlots, TikZ |
-| Exploration | What is in the data? | `seaborn`, Lets-Plot, `plotly`, Altair, Bokeh |
-| High-throughput | What does the whole dataset look like? | Datashader, `deck.gl`, rasters |
+| **1. Static** *(this deck)* | What is the claim, and can it be rebuilt? | `ggplot2`, `plotnine`, `matplotlib` + SciencePlots, TikZ |
+| [2. Exploration](slides-exploration.html) | What is in the data? | `seaborn`, Lets-Plot, `plotly`, Altair, Bokeh |
+| [3. High-throughput](slides-throughput.html) | What does the whole dataset look like? | Datashader, `deck.gl`, `scattermore`, rasters |
 
-This deck: what a static figure must do, one real dataset, three ways to draw
-it, and how to export it.
+**In this deck:** what a publication figure must survive, one phonetic dataset drawn three ways, and an export checklist.
+
+::: {.notes}
+Welcome to Workshop 31. Workshop 30 built figures in ggplot2; today we ask what travels when you change tools. The grammar and the honesty rules travel, while defaults do not. This first deck covers static publication figures (~25 minutes including discussion).
+:::
 
 ---
 
 ## What a static figure must do {.smaller}
 
-A static figure has three jobs:
+::: {.columns}
+::: {.column width="56%"}
+A publication figure has three jobs:
 
-1. **Make one point** that the caption can state in a sentence.
-2. **Stay sharp** when the reader zooms or prints it. A vector file (SVG or
-   PDF) does; a screenshot does not.
-3. **Be rebuildable** from the repository, by someone who is not you.
+1. **Make one point** that the caption can state in a single sentence.
+2. **Stay sharp** when the reader zooms or prints it. A vector file (SVG or PDF) does; a screenshot does not.
+3. **Be rebuildable** from the repository, by someone who is not you — or by you in two years.
 
 If someone else cannot rebuild it, it is a picture, not a result.
-
+:::
+::: {.column width="44%"}
 ::: {.callout-note}
-The test is not whether it looks good on your screen. It is whether it survives
-the journal's layout, the reader's PDF, and your co-author's laptop.
+### The test
+
+The test is not whether the plot looks good on your laptop. It is whether it survives the journal's layout, the reader's PDF viewer at 400%, and your co-author's environment.
+:::
+
+::: {.callout-important}
+### Tie-breaker rule
+
+When speed or visual polish conflicts with rebuildability, **the archive wins**.
+:::
+:::
+:::
+
+::: {.notes}
+Establish the evaluation criterion before showing any code. Reviewers and readers rarely see your interactive session; they see a typeset PDF and, ideally, a replication package.
 :::
 
 ---
@@ -65,42 +83,86 @@ the journal's layout, the reader's PDF, and your co-author's laptop.
 ## The data: Ohio vowels {.smaller}
 
 ::: {.columns}
-::: {.column width="55%"}
-- 447 vowel tokens, 2 speakers, 25 vowel classes
-- F1, F2, F3 measured per token
-- Source: `vowels::ohiovowels`, redistributed as `data/ohiovowels.csv`
-- Question: **do two speakers share a vowel space?**
+::: {.column width="54%"}
+- **447 vowel tokens**, **2 speakers** (`JOHG09`: 188; `OHDMTV_M`: 259), **25 vowel classes**
+- Formants **F1, F2, F3** measured in Hz per token
+- Source: `vowels::ohiovowels` (GPL-3), redistributed as `data/ohiovowels.csv`
+- **Question:** do these two speakers share a vowel space?
+
+Notice the token counts are unequal across speakers — another detail to keep visible in any summary.
 :::
-::: {.column width="45%"}
-![](figures/static-raw.png){fig-alt="Raw F1 and F2 formants for two speakers, with 68 percent ellipses" width="100%"}
+::: {.column width="46%"}
+::: {.callout-note}
+### Phonetic plotting convention
+
+Vowel formant plots **invert both axes** so the acoustic plane mirrors the IPA vowel quadrilateral:
+
+- **F2 on x (high → low):** front vowels on the left, back vowels on the right.
+- **F1 on y (high → low):** close/high vowels at the top, open/low vowels at the bottom.
 :::
+:::
+:::
+
+::: {.notes}
+Briefly orient non-phoneticians to the inverted F2/F1 axes so that `scale_x_reverse()` and `scale_y_reverse()` in the code slides make immediate sense. Note that these are openly licensed data, not CRC 1252 project data.
 :::
 
 ---
 
 ## Raw formants separate the speakers {.smaller}
 
-![](figures/static-raw.png){fig-alt="Raw F1 and F2 formants for two speakers, with 68 percent ellipses" width="78%"}
+::: {.columns}
+::: {.column width="56%"}
+![](figures/static-raw.png){fig-alt="Raw F1 and F2 formants for two speakers, with 68 percent ellipses" width="100%"}
+:::
+::: {.column width="44%"}
+Speaker means differ by:
 
-Speaker means differ by **93 Hz (F1)** and **329 Hz (F2)**. The ellipses barely
-overlap. A plot of "the vowel space" that ignores speaker is a plot of two
-people, not of vowels.
+- **93 Hz** in F1 (680 vs. 587 Hz)
+- **329 Hz** in F2 (1,906 vs. 1,577 Hz)
+
+The 68% ellipses barely overlap because vocal-tract length shifts every formant globally.
+
+::: {.callout-warning}
+A plot of "the vowel space" that pools speakers without modelling or normalising speaker differences is a plot of **people**, not of vowel categories.
+:::
+:::
+:::
+
+::: {.notes}
+Ask the audience what they see first: two distinct clouds rather than vowel categories. Point out the 93 Hz and 329 Hz mean shifts — roughly a 20% difference in F2 driven largely by anatomy.
+:::
 
 ---
 
 ## Lobanov normalisation collapses them {.smaller}
 
-![](figures/static-normalized.png){fig-alt="Lobanov-normalised formants for the same two speakers" width="78%"}
+::: {.columns}
+::: {.column width="56%"}
+![](figures/static-normalized.png){fig-alt="Lobanov-normalised formants for the same two speakers" width="100%"}
+:::
+::: {.column width="44%"}
+**Lobanov (1971) normalisation** converts each formant to a speaker-internal *z*-score before plotting:
 
-Each formant is turned into a **z-score within each speaker** (mean 0,
-standard deviation 1) before plotting. Now the ellipses overlap, and the cost is
-clear: the difference between speakers is gone. That is a decision to defend in
-the methods, not a default to inherit.
+$$F'_{ij} = \frac{F_{ij} - \bar{F}_i}{s_i}$$
+
+- Each speaker now has mean 0 and SD 1 on both axes, and the 68% ellipses coincide.
+- **The cost is explicit:** all between-speaker offset and range differences are removed.
+
+Normalisation is an **analysis decision** to defend in the methods, not a plotting default.
+:::
+:::
+
+::: {.notes}
+Emphasise the trade-off: Lobanov normalisation makes cross-speaker category comparisons possible, but it also erases sociophonetic or physiological speaker differences that another study might specifically want to measure.
+:::
 
 ---
 
-## The same figure in ggplot2
+## The same figure in ggplot2 {.smaller}
 
+::: {.columns}
+::: {.column width="52%"}
 ```r
 ggplot(ohio, aes(F2z, F1z, colour = speaker)) +
   geom_point(alpha = 0.55, size = 1.4) +
@@ -110,8 +172,18 @@ ggplot(ohio, aes(F2z, F1z, colour = speaker)) +
   theme_minimal(base_family = "Albert Sans")
 ```
 
-The code says which variable goes where and which shape to use. Normalisation
-happened before the plot, in the data table, where you can check it.
+- The grammar declares **data → aesthetics → layers → scales → theme** (Wickham, 2010).
+- Normalisation happens upstream in the data frame, where it can be inspected and tested.
+- **Hidden default:** `stat_ellipse()` fits a multivariate *t*-distribution (`type = "t"`), not a bivariate normal.
+:::
+::: {.column width="48%"}
+![](figures/static-normalized.png){fig-alt="Lobanov-normalised formants for the same two speakers" width="100%"}
+:::
+:::
+
+::: {.notes}
+This is the Workshop 30 baseline. Point out two details: (1) `F2z` and `F1z` are computed in `dplyr` before `ggplot()` is ever called; (2) even a one-line layer like `stat_ellipse(level = 0.68)` carries a statistical default (`type = "t"`).
+:::
 
 ---
 
@@ -128,12 +200,17 @@ happened before the plot, in the data table, where you can check it.
  + theme_minimal(base_family="Albert Sans"))
 ```
 
-Same grammar, different defaults: theme, colour cycle, legend title, font
-resolution.
+- **Same grammar**, directly portable from R to Python.
+- **Different defaults:** theme spacing, font registration, legend title, and colour cycle behave differently unless explicitly pinned.
+- Good default when an R-trained team moves a pipeline into Python.
 :::
 ::: {.column width="48%"}
 ![](figures/static-plotnine.png){fig-alt="The normalised vowel plot rendered in plotnine" width="100%"}
 :::
+:::
+
+::: {.notes}
+Compare line-by-line with the ggplot2 slide. The parentheses around the Python expression are syntax; the conceptual specification is identical. Yet without manual `scale_colour_manual()` and font registration, the visual output already diverges.
 :::
 
 ---
@@ -145,26 +222,31 @@ resolution.
 ![](figures/static-science.png){fig-alt="The normalised vowel plot with the SciencePlots journal style" width="100%"}
 :::
 ::: {.column width="52%"}
-The style pack changes the look, not the data work:
+**SciencePlots** is a style sheet, not a grammar. You remain the layout and statistics engine:
 
-| Job | ggplot2 | matplotlib |
+| Job | `ggplot2` / `plotnine` | `matplotlib` |
 | --- | --- | --- |
 | Map data | `aes()` | arrays you pass |
 | Statistics | `stat_ellipse()` | covariance you compute |
 | Style | `theme_minimal()` | `plt.style.use()` |
 | Labels | `labs()` | `set_xlabel()` |
-| Export | `ggsave()` | `savefig()` |
+| Export | `ggsave()` / `save()` | `savefig()` |
+
+Pin the style name and package version in the script — never rely on a global `matplotlibrc`.
 :::
 :::
 
-SciencePlots changes the typography. Every plotting *decision* stays in your
-script, where the next reader can find it.
+::: {.notes}
+Stress that matplotlib's verbosity is also its strength: nothing statistical happens behind your back. SciencePlots adjusts typography, ticks, and borders (e.g., Nature, IEEE, APS presets), leaving every analytical choice in your code.
+:::
 
 ---
 
 ## Step 1: normalise in the data frame {.smaller}
 
-```python
+::: {.columns}
+::: {.column width="63%"}
+```{.python code-line-numbers="13-18"}
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
@@ -186,19 +268,32 @@ def load_normalised(path="data/ohiovowels.csv"):
     df["speaker"] = pd.Categorical(df["speaker"], categories=SPEAKERS)
     return df
 ```
+:::
+::: {.column width="37%"}
+### Separate analysis from drawing
 
-`F2z` and `F1z` are not in the CSV: they are created here, one mean and SD per
-speaker, before a figure exists. That is the Lobanov step — analysis, not
-styling, so it belongs where it can be inspected and tested.
+- `F2z` and `F1z` are not in the raw CSV; they are derived explicitly here.
+- `ddof=1` matches R's `sd()` (sample standard deviation).
+- Fixing `SPEAKERS` as an ordered categorical pins colour assignment across runs.
+
+Because this step lives in a plain function, you can inspect and unit-test it before any figure exists.
+:::
+:::
+
+::: {.notes}
+Walk through the highlighted lines 13–18. Point out `ddof=1` — numpy's default is `ddof=0` whereas pandas and R use `ddof=1`, a classic cross-tool trap.
+:::
 
 ---
 
 ## Step 2: the style and the interval {.smaller}
 
-```python
-import scienceplots  # noqa: F401  (registers the styles)
+::: {.columns}
+::: {.column width="62%"}
+```{.python code-line-numbers="3-5,14-15"}
+import scienceplots  # noqa: F401  (registers styles)
 
-mpl.rcParams.update(mpl.rcParamsDefault)  # do not inherit a previous figure
+mpl.rcParams.update(mpl.rcParamsDefault)  # clean slate
 plt.style.use(["science", "no-latex"])
 mpl.rcParams["text.usetex"] = False
 
@@ -209,24 +304,33 @@ def add_ellipse(ax, x, y, color, level=0.68):
     order = vals.argsort()[::-1]
     vals, vecs = vals[order], vecs[:, order]
     angle = np.degrees(np.arctan2(*vecs[:, 0][::-1]))
-    scale = np.sqrt(-2.0 * np.log(1.0 - level))  # chi2.ppf(level, df=2)
+    scale = np.sqrt(-2.0 * np.log(1.0 - level))  # chi2(df=2)
     width, height = 2 * scale * np.sqrt(vals)
     ax.add_patch(Ellipse((x.mean(), y.mean()), width, height,
                          angle=angle, fill=False,
                          edgecolor=color, linewidth=1.0))
 ```
+:::
+::: {.column width="38%"}
+### Make state and math explicit
 
-A style affects **every later figure** in the session, so reset to the defaults
-first. The ellipse is the statistical part you now write yourself. The factor
-`sqrt(-2 log(1 - level))` is the radius for a two-dimensional normal cloud:
-**1.51** at 68%, and **1.0** for one standard deviation, which covers only about
-39% of the points.
+- **Reset `rcParams` first:** a style change persists for every later figure in the Python session.
+- **`no-latex`:** avoids a silent failure on machines without a TeX installation.
+- **2D coverage trap:** for a bivariate normal, radius $\sqrt{-2\ln(1 - p)}$ gives **1.51** for 68% coverage; a 1-SD radius (`scale = 1.0`) covers only **~39%** of points.
+:::
+:::
+
+::: {.notes}
+Highlight the 2D ellipse radius! Many hand-coded matplotlib ellipses use `2 * np.sqrt(vals)` (1 SD), which only covers 39.3% of a bivariate normal cloud instead of 68.3%. Writing the χ²(df=2) factor explicitly prevents a common silent error.
+:::
 
 ---
 
 ## Step 3: draw and export {.smaller}
 
-```python
+::: {.columns}
+::: {.column width="62%"}
+```{.python code-line-numbers="3-9,16-17"}
 df = load_normalised()
 fig, ax = plt.subplots(figsize=(5.2, 4.2), dpi=220)
 for speaker in SPEAKERS:
@@ -244,90 +348,170 @@ fig.tight_layout()
 for ext in ("svg", "png"):
     fig.savefig(f"figures/static-science.{ext}")
 ```
+:::
+::: {.column width="38%"}
+### Every mark is an explicit call
 
-The loop does the same steps as the grammar: take one speaker, put `F2z` on x
-and `F1z` on y, then choose size, transparency, colour, and label. `savefig`
-runs once per file type: the SVG is what the journal zooms into, the PNG is what
-goes into the slides. You can see every choice.
+- The loop replaces `aes(colour = speaker)`: iterate by group, scatter, then add the ellipse.
+- `invert_xaxis()` and `invert_yaxis()` restore the phonetic vowel layout.
+- **Dual export in one script:** SVG for the journal manuscript (scalable vector), PNG for slides and web previews.
+:::
+:::
+
+::: {.notes}
+Point out that exporting both SVG and PNG from the same figure object guarantees that the slide preview and the manuscript vector file never drift out of sync.
+:::
 
 ---
 
 ## What changed, what did not {.smaller}
 
-| Decision | ggplot2 | plotnine | matplotlib + SciencePlots |
+| Decision | `ggplot2` | `plotnine` | `matplotlib` + SciencePlots |
 | --- | --- | --- | --- |
-| Mapping | `aes()` | `aes()` | explicit arrays |
-| Statistical layer | `stat_ellipse()` | `stat_ellipse()` | covariance + χ² radius |
-| Default theme | grey panel | minimal | journal style |
-| Colour order | manual | manual | manual |
-| Export | `ggsave()` | `save()` | `savefig()` |
-| **The message** | same | same | same |
+| Mapping | `aes()` | `aes()` | explicit arrays & loop |
+| Statistical layer | `stat_ellipse()` (*t* default) | `stat_ellipse()` (*t* default) | covariance + $\chi^2_2$ radius |
+| Library default theme | grey panel (`theme_gray`) | grey panel (`theme_gray`) | classic white (overridden by style) |
+| Colour order | explicit manual override | explicit manual override | explicit manual override |
+| Export | `ggsave()` | `plot.save()` | `fig.savefig()` |
+| **The message** | **same** | **same** | **same** |
 
-The tool changed the code and the defaults. It did not change the normalisation,
-the unit, or the interval.
+The tool changed the syntax and the implicit defaults. It did **not** change the normalisation, the axes, or the claim.
+
+::: {.notes}
+Pause on the "Statistical layer" row: even when you aim for an identical figure, ggplot2/plotnine default to a multivariate t-distribution ellipse while our numpy code used a bivariate normal. Knowing what the tool chose for you is the point of this workshop.
+:::
 
 ---
 
 ## Export is part of the figure {.smaller}
 
-- **Vector first:** SVG or PDF for anything a reader may zoom.
-- **PNG at final size:** 300 dpi is a floor, not a target; size in millimetres.
-- **Fonts:** embed them (`svglite`, `cairo_pdf`) and test IPA glyphs.
-- **Colour:** check a colour-blind-safe palette and a greyscale print.
-- **Caption:** state *n*, the unit, and what the interval is.
-- **One script:** both panels, one seed, `sessionInfo()` in the repository.
+::: {.columns}
+::: {.column width="50%"}
+### File & geometry
+
+- **Vector first:** SVG or PDF for anything a reader may zoom or print.
+- **PNG at final size:** 300 dpi is a floor, not a target; set physical width in mm/inches to match the journal column.
+- **One script:** generate all panels with one random seed and no manual cropping.
+:::
+::: {.column width="50%"}
+### Typography, colour & provenance
+
+- **Fonts:** embed them (`svglite`, `cairo_pdf`, `pdf.fonttype = 42`) and verify **IPA glyphs** render cleanly.
+- **Colour:** test a colour-blind-safe palette (e.g., Okabe–Ito, Viridis) and a greyscale printout.
+- **Caption & environment:** state *n*, the unit, and the interval; record `sessionInfo()` / `renv.lock` or `pip freeze` / `uv.lock`.
+:::
+:::
 
 ::: {.callout-warning}
-Open the PDF at 400% before you send it. Clipping and font substitution are
-invisible at screen size.
+Open the exported PDF at **400%** before submission. Label clipping, thin hairlines, and missing font/IPA substitutions are invisible at screen zoom (Rougier et al., 2014).
+:::
+
+::: {.notes}
+For linguistics papers specifically, IPA characters (schwa, eng, length marks) are the most common font-embedding failure in matplotlib and base PDF devices. Always test on a colleague's machine or inspect embedded fonts in the PDF viewer.
 :::
 
 ---
 
-## Assembly and archive {.smaller}
+## Assembly, LaTeX, and archive {.smaller}
 
-- **Compose in code** where you can: `patchwork` for panels, `cowplot` for
-  labels, `grid` for insets.
-- **Inkscape is legitimate** for fixing one label. Record what you changed and
-  keep the pre-edit SVG.
-- **Name the figure after its claim**, not after the file that produced it.
-- **Ship the data and the script** next to the manuscript, not only the PDF.
+- **Compose panels in code:** `patchwork` / `cowplot` (R) or `subplots` / `gridspec` (Python) keep alignment and labels reproducible.
+- **TikZ / PGFPlots:** when the manuscript is in LaTeX and exact font/math matching matters, compile the figure inside the document source (high authoring cost, very low archive cost).
+- **Inkscape is legitimate** for fixing one colliding label — keep the pre-edit SVG, record what you touched, and never edit data marks by hand.
+- **Name figures after claims** (`fig02-lobanov-vowels.svg`), not after script numbers (`plot_final_v3.png`).
+- **Ship data + script next to the manuscript**, not only the rendered PDF.
 
-A figure that needs three packages to rebuild is easier to defend than one
-that needs thirteen.
+> A figure that needs three packages to rebuild is easier to defend than one that needs thirteen.
+
+::: {.notes}
+Address the common question "is Inkscape allowed?" Yes for final typographic polish when documented, never for nudging data points or rebuilding axes manually. Mention TikZ/PGFPlots briefly for LaTeX users from Workshop 24.
+:::
 
 ---
 
 ## Quarto: static survives the PDF {.smaller}
 
-| Output | Static figure | Widget |
+::: {.columns}
+::: {.column width="52%"}
+| Output | Static figure | Interactive widget |
 | --- | --- | --- |
-| HTML | image | interactive |
-| PDF | image | not rendered |
+| **HTML** | sharp image / SVG | interactive |
+| **PDF** | sharp image / PDF | **not rendered** (unless converted) |
 
-- The same `.qmd` renders both; include the widget only in HTML with
-  `content-visible when-format="html"`.
-- `embed-resources: true` keeps the HTML self-contained.
-- Static figures are the ones that reach the paper, the printer, and the
-  replication package.
+- One `.qmd` source can serve both web and journal PDF.
+- `embed-resources: true` keeps the HTML self-contained when the folder moves.
+- Static figures are the version that reaches the printer and the replication archive.
+:::
+::: {.column width="48%"}
+Gate interactive supplements to HTML only:
+
+````markdown
+::: {.content-visible when-format="html"}
+Interactive widget or OJS view here.
+:::
+
+::: {.content-visible when-format="pdf"}
+![](figures/static-normalized.pdf)
+:::
+````
+:::
+:::
+
+::: {.notes}
+Show the exact `content-visible` syntax so participants can copy it straight into a Quarto manuscript or report. We revisit Quarto's widget conversion matrix in Deck 2.
+:::
 
 ---
 
-## Hands-on (10 minutes) {.smaller}
+## Try it live & hands-on (10 minutes) {.smaller}
 
-1. Open `data/ohiovowels.csv`.
-2. Change **one** decision: colour by vowel class, facet by speaker, or use
-   F3 instead of F2.
-3. Export an SVG and a 300 dpi PNG.
-4. Check the SVG at 400%: are the fonts embedded, are the labels clipped?
-5. Write one caption sentence with *n*, the unit, and the interval.
+::: {.columns}
+::: {.column width="56%"}
+### Hands-on exercise
+
+1. Open `data/ohiovowels.csv` (start from `scripts/make-static-figures.R` or `scripts/make-static-figures.py`).
+2. Change **one** analytical decision: colour by `vowel.frame`, facet by `speaker`, or plot **F3** instead of F2.
+3. Export both an **SVG** and a **300 dpi PNG** at a journal column width (e.g., 85 mm or 170 mm).
+4. Zoom the SVG to **400%**: are fonts embedded and labels unclipped?
+5. Write a **one-sentence caption** stating *n*, the unit, normalisation, and the ellipse level.
+:::
+::: {.column width="44%"}
+### Interactive companions
+
+- **Hugging Face Space (Tab 1):** flip raw vs. Lobanov live at [jobsch-vis.hf.space](https://jobsch-vis.hf.space)
+- **UoC JupyterHub:** [open the notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *(institutional login; clones the repo into your hub)*
+- **Workshop 30 comparison:** `scripts/other-tools-demo.py` rebuilds the prominence F0 figure in `matplotlib`, `seaborn`, and `plotnine`
+:::
+:::
+
+::: {.notes}
+Give participants 10 minutes. Circulate to help with Python/R environment hiccups; anyone without local Python/R can use the UoC JupyterHub link or toggle the Hugging Face Space while drafting the caption.
+:::
 
 ---
 
 ## Takeaways {.smaller}
 
-- The grammar is portable; the **decisions** are what you have to defend.
-- Normalisation is analysis, not styling: do it in the data frame.
-- Style packs change typography, not statistics.
-- Vector output and embedded fonts are part of reproducibility.
-- If the figure cannot be rebuilt from the repository, it is not finished.
+::: {.columns}
+::: {.column width="58%"}
+- **The grammar travels; defaults do not.** Know what the library chose for you.
+- **Normalisation is analysis**, not styling — compute it in the data frame and defend it in the methods.
+- **Style packs change typography**, not statistics.
+- **Vector output, embedded fonts, and a 400% zoom check** are part of reproducibility.
+- If a figure cannot be rebuilt from the repository, it is not finished.
+
+**Continue:** [Deck 2: Exploration →](slides-exploration.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop overview](./)
+:::
+::: {.column width="42%"}
+### Key references
+
+- Lobanov, B. M. (1971). Classification of Russian vowels spoken by different speakers. *JASA*, 49(2B), 606–608.
+- Rougier, N. P., Droettboom, M., & Bourne, P. E. (2014). Ten simple rules for better figures. *PLOS Computational Biology*, 10(9), e1003833.
+- Wickham, H. (2010). A layered grammar of graphics. *JCGS*, 19(1), 3–28.
+- Wilke, C. O. (2019). *Fundamentals of Data Visualization*. O'Reilly.
+- Wilkinson, L. (2005). *The Grammar of Graphics* (2nd ed.). Springer.
+:::
+:::
+
+::: {.notes}
+Wrap up Deck 1 and transition to Deck 2 (Exploration): once we know what a publication figure must satisfy, we ask what tools help us look around quickly *before* we know the claim.
+:::
