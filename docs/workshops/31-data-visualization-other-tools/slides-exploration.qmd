@@ -438,7 +438,7 @@ Give 10 minutes. Step 4 is a nice talking point: hovering immediately shows whet
 - **No-code tools save time**, but make rebuilding harder. Save the project bundle if you use one.
 - **Keep interactive plots as extras**, never as the only evidence.
 
-**Navigate:** [Deck 1: Static](slides-static.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop page](./)
+**Navigate:** [Deck 1: Static](slides-static.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop page](./) · [Resources](resources/)
 :::
 ::: {.column width="42%"}
 ### Key references

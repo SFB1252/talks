@@ -86,11 +86,24 @@ jobs:
       - name: Test accessibility
         run: |
           npx http-server site -p 8080 &
-          sleep 5
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
           # Disable two rules that are false positives in the MkDocs Material theme:
           # - aria-dialog-name: the search dialog (.md-search) is a theme element we cannot modify
           # - landmark-complementary-is-top-level: the ToC aside is nested by the theme layout
-          npx @axe-core/cli http://localhost:8080 --exit \
+          npx @axe-core/cli \
+            http://localhost:8080/ \
+            http://localhost:8080/workshops/ \
+            http://localhost:8080/workshops/31-data-visualization-other-tools/ \
+            http://localhost:8080/workshops/31-data-visualization-other-tools/resources/ \
+            http://localhost:8080/agenda/winter-2026-27-schedule/ \
+            --exit \
             --disable aria-dialog-name,landmark-complementary-is-top-level
         continue-on-error: true
 

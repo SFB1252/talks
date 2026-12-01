@@ -29,6 +29,25 @@ execute:
   enabled: false
 ---
 
+## Why use anything other than `ggplot2`? {.smaller}
+
+For static, scripted publication figures in R, **staying with `ggplot2` is often the right call.** You reach for another tool when the figure hits one of four limits:
+
+1. **A Python pipeline or collaborator** — `plotnine`, Lets-Plot, `matplotlib`, and `seaborn` keep figures next to Python analysis code.
+2. **A reader who needs to explore** — hover, zoom, and linked views live in the browser (`plotly`, Altair, Bokeh, Observable Plot).
+3. **More marks than a vector page can draw** — hundreds of thousands to millions of gaze, pitch, or audio samples need rasters or GPU layers (`Datashader`, `scattermore`, `deck.gl`).
+4. **An unusual shape or one-off graphic** — networks, maps, and quick press or slide graphics have dedicated tools (`ggraph`, Gephi, `sf`, QGIS, Datawrapper, Inkscape).
+
+::: {.callout-note}
+The grammar and the honesty rules travel across tools; the defaults and the archive cost do not.
+:::
+
+::: {.notes}
+Start by validating ggplot2 from Workshop 30. This session is not saying ggplot2 is obsolete. Notice how often an R extension (ggraph, sf, scattermore) solves the problem without leaving R; the switch is driven by the job, not fashion.
+:::
+
+---
+
 ## Three modes, three questions {.smaller}
 
 Workshop 31 is split into three short decks by what the figure needs to do. This is Deck 1 of 3.
@@ -498,7 +517,7 @@ Ten minutes for the exercise. Walk around for setup issues. Anyone who does not 
 - **Vector files, embedded fonts, and a 400% check** are part of making a figure reproducible.
 - If someone else cannot rebuild the figure from your repository, it is not finished.
 
-**Next:** [Deck 2: Exploration](slides-exploration.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop page](./)
+**Next:** [Deck 2: Exploration](slides-exploration.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop page](./) · [Resources](resources/)
 :::
 ::: {.column width="42%"}
 ### Key references

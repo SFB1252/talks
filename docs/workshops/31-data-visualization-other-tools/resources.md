@@ -265,7 +265,7 @@ model — interaction that ends in a script rather than in a screenshot.
 ## Environment setup for rebuilding the decks
 
 To run the companion demo alone, see the minimal command on the
-[workshop page](index.md#the-running-example). To regenerate every figure
+[workshop page](index.md#datasets-and-companion-demo). To regenerate every figure
 across all three decks, you need:
 
 - **Python 3.10+:** `pandas`, `matplotlib`, `seaborn`, `scipy`, `plotnine`,

@@ -307,7 +307,7 @@ A density map without its grid size, or a spectrogram without its window length,
 
 ## Hands-on (10 minutes) {.smaller}
 
-Work locally with `data/wonderland_excerpt.wav` and `scripts/make-throughput-figures.py` *(or try Tab 3 at [jobsch-vis.hf.space](https://jobsch-vis.hf.space))*:
+Work locally with `data/wonderland_excerpt.wav` and `scripts/make-throughput-figures.py` *(or try the **Scale** tab at [jobsch-vis.hf.space](https://jobsch-vis.hf.space))*:
 
 1. Load `data/wonderland_excerpt.wav` (480,000 samples at 16 kHz).
 2. Draw the waveform two ways: every sample, then a **1,000-bin min/max** summary.
@@ -317,6 +317,25 @@ Work locally with `data/wonderland_excerpt.wav` and `scripts/make-throughput-fig
 
 ::: {.notes}
 Ten minutes. Mention that step 2 (keeping the min and max in each bin) is how Audacity and Praat draw waveforms quickly without missing loud spikes.
+:::
+
+---
+
+## Choosing a tool: six questions {.smaller}
+
+1. **Will someone else rebuild this figure?** If yes, script it, and keep the script next to the data.
+2. **Does the reader need to explore?** If yes, build the interactive version and a static fallback; if no, skip the interactivity.
+3. **Is the figure a one-off for a slide or a press release?** A GUI tool is fine. Archive the project file and the data, and write down the settings.
+4. **Is it going into a paper?** Prefer vector output and few dependencies. A figure that needs three packages to rebuild is easier to defend than one that needs thirteen.
+5. **Is the data shape unusual?** Networks and maps have domain tools (`ggraph`, Gephi, `sf`, `geopandas`); a general chart library will fight you.
+6. **Did the tool choose the statistic?** It chose the interval, the smoother, and the bin width. Check each one against the claim in the caption.
+
+::: {.callout-important}
+**If two rules conflict, the archive wins.** A prettier figure that cannot be rebuilt is a liability in a replication package.
+:::
+
+::: {.notes}
+Walk through these six questions slowly — this is the reusable checklist participants should take away. Emphasise the tie-breaker: a replication package does not care how impressive a chart looked on a slide if nobody can regenerate it.
 :::
 
 ---
@@ -348,7 +367,7 @@ Ten minutes. Mention that step 2 (keeping the min and max in each bin) is how Au
 - Rougier, N. P., Droettboom, M., & Bourne, P. E. (2014). Ten simple rules for better figures. *PLOS Comput. Biol.*, 10(9), e1003833.
 - Wilke, C. O. (2019). *Fundamentals of Data Visualization*. O'Reilly.
 
-**Navigate:** [Deck 1: Static](slides-static.html) · [Deck 2: Exploration](slides-exploration.html) · [Workshop page](./)
+**Navigate:** [Deck 1: Static](slides-static.html) · [Deck 2: Exploration](slides-exploration.html) · [Workshop page](./) · [Resources](resources/)
 :::
 :::
 

@@ -71,6 +71,20 @@ walk through six questions:
 > **If two rules conflict, the archive wins.** A prettier figure that cannot be
 > rebuilt is a liability in a replication package.
 
+### Stay in `ggplot2` or switch?
+
+Switching tasks does not always mean leaving R — often a targeted extension
+solves the constraint before a new ecosystem is needed:
+
+| Situation                        | Stay in `ggplot2`?                        | Practical alternative                                          |
+| -------------------------------- | ----------------------------------------- | -------------------------------------------------------------- |
+| Static journal figure in R       | **Yes** (`patchwork`, `ggdist`, `ggrepel`) | —                                                              |
+| 100k–1M points in R              | **Often yes** (`scattermore`, `ggpointdensity`) | Datashader or `deck.gl` for interactive zoom               |
+| Networks or static maps in R     | **Yes** (`ggraph`, `sf`)                  | Gephi or QGIS for interactive layout                           |
+| Quick hover/zoom in HTML         | Sometimes (`plotly::ggplotly()`)          | `plotly`, Altair, Bokeh, Observable Plot                       |
+| Python codebase or collaborator  | No                                        | `plotnine` or Lets-Plot (same grammar); `matplotlib`           |
+| One-off slide or press graphic   | Optional                                  | Datawrapper, RAWGraphs, Inkscape (archive project + settings)  |
+
 ## Try it now
 
 - **Hugging Face Space:** [jobsch-vis.hf.space](https://jobsch-vis.hf.space) —
@@ -118,7 +132,9 @@ the **[Resources & Tool Map](resources.md)** page.
 | 15:15 | Choosing and archiving                    | Decision rules, an export checklist, and where to write down what you clicked     |
 | 15:22 | Questions                                 | Open floor                                                                        |
 
-No break is scheduled; the session is 90 minutes with two hands-on pauses.
+No break is scheduled; the session is 90 minutes, with hands-on exercises at
+the end of each deck (two run live during the session, with the third available
+for self-study).
 
 ## Learning objectives
 
@@ -135,20 +151,34 @@ By the end of the session, you can:
 5. **Document** a point-and-click figure so a colleague can verify or rebuild
    it from the replication package.
 
-## The running example
+## Datasets and companion demo
 
-The companion script reuses the simulated prominence dataset from Workshop 30:
-1,728 trials across 24 speakers and three conditions (`plain`, `focus`,
-`contrast`), with an F0 peak per trial
+### Datasets used in the three decks
+
+The three slide decks use openly licensed datasets from phonetics and
+psycholinguistics (not CRC 1252 project data; sources, licences, and rebuild
+commands are in [`data/README.md`](data/README.md)):
+
+- **Deck 1 (Static):** Ohio vowel formants (`data/ohiovowels.csv`) — 447
+  tokens, 2 speakers, 25 vowel classes; raw vs. Lobanov-normalised spaces in
+  `ggplot2`, `plotnine`, and `matplotlib`.
+- **Deck 2 (Exploration):** English lexical decision (`data/lexdec.csv`) —
+  1,659 trials, 21 subjects; defaults, row vs. subject intervals, and
+  interactive widgets in `seaborn`, Lets-Plot, `plotly`, and Bokeh.
+- **Deck 3 (High-throughput):** Public-domain speech excerpt
+  (`data/wonderland_excerpt.wav`) — 480,000 audio samples (30 s at 16 kHz);
+  Datashader rasters and spectrogram window/scale trade-offs.
+
+### Companion Python demo (Workshop 30 continuity)
+
+To compare idioms directly against Workshop 30's baseline figure,
+[`scripts/other-tools-demo.py`](scripts/other-tools-demo.py) reuses the
+simulated prominence dataset
 ([`prominence_trials.csv`](../30-data-visualization-ggplot2/data/prominence_trials.csv),
-documented in the
-[Workshop 30 data README](../30-data-visualization-ggplot2/data/README.md)).
-
-[`scripts/other-tools-demo.py`](scripts/other-tools-demo.py) draws the same
-dot-and-interval figure three times — in `matplotlib`, `seaborn`, and `plotnine`
-— and highlights Rule 6 in practice. All three show condition means with 95%
-intervals, yet the interval width shifts by a factor of five depending on the
-unit of analysis:
+1,728 trials across 24 speakers and three conditions; see the
+[Workshop 30 data README](../30-data-visualization-ggplot2/data/README.md)). It
+draws the same dot-and-interval figure in `matplotlib`, `seaborn`, and
+`plotnine`, demonstrating Rule 6 in practice:
 
 | Aggregation      | Interval width (`plain`) | What it answers                              |
 | ---------------- | ------------------------ | -------------------------------------------- |
@@ -161,7 +191,7 @@ resampling rows (trials), producing the narrow interval until you pass
 `units="speaker"`; `matplotlib` requires you to compute the 24 speaker means and
 their _t_-interval explicitly.
 
-Run the demo offline from the workshop directory:
+Run the continuity demo offline from the workshop directory:
 
 ```sh
 python -m venv .venv
@@ -170,11 +200,6 @@ source .venv/bin/activate        # macOS / Linux
 pip install pandas matplotlib seaborn scipy plotnine
 python scripts/other-tools-demo.py
 ```
-
-The three slide decks use separate openly licensed datasets from phonetics and
-psycholinguistics (Ohio vowel formants, English lexical-decision trials, and a
-public-domain audio excerpt). They are not CRC 1252 project data; sources,
-licences, and rebuild commands are listed in [`data/README.md`](data/README.md).
 
 ## Materials
 

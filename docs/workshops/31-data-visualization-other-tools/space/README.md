@@ -65,7 +65,11 @@ python app.py
 ```
 
 `python deploy.py [repo_id]` uploads the folder to an existing or new Space.
-The token is read from `HF_TOKEN` or `%TEMP%/hf-token.txt`.
+The token comes from `HF_TOKEN`, `%TEMP%/hf-token.txt`, or an unlocked
+Bitwarden CLI vault — an item named like `huggingface`, overridable with
+`HF_BW_ITEM`. The uploader needs only `huggingface_hub`; if your interpreter
+lacks it, the script re-runs itself through `uv` (or tells you which
+interpreter to install it into).
 
 **Status:** live at <https://jobsch-vis.hf.space>, source at
 <https://huggingface.co/spaces/jobsch/vis>. It runs on a ZeroGPU Space; the
