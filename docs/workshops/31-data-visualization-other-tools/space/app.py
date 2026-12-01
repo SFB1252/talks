@@ -991,8 +991,7 @@ def refresh_filter_values(source: str, upload: str | None, filter_col: str):
                        label="values")
 
 
-with gr.Blocks(title="Sketch a figure, keep the script",
-               theme=gr.themes.Soft()) as demo:
+with gr.Blocks(title="Sketch a figure, keep the script") as demo:
     gr.Markdown(
         """
         # Sketch a figure, keep the script
@@ -1153,20 +1152,22 @@ with gr.Blocks(title="Sketch a figure, keep the script",
                              concurrency_limit=1)
 
     filter_values.change(build, build_inputs, build_outputs, concurrency_limit=1)
-    draw.click(build, build_inputs, build_outputs, concurrency_limit=1)
+    draw.click(build, build_inputs, build_outputs, concurrency_limit=1,
+               api_name="build")
 
     for control in (audit_x, audit_y, audit_unit):
         control.change(audit, audit_inputs, audit_outputs, concurrency_limit=1)
-    audit_button.click(audit, audit_inputs, audit_outputs, concurrency_limit=1)
+    audit_button.click(audit, audit_inputs, audit_outputs, concurrency_limit=1,
+                       api_name="audit")
 
     for control in (scale_x, scale_y, resolution):
         control.change(datashade_view, scale_inputs, scale_outputs,
                        concurrency_limit=1)
     scale_button.click(datashade_view, scale_inputs, scale_outputs,
-                       concurrency_limit=1)
+                       concurrency_limit=1, api_name="raster")
     window.change(spectrogram_view, [window], spec_outputs, concurrency_limit=1)
     spec_button.click(spectrogram_view, [window], spec_outputs,
-                      concurrency_limit=1)
+                      concurrency_limit=1, api_name="spectrogram")
 
     demo.load(refresh_columns, data_inputs, data_outputs, concurrency_limit=1
               ).then(build, build_inputs, build_outputs, concurrency_limit=1
@@ -1180,4 +1181,4 @@ with gr.Blocks(title="Sketch a figure, keep the script",
 
 if __name__ == "__main__":
     # Spaces' proxy does not need Gradio's experimental SSR/Node layer.
-    demo.launch(ssr_mode=False)
+    demo.launch(ssr_mode=False, theme=gr.themes.Soft())

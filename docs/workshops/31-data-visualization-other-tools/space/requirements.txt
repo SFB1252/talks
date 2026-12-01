@@ -1,7 +1,10 @@
 gradio==5.50.0
 pandas
-matplotlib
 numpy
+matplotlib
 scipy
+seaborn
+plotnine
+plotly
 datashader
 soundfile
