@@ -24,8 +24,12 @@ and a public-domain audio excerpt. Sources in ../data/README.md.
 
 from __future__ import annotations
 
+import functools
 import hashlib
+import json
+import re
 import tempfile
+import threading
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -600,11 +604,13 @@ def code_plotnine(spec: Spec) -> str:
 
 
 def code_plotly(spec: Spec) -> str:
-    parts = ["df", f'x="{spec.x}"', f'y="{spec.y}"']
+    parts = ["df", f"x={_py_str(spec.x)}"]
+    if spec.geom != "density":
+        parts.append(f"y={_py_str(spec.y)}")
     if spec.colour:
-        parts.append(f'color="{spec.colour}"')
+        parts.append(f"color={_py_str(spec.colour)}")
     if spec.facet:
-        parts.append(f'facet_col="{spec.facet}"')
+        parts.append(f"facet_col={_py_str(spec.facet)}")
     parts.append('template="simple_white"')
 
     if spec.geom == "points":
@@ -612,7 +618,7 @@ def code_plotly(spec: Spec) -> str:
         call = "px.scatter"
     elif spec.geom == "smooth":
         parts += ['opacity=0.4', 'trendline="ols"',
-                  f'trendline_color_override="{INK}"']
+                  f"trendline_color_override={_py_str(INK)}"]
         call = "px.scatter"
     elif spec.geom == "box":
         parts.append('points="outliers"')
@@ -626,21 +632,21 @@ def code_plotly(spec: Spec) -> str:
     else:  # mean_ci: aggregate first, then plot the interval
         keys = list(dict.fromkeys(
             [spec.x] + [c for c in (spec.colour, spec.facet) if c]))
-        key_src = ", ".join(f'"{k}"' for k in keys)
+        key_src = ", ".join(_py_str(k) for k in keys)
         call = "px.scatter"
-        parts = ["agg", f'x="{spec.x}"', 'y="mean"', 'error_y="half"',
+        parts = ["agg", f"x={_py_str(spec.x)}", 'y="mean"', 'error_y="half"',
                  'template="simple_white"']
         if spec.colour:
-            parts.append(f'color="{spec.colour}"')
+            parts.append(f"color={_py_str(spec.colour)}")
         if spec.facet:
-            parts.append(f'facet_col="{spec.facet}"')
+            parts.append(f"facet_col={_py_str(spec.facet)}")
         body = ",\n    ".join(parts)
         return "\n".join([
             *_header(spec, ["from scipy import stats", "import plotly.express as px"]),
             "",
             "# plotly has no mean-with-CI geom: aggregate, then draw the interval",
             f"keys = [{key_src}]",
-            'agg = df.groupby(keys, dropna=False)["' + spec.y + '"]'
+            f"agg = df.groupby(keys, dropna=False)[{_py_str(spec.y)}]"
             '.agg(["mean", "sem", "size"]).reset_index()',
             'agg["half"] = stats.t.ppf(0.975, agg["size"].sub(1).clip(lower=1))'
             ' * agg["sem"]',
@@ -1177,49 +1183,45 @@ with gr.Blocks(title="Sketch a figure, keep the script") as demo:
 
     def wire_data(trigger) -> None:
         (trigger.change(refresh_columns, data_inputs, data_outputs,
-                        concurrency_limit=1)
-         .then(build, build_inputs, build_outputs, concurrency_limit=1)
-         .then(audit, audit_inputs, audit_outputs, concurrency_limit=1)
-         .then(datashade_view, scale_inputs, scale_outputs, concurrency_limit=1)
-         .then(spectrogram_view, [window], spec_outputs, concurrency_limit=1))
+                        concurrency_limit=8)
+         .then(build, build_inputs, build_outputs, concurrency_limit=4))
 
     wire_data(source)
     wire_data(upload)
 
     for control in (x, y, colour, facet, geom, engine, normalise):
-        control.change(build, build_inputs, build_outputs, concurrency_limit=1)
+        control.change(build, build_inputs, build_outputs, concurrency_limit=4)
 
     filter_col.change(refresh_filter_values, data_inputs + [filter_col],
-                      [filter_values], concurrency_limit=1
+                      [filter_values], concurrency_limit=8
                       ).then(build, build_inputs, build_outputs,
-                             concurrency_limit=1)
+                             concurrency_limit=4)
 
-    filter_values.change(build, build_inputs, build_outputs, concurrency_limit=1)
-    draw.click(build, build_inputs, build_outputs, concurrency_limit=1,
+    filter_values.change(build, build_inputs, build_outputs, concurrency_limit=4)
+    draw.click(build, build_inputs, build_outputs, concurrency_limit=4,
                api_name="build")
 
+    audit_tab.select(audit, audit_inputs, audit_outputs, concurrency_limit=8)
     for control in (audit_x, audit_y, audit_unit):
-        control.change(audit, audit_inputs, audit_outputs, concurrency_limit=1)
-    audit_button.click(audit, audit_inputs, audit_outputs, concurrency_limit=1,
+        control.change(audit, audit_inputs, audit_outputs, concurrency_limit=8)
+    audit_button.click(audit, audit_inputs, audit_outputs, concurrency_limit=8,
                        api_name="audit")
 
+    scale_tab.select(datashade_view, scale_inputs, scale_outputs,
+                     concurrency_limit=8
+                     ).then(spectrogram_view, [window], spec_outputs,
+                            concurrency_limit=8)
     for control in (scale_x, scale_y, resolution):
         control.change(datashade_view, scale_inputs, scale_outputs,
-                       concurrency_limit=1)
+                       concurrency_limit=8)
     scale_button.click(datashade_view, scale_inputs, scale_outputs,
-                       concurrency_limit=1, api_name="raster")
-    window.change(spectrogram_view, [window], spec_outputs, concurrency_limit=1)
+                       concurrency_limit=8, api_name="raster")
+    window.change(spectrogram_view, [window], spec_outputs, concurrency_limit=8)
     spec_button.click(spectrogram_view, [window], spec_outputs,
-                      concurrency_limit=1, api_name="spectrogram")
+                      concurrency_limit=8, api_name="spectrogram")
 
-    demo.load(refresh_columns, data_inputs, data_outputs, concurrency_limit=1
-              ).then(build, build_inputs, build_outputs, concurrency_limit=1
-                     ).then(audit, audit_inputs, audit_outputs,
-                            concurrency_limit=1
-                            ).then(datashade_view, scale_inputs, scale_outputs,
-                                   concurrency_limit=1
-                                   ).then(spectrogram_view, [window],
-                                          spec_outputs, concurrency_limit=1)
+    demo.load(refresh_columns, data_inputs, data_outputs, concurrency_limit=8
+              ).then(build, build_inputs, build_outputs, concurrency_limit=4)
 
 
 if __name__ == "__main__":
