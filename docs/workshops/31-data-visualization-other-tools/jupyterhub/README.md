@@ -1,4 +1,43 @@
-# JupyterHub.nrw trial (University of Cologne)
+# JupyterHub.nrw (University of Cologne)
+
+## The link participants use
+
+`make_link.py` prints the nbgitpuller URL:
+
+```powershell
+python jupyterhub/make_link.py            # bare URL
+python jupyterhub/make_link.py --markdown # snippet for index.md
+```
+
+<https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb>
+
+Opening it sends the participant to their own institution's login, clones
+`SFB1252/talks` into *their* home directory, and opens
+`~/talks/docs/workshops/31-data-visualization-other-tools/jupyterhub/lexdec-explorer.ipynb`.
+Re-opening the link later fetches updates and keeps their edits. Nothing from
+this machine is copied and nobody needs the token below — the repository has to
+be public, because nbgitpuller pulls it anonymously.
+
+Three things to know:
+
+- **The hub host is per institution.** `uni-koeln.jupyterhub.nrw` works,
+  `uni-muenster.jupyterhub.nrw` works; `www.jupyterhub.nrw` is the landing page
+  and returns 500 on `/hub/...` paths, so the link must carry the subdomain.
+  Pass the host with `make_link.py <subdomain>`.
+- **Login is the DFN-AAI WAYF,** not a fixed list. The hub redirects to
+  `uni-muenster.de/WWW/WAYF`, where you search for your institution
+  ("Universität zu Köln" is there) and log in with your own account. The
+  nine-university list in the JupyterHub.nrw documentation is about the
+  consortium, not about who can authenticate.
+- **The clone is 189 MB** (`--depth 1` of this repository; `docs/` holds every
+  deck) while the notebook needs 175 KB of it. Budget half a minute in the
+  browser, and note that it counts against the 10 GB home quota.
+
+The notebook resolves the CSVs from its own folder or from `../data/`, so it
+runs both when pulled with the repository and when uploaded on its own
+(`upload_notebook.py`).
+
+## Maintainer notes: the token trial
 
 The UoC endpoint is <https://uni-koeln.jupyterhub.nrw/user/jschepen@uni-koeln.de/lab>.
 The hub itself is reachable; the user server returns 403 without a token.

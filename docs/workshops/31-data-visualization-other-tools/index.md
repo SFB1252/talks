@@ -45,8 +45,9 @@ choosing and one figure rebuilt in a second tool.
 - **Hugging Face Space:** [jobsch-vis.hf.space](https://jobsch-vis.hf.space) —
   three tabs: vowel space, interval unit, and high-throughput. Runs Python on a
   server.
-- **UoC JupyterHub:** [the analysis notebook](https://uni-koeln.jupyterhub.nrw/user/jschepen@uni-koeln.de/lab/tree/lexdec-explorer.ipynb)
-  — the same ideas in a notebook, next to the data (UoC login).
+- **UoC JupyterHub:** [the analysis notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb)
+  - one click clones the repository into your own hub workspace and opens the
+  notebook next to its data (login with your University of Cologne account).
 - **Browser-only examples:** [`examples/`](examples/index.html) — Plotly, D3,
   Vega-Lite, ECharts, and Observable Plot with no server at all.
 
@@ -383,10 +384,12 @@ that is the decision that rules out most free options:
   dynamic-hosting list; ask about a Compose stack.
 - **[JupyterHub.nrw](https://jupyterhub.nrw/)** — multi-user notebooks for
   research and teaching. It is listed in the
-  [C³RDM service catalogue](https://fdm.uni-koeln.de/en/rdm-services/service-catalogue),
-  but its current access list covers nine NRW universities and does **not**
-  include Cologne (checked 30 November 2026), so confirm before planning a
-  course around it.
+  [C³RDM service catalogue](https://fdm.uni-koeln.de/en/rdm-services/service-catalogue).
+  Cologne is not one of the consortium's founding universities, but the UoC hub
+  (`uni-koeln.jupyterhub.nrw`) serves Uni-Kennungen, and login runs through the
+  DFN-AAI WAYF, where any member institution can be selected (verified
+  1 December 2026). Participants without an institutional account cannot use
+  it, so keep a static or browser-only route alongside.
 - **[git.nrw](https://git.nrw/)** — GitLab Ultimate with CI/CD and GitLab
   Pages (static only). Useful when the repository and the site should stay
   under a university account.
@@ -399,8 +402,9 @@ project decision, not an afternoon one.
 **First trial (30 November 2026).** The UoC JupyterHub accepts a hub token for
 the REST API: server status, kernels (`ir`, `python3`), and file upload work.
 The kernel websocket redirects to the OIDC provider even with the token, so
-notebooks have to be run in the browser; the uploaded
-[`lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb) is on the server.
+notebooks have to be run in the browser. Participants need none of that: the
+nbgitpuller link on this page logs them in with their own Kennung and clones the
+repository into their own workspace, data included.
 The Gradio app is deployed as a public Hugging Face Space
 ([jobsch/vis](https://huggingface.co/spaces/jobsch/vis)), live at
 [jobsch-vis.hf.space](https://jobsch-vis.hf.space).
@@ -444,9 +448,9 @@ rebuilt is a liability in a replication package.
   tabs (vowel space, interval unit, high-throughput); live at
   [jobsch-vis.hf.space](https://jobsch-vis.hf.space), source at
   [jobsch/vis](https://huggingface.co/spaces/jobsch/vis)
-- **JupyterHub trial:** [`jupyterhub/lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb)
-  - the two decisions as a notebook, uploaded to the UoC server; open it in the
-    browser and run the cells
+- **JupyterHub notebook:** [`jupyterhub/lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb)
+  - the two decisions as a notebook; the page links an nbgitpuller URL that
+    copies it into your own hub workspace, data included
 - **Live examples:** [`examples/`](examples/index.html) — the same data drawn
   with Observable Plot, D3, Vega-Lite, ECharts, Plotly, and Bokeh in the
   browser, plus a table of what a static host such as GitHub Pages can run

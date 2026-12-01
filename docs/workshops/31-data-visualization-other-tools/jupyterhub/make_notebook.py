@@ -1,4 +1,4 @@
-"""Build the notebook that is uploaded to the UoC JupyterHub."""
+"""Build the notebook that participants pull with nbgitpuller."""
 
 from __future__ import annotations
 
@@ -20,8 +20,7 @@ notebook = {
         cell(
             "markdown",
             "# Two visualization decisions\n\n"
-            "This notebook makes the same two points as the Workshop 31 decks, "
-            "with the data on the server:\n\n"
+            "This notebook makes the same two points as the Workshop 31 decks:\n\n"
             "1. **Normalisation changes the picture.** Raw vowel formants separate "
             "two speakers; Lobanov z-scores collapse them.\n"
             "2. **The unit of analysis changes the interval.** The same frequency "
@@ -32,13 +31,21 @@ notebook = {
         cell(
             "code",
             "import sys\n"
+            "from pathlib import Path\n"
             "import numpy as np\n"
             "import pandas as pd\n"
             "import matplotlib.pyplot as plt\n"
             "from matplotlib.patches import Ellipse\n"
             "from scipy import stats\n\n"
             "BLUE, CORAL, MUTED = '#005176', '#ea564f', '#547685'\n"
-            "COLOURS = {'JOHG09': BLUE, 'OHDMTV_M': CORAL}\n"
+            "COLOURS = {'JOHG09': BLUE, 'OHDMTV_M': CORAL}\n\n"
+            "def data_file(name):\n"
+            "    # Next to the notebook (one folder from the repository root), or in\n"
+            "    # the workshop's data/ folder when the repository is cloned whole.\n"
+            "    for candidate in (Path(name), Path('../data') / name, Path('data') / name):\n"
+            "        if candidate.exists():\n"
+            "            return candidate\n"
+            "    raise FileNotFoundError(name)\n\n"
             "print('python', sys.version.split()[0], '| pandas', pd.__version__)\n",
         ),
         cell(
@@ -52,7 +59,7 @@ notebook = {
         ),
         cell(
             "code",
-            "vowels = pd.read_csv('ohiovowels.csv')\n"
+            "vowels = pd.read_csv(data_file('ohiovowels.csv'))\n"
             "print(f'{len(vowels):,} tokens, {vowels.speaker.nunique()} speakers, '\n"
             "      f'{vowels[\"vowel.frame\"].nunique()} vowel classes')\n"
             "means = vowels.groupby('speaker')[['F1', 'F2']].mean()\n"
@@ -101,7 +108,7 @@ notebook = {
         ),
         cell(
             "code",
-            "lex = pd.read_csv('lexdec.csv')\n"
+            "lex = pd.read_csv(data_file('lexdec.csv'))\n"
             "lex['RT_ms'] = np.exp(lex['RT'])\n"
             "cut = lex.Frequency.median()\n"
             "lex['band'] = np.where(lex.Frequency >= cut, 'high', 'low')\n\n"
