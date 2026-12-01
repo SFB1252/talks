@@ -116,7 +116,7 @@ We assume you can build a plot with [`aes()`](https://ggplot2.tidyverse.org/refe
 
 **Prerequisites:** the basic workshop or equivalent experience with [`ggplot2`](https://ggplot2.tidyverse.org/).
 
-**Materials:** [`slides-advanced.qmd`](https://github.com/SFB1252/talks/blob/main/docs/workshops/30-data-visualization-ggplot2/slides-advanced.qmd), [`scripts/ggplot2-advanced.R`](https://github.com/SFB1252/talks/blob/main/docs/workshops/30-data-visualization-ggplot2/scripts/ggplot2-advanced.R), and the [`data/` folder](https://github.com/SFB1252/talks/tree/main/docs/workshops/30-data-visualization-ggplot2/data).
+**Materials:** [`slides-advanced.qmd`](https://github.com/SFB1252/talks/blob/main/docs/workshops/30-data-visualization-ggplot2/slides-advanced.qmd), [`scripts/ggplot2-advanced.R`](https://raw.githubusercontent.com/SFB1252/talks/main/docs/workshops/30-data-visualization-ggplot2/scripts/ggplot2-advanced.R), and the [`data/` folder](https://github.com/SFB1252/talks/tree/main/docs/workshops/30-data-visualization-ggplot2/data).
 
 **Basic deck:** [`slides.qmd`](slides.html) covers perception, the grammar, mappings, geoms, facets, colour, and integrity traps.
 :::

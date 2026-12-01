@@ -66,8 +66,9 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   decks that now use it; the workshop numbering in
   `docs/agenda/winter-2026-27-schedule.md`; `.lychee.toml`; and the link fixes
   in `docs/resources/repositories/repo.md`, `docs/resources/additional-links/additional-links.md`,
-  `docs/workshops/02-research-data-management/index.md`, and
-  `docs/workshops/10-coding-python-vscode-llms/index.md`.
+  `docs/workshops/02-research-data-management/index.md`,
+  `docs/workshops/10-coding-python-vscode-llms/index.md`, and
+  `docs/workshops/30-data-visualization-ggplot2/slides-advanced.qmd`.
 - **Tool:** DeepSeek v4.1 Flash (model ID `deepseek-v4.1-flash-1017`), accessed
   through [SAIA](https://saia.gwdg.de) on AcademicCloud.
 - **What the AI did:** Drafted the session description, learning objectives,
@@ -104,8 +105,8 @@ language model of a tool could not be confirmed, we say so instead of guessing.
   to the exploration and high-throughput decks, and simplified the language in
   all three decks. Finally it fixed the link-check failures: generated deck
   figures are excluded from lychee, the dead Sciebo, DataStorage, GitLab, and
-  GO FAIR URLs were replaced, and the public deck/notebook/Space links were
-  checked.
+  GO FAIR URLs were replaced, a GitHub blob link that kept returning 503 was
+  changed to its raw URL, and the public deck/notebook/Space links were checked.
 - **What a human did:** The author is the named speaker and is responsible for
   the published material. <!-- TODO: describe the review and the substantive
   edits actually made (for example, reordering the session plan, changing the
