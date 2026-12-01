@@ -79,6 +79,7 @@ secrets.txt
 _freeze/
 docs/workshops/**/slides.html
 docs/workshops/**/slides-advanced.html
+docs/workshops/*/index.html
 docs/resources/**/slides.html
 docs/resources/**/slides.pdf
 !docs/resources/crc-day-2026/slides.pdf

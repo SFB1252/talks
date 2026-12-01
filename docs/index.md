@@ -46,7 +46,7 @@ Workshops are held in hybrid format. You can participate either in person or via
 
 ## Next Upcoming Session
 
-<div id="next-session-card" class="next-session-card">
+<div id="next-session-card" class="next-session-card" data-schedule-url="agenda/winter-2026-27-schedule.md" data-calendar-url="agenda/winter-2026-27.ics" data-series="Winter 2026-27 Workshops">
   <p class="next-session-label">Looking up the next session...</p>
 </div>
 

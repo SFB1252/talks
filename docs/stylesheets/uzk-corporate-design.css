@@ -3,7 +3,42 @@
    Derived from teap-present/mytheme.scss
    ============================================ */
 
-@import url("https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600&family=Source+Serif+4:wght@300;400;600;700&display=swap");
+/* Self-hosted Albert Sans (no external Google Fonts requests) */
+@font-face {
+  font-family: "Albert Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("fonts/AlbertSans-300.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Albert Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/AlbertSans-400.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Albert Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/AlbertSans-500.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Albert Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/AlbertSans-600.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Albert Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/AlbertSans-700.ttf") format("truetype");
+}
 
 :root {
   --uzk-blue: #005176;
