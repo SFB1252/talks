@@ -116,6 +116,19 @@ DEFAULTS = {
                               "unit": "speaker"},
 }
 TMP = Path(tempfile.mkdtemp(prefix="sketch-"))
+PYPLOT_LOCK = threading.Lock()
+_R_SAFE_IDENT = re.compile(r"^[A-Za-z.][A-Za-z0-9._]*$")
+
+
+def _py_str(value: Any) -> str:
+    return json.dumps(str(value))
+
+
+def _r_sym(name: str) -> str:
+    if _R_SAFE_IDENT.match(name):
+        return name
+    escaped = name.replace("\\", "\\\\").replace("`", "\\`")
+    return f"`{escaped}`"
 
 GEOMS = {
     "points": "points",
@@ -138,9 +151,16 @@ def example_path(name: str) -> Path:
 
 
 def read_table(path: str | Path) -> pd.DataFrame:
-    """Read a CSV/TSV/whitespace table, trying the usual separators."""
+    """Read a CSV/TSV/whitespace table, trying the fast C parser first."""
     path = Path(path)
     last: Exception | None = None
+    if path.suffix.lower() == ".csv":
+        try:
+            df = pd.read_csv(path, nrows=200_000, on_bad_lines="skip")
+            if df.shape[1] > 1:
+                return df
+        except Exception as exc:
+            last = exc
     for sep in (None, ",", ";", "\t"):
         try:
             df = pd.read_csv(
@@ -157,13 +177,18 @@ def read_table(path: str | Path) -> pd.DataFrame:
     raise ValueError(f"Could not read {path.name}: {last}")
 
 
+@functools.lru_cache(maxsize=8)
+def _read_example_cached(path_str: str) -> pd.DataFrame:
+    return read_table(Path(path_str))
+
+
 def load_data(source: str, upload: str | None) -> tuple[pd.DataFrame, str]:
     """Return the active table and the file name the reader should cite."""
     if upload:
         path = Path(upload)
         return read_table(path), path.name
     path = example_path(source)
-    return read_table(path), path.name
+    return _read_example_cached(str(path)).copy(), path.name
 
 
 def column_roles(df: pd.DataFrame) -> tuple[list[str], list[str]]:
@@ -299,40 +324,44 @@ def figure_title(spec: Spec) -> str:
 def render_seaborn(spec: Spec) -> Figure:
     if not HAVE_SEABORN:
         raise SpecError("seaborn is not installed on this server.")
-    sns.set_theme(style="whitegrid")
-    kw: dict[str, Any] = {"data": spec.df, "height": 4.4, "aspect": 1.55}
-    if spec.colour:
-        kw["hue"] = spec.colour
-    if spec.facet:
-        kw["col"] = spec.facet
+    with PYPLOT_LOCK:
+        sns.set_theme(style="whitegrid")
+        kw: dict[str, Any] = {"data": spec.df, "height": 4.4, "aspect": 1.55}
+        if spec.colour:
+            kw["hue"] = spec.colour
+        if spec.facet:
+            kw["col"] = spec.facet
 
-    if spec.geom == "points":
-        grid = sns.relplot(x=spec.x, y=spec.y, kind="scatter", alpha=0.5,
-                           linewidths=0, **kw)
-    elif spec.geom == "smooth":
-        grid = sns.lmplot(x=spec.x, y=spec.y, scatter_kws={"alpha": 0.35, "s": 14},
-                          **kw)
-    elif spec.geom in ("box", "violin", "mean_ci"):
-        kind = {"box": "box", "violin": "violin", "mean_ci": "point"}[spec.geom]
-        grid = sns.catplot(x=spec.x, y=spec.y, kind=kind, **kw)
-    elif spec.geom == "density":
-        grid = sns.displot(x=spec.x, kind="kde", fill=True, **kw)
-    else:
-        raise SpecError(f"Unknown geom {spec.geom!r}")
+        if spec.geom == "points":
+            grid = sns.relplot(x=spec.x, y=spec.y, kind="scatter", alpha=0.5,
+                               linewidths=0, **kw)
+        elif spec.geom == "smooth":
+            grid = sns.lmplot(x=spec.x, y=spec.y, scatter_kws={"alpha": 0.35, "s": 14},
+                              **kw)
+        elif spec.geom in ("box", "violin", "mean_ci"):
+            kind = {"box": "box", "violin": "violin", "mean_ci": "point"}[spec.geom]
+            grid = sns.catplot(x=spec.x, y=spec.y, kind=kind, **kw)
+        elif spec.geom == "density":
+            grid = sns.displot(x=spec.x, kind="kde", fill=True, **kw)
+        else:
+            raise SpecError(f"Unknown geom {spec.geom!r}")
 
-    grid.set_axis_labels(spec.x, spec.y)
-    grid.figure.suptitle(figure_title(spec), x=0.02, ha="left",
-                         fontsize=12, fontweight="bold", color=BLUE)
-    return grid.figure
+        y_label = "density" if spec.geom == "density" else spec.y
+        grid.set_axis_labels(spec.x, y_label)
+        grid.figure.suptitle(figure_title(spec), x=0.02, ha="left",
+                             fontsize=12, fontweight="bold", color=BLUE)
+        return grid.figure
 
 
 def render_plotnine(spec: Spec) -> Figure:
     if not HAVE_PLOTNINE:
         raise SpecError("plotnine is not installed on this server.")
 
-    aes: dict[str, str] = {"x": spec.x, "y": spec.y}
+    aes: dict[str, str] = {"x": spec.x}
+    if spec.geom != "density":
+        aes["y"] = spec.y
     if spec.colour:
-        aes["fill" if spec.geom in ("box", "violin") else "colour"] = spec.colour
+        aes["fill" if spec.geom in ("box", "violin", "density") else "colour"] = spec.colour
 
     plot = p9.ggplot(spec.df, p9.aes(**aes))
     if spec.geom == "points":
@@ -358,15 +387,17 @@ def render_plotnine(spec: Spec) -> Figure:
     else:
         raise SpecError(f"Unknown geom {spec.geom!r}")
 
-    plot = plot + p9.labs(x=spec.x, y=spec.y, title=figure_title(spec))
+    y_label = "density" if spec.geom == "density" else spec.y
+    plot = plot + p9.labs(x=spec.x, y=y_label, title=figure_title(spec))
     if spec.facet:
         plot = plot + p9.facet_wrap(spec.facet)
     plot = plot + p9.theme_minimal(base_size=11)
 
-    fig = plot.draw(show=False)
-    if fig is None:  # older plotnine
-        fig = plt.gcf()
-    return fig
+    with PYPLOT_LOCK:
+        fig = plot.draw(show=False)
+        if fig is None:  # older plotnine
+            fig = plt.gcf()
+        return fig
 
 
 def render_plotly(spec: Spec) -> Any:
@@ -426,19 +457,19 @@ def render(spec: Spec) -> Any:
 def _filter_py(spec: Spec) -> list[str]:
     if not (spec.filter_col and spec.filter_values):
         return []
-    vals = ", ".join(f'"{v}"' for v in spec.filter_values)
-    return [f'df = df[df["{spec.filter_col}"].astype(str).isin([{vals}])]']
+    vals = ", ".join(_py_str(v) for v in spec.filter_values)
+    return [f"df = df[df[{_py_str(spec.filter_col)}].astype(str).isin([{vals}])]"]
 
 
 def _normalise_py(spec: Spec) -> list[str]:
     if not spec.normalise:
         return []
     groups = spec.colour or spec.facet
-    axes = ", ".join(f'"{c}"' for c in dict.fromkeys((spec.x, spec.y)))
+    axes = ", ".join(_py_str(c) for c in dict.fromkeys((spec.x, spec.y)))
     return [
         f"# z-score each numeric axis within {groups}",
         f"for axis in [{axes}]:",
-        f'    df[axis] = df.groupby("{groups}")[axis].transform(',
+        f"    df[axis] = df.groupby({_py_str(groups)})[axis].transform(",
         "        lambda s: (s - s.mean()) / s.std(ddof=1)",
         "    )",
     ]
@@ -447,18 +478,18 @@ def _normalise_py(spec: Spec) -> list[str]:
 def _filter_r(spec: Spec) -> list[str]:
     if not (spec.filter_col and spec.filter_values):
         return []
-    vals = ", ".join(f'"{v}"' for v in spec.filter_values)
-    return [f'df <- df[df[["{spec.filter_col}"]] %in% c({vals}), ]']
+    vals = ", ".join(_py_str(v) for v in spec.filter_values)
+    return [f"df <- df[df[[{_py_str(spec.filter_col)}]] %in% c({vals}), ]"]
 
 
 def _normalise_r(spec: Spec) -> list[str]:
     if not spec.normalise:
         return []
     groups = spec.colour or spec.facet
-    axes = ", ".join(f'"{c}"' for c in dict.fromkeys((spec.x, spec.y)))
+    axes = ", ".join(_py_str(c) for c in dict.fromkeys((spec.x, spec.y)))
     return [
         f"for (axis in c({axes})) {{",
-        f"  df[[axis]] <- ave(df[[axis]], df[['{groups}']],",
+        f"  df[[axis]] <- ave(df[[axis]], df[[{_py_str(groups)}]],",
         "                   FUN = function(s) (s - mean(s)) / sd(s))",
         "}",
     ]
@@ -470,18 +501,20 @@ def _header(spec: Spec, imports: list[str]) -> list[str]:
         "# Libraries' defaults are the tool's, not yours -- check the interval.",
         *imports,
         "",
-        f'df = pd.read_csv("{spec.datafile}")',
+        f"df = pd.read_csv({_py_str(spec.datafile)})",
         *_filter_py(spec),
         *_normalise_py(spec),
     ]
 
 
 def code_seaborn(spec: Spec) -> str:
-    parts = ["data=df", f'x="{spec.x}"', f'y="{spec.y}"']
+    parts = ["data=df", f"x={_py_str(spec.x)}"]
+    if spec.geom != "density":
+        parts.append(f"y={_py_str(spec.y)}")
     if spec.colour:
-        parts.append(f'hue="{spec.colour}"')
+        parts.append(f"hue={_py_str(spec.colour)}")
     if spec.facet:
-        parts.append(f'col="{spec.facet}"')
+        parts.append(f"col={_py_str(spec.facet)}")
 
     note: list[str] = []
     if spec.geom == "points":
@@ -502,6 +535,7 @@ def code_seaborn(spec: Spec) -> str:
         parts += ['kind="kde"', "fill=True", "height=4.4", "aspect=1.55"]
         call = "sns.displot"
 
+    y_label = "density" if spec.geom == "density" else spec.y
     body = ",\n    ".join(parts)
     lines = [
         *_header(spec, ["import pandas as pd", "import seaborn as sns",
@@ -512,18 +546,20 @@ def code_seaborn(spec: Spec) -> str:
         f"g = {call}(",
         f"    {body},",
         ")",
-        f'g.set_axis_labels("{spec.x}", "{spec.y}")',
-        f'g.figure.suptitle("{figure_title(spec)}", x=0.02, ha="left")',
+        f"g.set_axis_labels({_py_str(spec.x)}, {_py_str(y_label)})",
+        f"g.figure.suptitle({_py_str(figure_title(spec))}, x=0.02, ha=\"left\")",
         'g.figure.savefig("figure.png", dpi=300, bbox_inches="tight")',
     ]
     return "\n".join(lines)
 
 
 def code_plotnine(spec: Spec) -> str:
-    aes = [f'x="{spec.x}"', f'y="{spec.y}"']
+    aes = [f"x={_py_str(spec.x)}"]
+    if spec.geom != "density":
+        aes.append(f"y={_py_str(spec.y)}")
     if spec.colour:
-        key = "fill" if spec.geom in ("box", "violin") else "colour"
-        aes.append(f'{key}="{spec.colour}"')
+        key = "fill" if spec.geom in ("box", "violin", "density") else "colour"
+        aes.append(f"{key}={_py_str(spec.colour)}")
     aes_src = ", ".join(aes)
 
     layer = {
@@ -546,14 +582,15 @@ def code_plotnine(spec: Spec) -> str:
         layer = ("    + geom_density(alpha=0.45)" if spec.colour
                  else f'    + geom_density(fill="{BLUE}", alpha=0.45)')
 
-    facet = f'\n    + facet_wrap("{spec.facet}")' if spec.facet else ""
+    y_label = "density" if spec.geom == "density" else spec.y
+    facet = f"\n    + facet_wrap({_py_str(spec.facet)})" if spec.facet else ""
     lines = [
         *_header(spec, ["from plotnine import *"]),
         "",
         "plot = (",
-        f'    ggplot(df, aes({aes_src}))',
+        f"    ggplot(df, aes({aes_src}))",
         layer,
-        f'    + labs(x="{spec.x}", y="{spec.y}", title="{figure_title(spec)}")',
+        f"    + labs(x={_py_str(spec.x)}, y={_py_str(y_label)}, title={_py_str(figure_title(spec))})",
         "    + theme_minimal()" + facet,
         ")",
         "",
@@ -627,33 +664,41 @@ def code_plotly(spec: Spec) -> str:
 
 def code_r(spec: Spec) -> str:
     """The same figure in ggplot2, so the grammar travels with the reader."""
-    aes = [f"x = {spec.x}", f"y = {spec.y}"]
+    aes = [f"x = {_r_sym(spec.x)}"]
+    if spec.geom != "density":
+        aes.append(f"y = {_r_sym(spec.y)}")
     if spec.colour:
-        key = "fill" if spec.geom in ("box", "violin") else "colour"
-        aes.append(f"{key} = {spec.colour}")
+        key = "fill" if spec.geom in ("box", "violin", "density") else "colour"
+        aes.append(f"{key} = {_r_sym(spec.colour)}")
     aes_src = ", ".join(aes)
 
+    density_layer = (
+        "  geom_density(alpha = 0.45) +"
+        if spec.colour
+        else f'  geom_density(fill = "{BLUE}", alpha = 0.45) +'
+    )
     layer = {
-        "points": "  geom_point(alpha = 0.5)",
-        "smooth": '  geom_point(alpha = 0.35) +\n  geom_smooth(method = "lm")',
-        "box": "  geom_boxplot()",
-        "violin": "  geom_violin()",
-        "mean_ci": '  stat_summary(fun.data = mean_cl_boot, geom = "pointrange")',
-        "density": "  geom_density(fill = TRUE, alpha = 0.45)",
+        "points": "  geom_point(alpha = 0.5) +",
+        "smooth": '  geom_point(alpha = 0.35) +\n  geom_smooth(method = "lm") +',
+        "box": "  geom_boxplot() +",
+        "violin": "  geom_violin() +",
+        "mean_ci": '  stat_summary(fun.data = mean_cl_boot, geom = "pointrange") +',
+        "density": density_layer,
     }[spec.geom]
-    facet = f"\n  facet_wrap(~ {spec.facet})" if spec.facet else ""
+    facet = f"\n  facet_wrap(~ {_r_sym(spec.facet)}) +" if spec.facet else ""
+    y_label = "density" if spec.geom == "density" else spec.y
 
     lines = [
         "# The same figure in ggplot2: the grammar travels, the defaults do not.",
         "library(ggplot2)",
         "",
-        f'df <- read.csv("{spec.datafile}")',
+        f"df <- read.csv({_py_str(spec.datafile)})",
         *_filter_r(spec),
         *_normalise_r(spec),
         "",
         f"p <- ggplot(df, aes({aes_src})) +",
         layer + facet,
-        f'  labs(x = "{spec.x}", y = "{spec.y}", title = "{figure_title(spec)}") +'
+        f"  labs(x = {_py_str(spec.x)}, y = {_py_str(y_label)}, title = {_py_str(figure_title(spec))}) +"
         "\n  theme_minimal()",
         "",
         'ggsave("figure.png", p, width = 7, height = 4.4, dpi = 300)',
@@ -848,6 +893,8 @@ def datashade_view(source: str, upload: str | None, x: str, y: str,
                 f"Datashader needs two numeric columns; `{x}` or `{y}` is not."
             )
         data = df.dropna(subset=[x, y])
+        if data.empty:
+            raise SpecError("No rows left after dropping missing values.")
         width = int(resolution)
         height = int(width * 0.62)
         xmin, xmax = float(data[x].min()), float(data[x].max())
@@ -1055,7 +1102,7 @@ with gr.Blocks(title="Sketch a figure, keep the script") as demo:
                                                    value=None)
                     draw = gr.Button("Draw", variant="primary")
 
-        with gr.Tab("Audit"):
+        with gr.Tab("Audit") as audit_tab:
             gr.Markdown(
                 """
                 ### What the interval is over
@@ -1080,7 +1127,7 @@ with gr.Blocks(title="Sketch a figure, keep the script") as demo:
                     audit_code = gr.Code(language="python", label="the fix",
                                          lines=8)
 
-        with gr.Tab("Scale"):
+        with gr.Tab("Scale") as scale_tab:
             gr.Markdown(
                 """
                 ### When the table outgrows the marks

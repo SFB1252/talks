@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ai-assistance" content="heavy">
 <title>Live examples — Data Visualization with Other Tools</title>
 <style>
   @font-face {
@@ -36,7 +37,8 @@
   }
   header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
   header { padding-top: 36px; }
-  .back { color: var(--blue); text-decoration: none; font-size: 0.9rem; }
+  .back { color: var(--blue); text-decoration: underline; text-underline-offset: 0.14em; font-size: 0.9rem; }
+  .back:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   h1 { color: var(--blue); font-size: 2rem; margin: 0.3rem 0 0.2rem; }
   .subtitle { color: var(--muted); margin: 0 0 1.2rem; }
   .note {
@@ -46,6 +48,15 @@
     margin: 1rem 0 1.6rem;
     font-size: 0.95rem;
   }
+  .error-banner {
+    background: #fff5f5;
+    border-left: 5px solid #b3261e;
+    padding: 0.9rem 1rem;
+    margin: 1rem 0 1.4rem;
+    color: #5c1410;
+    font-size: 0.95rem;
+  }
+  .table-wrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; background: #fff; font-size: 0.92rem; }
   th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
   th { background: var(--surface); color: var(--blue); }
@@ -62,7 +73,7 @@
   section.demo h2 { color: var(--blue); font-size: 1.15rem; margin: 0 0 0.2rem; }
   section.demo p { margin: 0.2rem 0 0.8rem; color: #344b56; font-size: 0.95rem; }
   .chart { width: 100%; overflow-x: auto; }
-  .chart svg, .chart canvas { max-width: 100%; height: auto; }
+  .chart svg { max-width: 100%; height: auto; }
   .meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.6rem; }
   iframe { width: 100%; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
   footer { color: var(--muted); font-size: 0.82rem; padding: 1.5rem 24px 3rem; }
@@ -87,6 +98,7 @@
   </div>
 
   <h2>What runs where</h2>
+  <div class="table-wrap">
   <table>
     <thead>
       <tr><th>Tool</th><th>On GitHub Pages</th><th>How</th></tr>
@@ -108,6 +120,9 @@
       <tr><td>Gephi, QGIS, Inkscape</td><td class="no">No</td><td>Desktop tools; export an image or SVG and publish that.</td></tr>
     </tbody>
   </table>
+  </div>
+
+  <div id="load-error" class="error-banner" hidden role="alert"></div>
 
   <section class="demo">
     <h2>1. Observable Plot</h2>
@@ -118,7 +133,7 @@
 
   <section class="demo">
     <h2>2. D3.js</h2>
-    <p>No grammar: bins, scales, axes, and rectangles placed by hand. The same aggregation as the Plot panel above.</p>
+    <p>No grammar: bins, scales, axes, and rectangles placed by hand — mean RT across 8 frequency bins (compared with the 24-bin medians in the Plot panel above).</p>
     <div id="d3" class="chart"></div>
     <p class="meta">D3 7.9.2 · mean RT by frequency bin</p>
   </section>
@@ -155,7 +170,7 @@
 <footer>
   <p>
     Data: <code>languageR::lexdec</code> (1,659 trials, 21 subjects), via
-    <a href="../data/README.md">the workshop data notes</a>. Libraries are vendored under
+    <a href="../data/">the workshop data notes</a>. Libraries are vendored under
     <code>vendor/</code> with their licences. No request leaves this page except the CSV and the
     library files themselves.
   </p>
@@ -169,14 +184,26 @@
 <script src="vendor/echarts-6.1.0.min.js"></script>
 <script>
 (async () => {
-  const rows = await d3.csv("../data/lexdec.csv", d => ({
-    subject: d.Subject,
-    word: d.Word,
-    cls: d.Class,
-    freq: +d.Frequency,
-    rt: Math.exp(+d.RT),
-    length: +d.Length
-  }));
+  let rows;
+  try {
+    rows = await d3.csv("../data/lexdec.csv", d => ({
+      subject: d.Subject,
+      word: d.Word,
+      cls: d.Class,
+      freq: +d.Frequency,
+      rt: Math.exp(+d.RT),
+      length: +d.Length
+    }));
+  } catch (err) {
+    console.error("Failed to load ../data/lexdec.csv:", err);
+    const banner = document.querySelector("#load-error");
+    banner.hidden = false;
+    banner.innerHTML =
+      "<strong>Could not load <code>../data/lexdec.csv</code>.</strong> " +
+      "Browsers block CSV fetches when opening an HTML file directly via <code>file://</code>. " +
+      "Open this page on GitHub Pages or run <code>python -m http.server</code> in the workshop folder.";
+    return;
+  }
 
   const domain = d3.extent(rows, d => d.freq).map((v, i) => i === 0 ? v - 0.05 : v + 0.05);
 
@@ -264,8 +291,9 @@
 
   // 3. Vega-Lite ----------------------------------------------------------
   const vlSpec = {
-    width: 940,
+    width: "container",
     height: 360,
+    autosize: { type: "fit-x", contains: "padding" },
     data: { values: rows },
     mark: { type: "point", size: 12, opacity: 0.4, color: "#005176" },
     encoding: {

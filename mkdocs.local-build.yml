@@ -9,11 +9,25 @@ repo_name: "sfb1252/talks"
 
 # Documentation directory
 docs_dir: "docs"
+exclude_docs: |
+  **/INTERNAL-*.md
+  **/_INTERNAL-*.md
+  **/*.qmd
+  **/_quarto.yml
+  **/ai-assistance-meta.html
+  **/__pycache__/**
+  **/.quarto/**
+  workshops/31-data-visualization-other-tools/jupyterhub/README.md
+  workshops/31-data-visualization-other-tools/jupyterhub/*.py
+  workshops/31-data-visualization-other-tools/space/README.md
+  workshops/31-data-visualization-other-tools/space/deploy.py
+  workshops/31-data-visualization-other-tools/space/requirements.txt
+  workshops/31-data-visualization-other-tools/space/*.csv
+  workshops/31-data-visualization-other-tools/space/*.wav
 
 # Theme configuration
 theme:
   name: "material"
-  version: "9.6.18"
   language: "en"
   logo: "logo.png"
   favicon: "logo.png"
@@ -23,9 +37,8 @@ theme:
     # Accent: Turquoise (#009dcc)
     primary: "blue"
     accent: "cyan"
-  font:
-    text: "Albert Sans"
-    code: "Fira Code"
+  # Self-hosted Albert Sans is loaded in stylesheets/uzk-corporate-design.css
+  font: false
   features:
     - navigation.tabs
     - navigation.sections
@@ -51,6 +64,7 @@ plugins:
       enable_creation_date: true
       type: timeago
   - git-committers:
+      enabled: !ENV [MKDOCS_COMMITTERS_ENABLED, false]
       repository: sfb1252/talks
       branch: main
       token: !ENV [MKDOCS_GIT_COMMITTERS_APIKEY, ""] # (1)!
@@ -67,9 +81,11 @@ extra:
       name: "CRC 1252 - Prominence in Language"
   # University of Cologne footer links
   copyright: |
-    &copy; 2024 SFB 1252 - Universität zu Köln<br>
-    <a href="https://sfb1252.uni-koeln.de" target="_blank">SFB 1252 Homepage</a> |
-    <a href="https://www.uni-koeln.de" target="_blank">Universität zu Köln</a>
+    &copy; 2024–2026 SFB 1252 - Universität zu Köln<br>
+    <a href="https://sfb1252.uni-koeln.de" target="_blank" rel="noopener">SFB 1252 Homepage</a> |
+    <a href="https://www.uni-koeln.de" target="_blank" rel="noopener">Universität zu Köln</a> |
+    <a href="https://portal.uni-koeln.de/en/portal/site-notice" target="_blank" rel="noopener">Legal Notice</a> |
+    <a href="https://www.uni-koeln.de/en/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
 
 # Extensions
 markdown_extensions:
@@ -155,6 +171,8 @@ nav:
       - Presenter Resources: "resources/presenter-resources/README.md"
       - GitHub Setup: "about/github-setup.md"
       - AI-Assisted Development: "about/ai-assisted-development.md"
+      - AI Assistance Levels: "about/ai-assistance-levels.md"
+      - AI Usage Log: "about/ai-usage-log.md"
 
 # Additional CSS and JS
 extra_css:
