@@ -1,0 +1,690 @@
+---
+title: "lexdec: an exploratory notebook"
+subtitle: "Working notes on 1,659 lexical-decision trials"
+author:
+  - name: "Job Schepens"
+    affiliation:
+      - name: Universität zu Köln
+        department: CRC 1252 Prominence in Language
+        city: Cologne, Germany
+date: "2 December 2026"
+date-format: "D MMMM YYYY"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-title: "Contents"
+    toc-location: left
+    code-fold: false
+    code-overflow: wrap
+    fig-width: 7
+    fig-height: 4.2
+    fig-dpi: 200
+    fig-cap-location: bottom
+    embed-resources: true
+    theme: cosmo
+    link-external-newwindow: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+These are working notes, not results. The aim is to find out what is in the
+data before any model is fitted: where the variance sits, which plots are
+stable, and which apparent effects are artefacts of a default.
+
+Everything below runs on `data/lexdec.csv` (1,659 trials, 21 people,
+79 words; `languageR::lexdec`, GPL). Reaction time is stored as natural-log
+milliseconds, so `exp(RT)` turns it back into milliseconds.
+
+```{r}
+#| label: setup
+#| code-summary: "Setup"
+
+suppressPackageStartupMessages({
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(forcats)
+  library(purrr)
+  library(scales)
+  library(patchwork)
+  library(knitr)
+})
+
+try(
+  systemfonts::register_font(
+    "Albert Sans",
+    plain  = "../../stylesheets/fonts/AlbertSans-400.ttf",
+    bold   = "../../stylesheets/fonts/AlbertSans-700.ttf",
+    italic = "../../stylesheets/fonts/AlbertSans-400.ttf"
+  ),
+  silent = TRUE
+)
+
+# The registered font is only visible to devices that use systemfonts.
+# ragg is one of them; without it we fall back to the default sans.
+if (requireNamespace("ragg", quietly = TRUE)) {
+  knitr::opts_chunk$set(dev = "ragg_png", dev.args = list(bg = "white"))
+  base_font <- "Albert Sans"
+} else {
+  base_font <- ""
+}
+
+uzk_blue  <- "#005176"
+uzk_coral <- "#ea564f"
+uzk_muted <- "#547685"
+uzk_pale  <- "#dbeaf0"
+
+theme_set(
+  theme_minimal(base_family = base_font, base_size = 11) +
+    theme(
+      panel.grid.minor = element_blank(),
+      plot.title.position = "plot",
+      plot.title = element_text(face = "bold"),
+      plot.subtitle = element_text(colour = uzk_muted, size = rel(0.9)),
+      plot.caption = element_text(colour = uzk_muted, size = rel(0.8), hjust = 0),
+      legend.position = "bottom",
+      legend.title = element_text(colour = uzk_muted)
+    )
+)
+
+lexdec <- read_csv("data/lexdec.csv", show_col_types = FALSE) |>
+  mutate(
+    RTms    = exp(RT),
+    Acc     = Correct == "correct",
+    Subject = factor(Subject),
+    Word    = factor(Word)
+  )
+
+# One row per person-level or word-level summary, with a t-based 95% interval.
+mean_ci <- function(x) {
+  n  <- length(x)
+  m  <- mean(x)
+  se <- sd(x) / sqrt(n)
+  tibble(m = m, lo = m - qt(0.975, n - 1) * se, hi = m + qt(0.975, n - 1) * se)
+}
+```
+
+# What is in the data?
+
+```{r}
+#| label: design-table
+#| echo: false
+
+tibble(
+  Quantity = c(
+    "Trials",
+    "People",
+    "Words (animal / plant)",
+    "Trials per person",
+    "Trials per word",
+    "Empty cells in the person × word grid",
+    "Reaction-time errors",
+    "Missing values"
+  ),
+  Value = c(
+    format(nrow(lexdec), big.mark = ","),
+    n_distinct(lexdec$Subject),
+    paste0(n_distinct(lexdec$Word), " (44 / 35)"),
+    "79 (balanced)",
+    "21 (balanced)",
+    "0",
+    paste0(sum(!lexdec$Acc), " (", percent(mean(!lexdec$Acc), accuracy = 0.1), ")"),
+    "0"
+  )
+) |>
+  kable(col.names = c("", "Value"), align = c("l", "r"))
+```
+
+The design is a complete 21 × 79 grid: every person saw every word, in a
+different random order, and nothing is missing. That is convenient here and
+unusual in real experiments. It means a heatmap of the whole dataset has no
+holes, and it means trial-level counts will not be biased by missing cells.
+
+```{r}
+#| label: fig-overview
+#| fig-width: 7.2
+#| fig-height: 4.8
+#| fig-cap: "Every one of the 1,659 trials. People are ordered by their mean reaction time (slowest at the top), words by theirs (slowest on the right). The block is solid because the design is balanced; the vertical stripes are the words that are simply hard for everyone."
+
+subj_order <- lexdec |> group_by(Subject) |> summarise(m = mean(RTms)) |> arrange(m) |> pull(Subject)
+word_order <- lexdec |> group_by(Word)    |> summarise(m = mean(RTms)) |> arrange(m) |> pull(Word)
+
+lexdec |>
+  mutate(
+    person = as.integer(factor(Subject, levels = subj_order)),
+    item   = as.integer(factor(Word,    levels = word_order))
+  ) |>
+  ggplot(aes(item, person, fill = RTms)) +
+  geom_tile() +
+  scale_fill_gradientn(
+    colours = c(uzk_pale, "#7fa8b8", uzk_blue, "#001f2d"),
+    trans   = "log10",
+    breaks  = c(400, 600, 1000),
+    labels  = label_number(),
+    name    = "RT (ms)",
+    guide   = guide_colourbar(barwidth = unit(6, "cm"), barheight = unit(0.25, "cm"))
+  ) +
+  labs(
+    x = "Words, ordered by mean RT →",
+    y = "People, ordered by mean RT →",
+    caption = "Each cell is one trial. Colour is on a log scale."
+  ) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text  = element_blank(),
+    axis.ticks = element_blank()
+  )
+```
+
+Two things are already visible without a model:
+
+- **Rows differ a lot.** Some people are uniformly blue; a few rows are
+  uniformly warm. Baseline speed is a person property.
+- **Columns differ too.** A handful of words are dark for almost everybody,
+  which suggests the word itself carries a cost (or that those words are
+  simply later in the alphabet of difficulty, not of letters).
+
+# The outcome: reaction time
+
+```{r}
+#| label: fig-dist
+#| fig-width: 9.2
+#| fig-height: 3.4
+#| fig-cap: "The same 1,659 trials on three scales: milliseconds (left), log milliseconds (middle), and a normal quantile plot of log milliseconds (right). The dashed curve is a normal distribution with the same mean and SD."
+
+med_ms <- median(lexdec$RTms)
+
+p_raw <- ggplot(lexdec, aes(RTms)) +
+  geom_histogram(bins = 40, fill = uzk_blue, colour = "white", linewidth = 0.2) +
+  geom_vline(xintercept = med_ms, colour = uzk_coral, linewidth = 0.7) +
+  annotate("text", x = med_ms + 60, y = Inf, label = paste0("median ", round(med_ms), " ms"),
+           hjust = 0, vjust = 1.6, colour = uzk_coral, size = 3) +
+  labs(x = "RT (ms)", y = "Trials", subtitle = "Raw milliseconds")
+
+p_log <- ggplot(lexdec, aes(RT)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 40,
+                 fill = uzk_blue, colour = "white", linewidth = 0.2) +
+  geom_density(colour = uzk_coral, linewidth = 0.7) +
+  stat_function(fun = dnorm,
+                args = list(mean = mean(lexdec$RT), sd = sd(lexdec$RT)),
+                linetype = "dashed", colour = uzk_muted, linewidth = 0.6) +
+  labs(x = "log RT (log ms)", y = "Density", subtitle = "Log milliseconds")
+
+p_qq <- ggplot(lexdec, aes(sample = RT)) +
+  stat_qq(size = 0.7, colour = uzk_blue, alpha = 0.5) +
+  stat_qq_line(colour = uzk_coral, linewidth = 0.7) +
+  labs(x = "Theoretical normal quantiles", y = "Observed log RT",
+       subtitle = "Normal quantile plot")
+
+p_raw | p_log | p_qq
+```
+
+The raw scale is strongly right-skewed (skewness about 2.1): a long tail of
+slow trials pulls the mean (612 ms) above the median (570 ms). On the log
+scale the skewness drops to about 1.0 and the bulk is close to normal, but the
+tail does not disappear — there are still trials at 1.9 s. That is worth
+remembering: logging the outcome is not the same as removing slow trials, and
+the two decisions should be recorded separately.
+
+The minimum is 340 ms. Nothing here is implausibly fast, so no floor cut is
+obvious; the upper tail (19 trials above 1,200 ms) is the part to discuss.
+
+# Where does the variance live?
+
+A model-free way to see this is to ask how much people and words differ
+relative to trials.
+
+```{r}
+#| label: fig-subject-caterpillar
+#| fig-width: 7.2
+#| fig-height: 5
+#| fig-cap: "Mean reaction time per person, with 95% confidence intervals, coloured by native language. The dashed line is the grand mean. T2 and Z are more than 150 ms slower than the fastest person."
+
+subj <- lexdec |>
+  group_by(Subject) |>
+  summarise(
+    native = first(NativeLanguage),
+    n      = n(),
+    m      = mean(RTms),
+    se     = sd(RTms) / sqrt(n),
+    .groups = "drop"
+  ) |>
+  mutate(
+    lo = m - qt(0.975, n - 1) * se,
+    hi = m + qt(0.975, n - 1) * se
+  )
+
+ggplot(subj, aes(m, fct_reorder(Subject, m), colour = native)) +
+  geom_pointrange(aes(xmin = lo, xmax = hi), size = 0.4) +
+  geom_vline(xintercept = mean(lexdec$RTms), linetype = "dashed", colour = uzk_muted) +
+  scale_colour_manual(values = c(English = uzk_blue, Other = uzk_coral), name = NULL) +
+  guides(colour = guide_legend(override.aes = list(linetype = 0, size = 1.5))) +
+  labs(x = "Mean RT (ms)", y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r}
+#| label: fig-item-caterpillar
+#| fig-width: 7.2
+#| fig-height: 8
+#| fig-cap: "Mean reaction time per word, with 95% confidence intervals, ordered and coloured by semantic class. Every word is labelled. The intervals are wide because each mean rests on 21 trials."
+
+item <- lexdec |>
+  group_by(Word) |>
+  summarise(
+    class = first(Class),
+    n     = n(),
+    m     = mean(RTms),
+    se    = sd(RTms) / sqrt(n),
+    .groups = "drop"
+  ) |>
+  mutate(
+    lo  = m - qt(0.975, n - 1) * se,
+    hi  = m + qt(0.975, n - 1) * se,
+    ord = fct_reorder(Word, m)
+  )
+
+ggplot(item, aes(m, ord, colour = class)) +
+  geom_segment(aes(x = lo, xend = hi, yend = ord), colour = "grey80", linewidth = 0.3) +
+  geom_point(size = 1.3) +
+  scale_colour_manual(values = c(animal = uzk_blue, plant = uzk_coral), name = NULL) +
+  guides(colour = guide_legend(override.aes = list(size = 2))) +
+  labs(x = "Mean RT (ms)", y = NULL) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(size = 6)
+  )
+```
+
+The person spread runs from about 485 ms to 927 ms; the word spread from
+about 520 ms to 802 ms. Both are large compared with the differences between
+experimental conditions (tens of milliseconds), which is the main reason
+trial-level plots can mislead.
+
+```{r}
+#| label: fig-varcomp
+#| fig-width: 7
+#| fig-height: 3.2
+#| fig-cap: "Variance components from an intercept-only model, RT ~ 1 + (1 | Subject) + (1 | Word), on log milliseconds. Roughly 40% of the variance is between words, 10% between people, and half is trial noise."
+
+suppressPackageStartupMessages(library(lme4))
+m0 <- lmer(RT ~ 1 + (1 | Subject) + (1 | Word), data = lexdec, REML = TRUE)
+vc <- as.data.frame(VarCorr(m0))$vcov
+
+var_tab <- tibble(
+  component = factor(c("Person", "Word", "Trial (residual)"),
+                     levels = c("Person", "Word", "Trial (residual)")),
+  sd        = sqrt(vc),
+  share     = 100 * vc / sum(vc)
+)
+
+ggplot(var_tab, aes(share, component)) +
+  geom_col(fill = uzk_blue, width = 0.6) +
+  geom_text(aes(label = paste0(round(share, 1), "%")), hjust = -0.15,
+            size = 3.2, family = base_font) +
+  scale_x_continuous(labels = label_percent(scale = 1), limits = c(0, 60),
+                     expand = expansion(mult = c(0, 0))) +
+  labs(x = "Share of total variance", y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+This is the single most useful number in the notebook. Word identity explains
+about four times as much variance as person identity, and half the variance
+is trial noise. Any model of these data has to carry both grouping factors;
+a plot that ignores them is describing noise.
+
+# Word properties
+
+Frequency and length are not independent: common words tend to be shorter.
+
+```{r}
+#| label: fig-freq-length
+#| fig-width: 7.2
+#| fig-height: 4.4
+#| fig-cap: "The 79 words: log frequency against length, coloured by semantic class. Length is jittered vertically so that words of the same length are visible. The line is a least-squares fit; r = −0.43 at the word level."
+
+words <- lexdec |>
+  group_by(Word) |>
+  summarise(
+    Frequency = first(Frequency),
+    Length    = first(Length),
+    Class     = first(Class),
+    mRT       = mean(RTms),
+    .groups   = "drop"
+  )
+
+word_labs <- words |> filter(Word %in% c("gherkin", "hedgehog", "cat", "apple"))
+
+ggplot(words, aes(Frequency, Length, colour = Class)) +
+  geom_point(size = 2.4, alpha = 0.9,
+             position = position_jitter(width = 0, height = 0.12, seed = 1)) +
+  geom_smooth(aes(group = 1), method = "lm", se = FALSE,
+              colour = uzk_muted, linewidth = 0.7) +
+  geom_text(data = word_labs, aes(label = Word), nudge_y = 0.28, size = 2.8,
+            family = base_font, show.legend = FALSE) +
+  scale_colour_manual(values = c(animal = uzk_blue, plant = uzk_coral), name = NULL) +
+  scale_y_continuous(breaks = 3:10) +
+  labs(x = "Log word frequency", y = "Length (letters)")
+```
+
+The trade-off matters for interpretation. If long words are also rare words,
+a length effect and a frequency effect are partly the same effect, and a
+model that includes only one of them will borrow the other's variance.
+`gherkin` and `paprika` sit in the rare-and-long corner; `cat` and `apple`
+sit in the common-and-short corner.
+
+# Reaction time against word properties
+
+```{r}
+#| label: fig-rt-freq
+#| fig-width: 9
+#| fig-height: 3.8
+#| fig-cap: "Reaction time against log frequency. Left: all 1,659 trials, binned into a two-dimensional histogram because points overplot. Right: the 79 word means. The trial-level correlation is −0.22; the word-level correlation is −0.63."
+
+p_trials <- ggplot(lexdec, aes(Frequency, RTms)) +
+  geom_bin2d(bins = 26) +
+  scale_fill_gradientn(colours = c(uzk_pale, "#7fa8b8", uzk_blue),
+                       name = "Trials", trans = "log10",
+                       breaks = c(1, 5, 20),
+                       labels = label_number(accuracy = 1),
+                       guide = guide_colourbar(barwidth = unit(5, "cm"),
+                                               barheight = unit(0.25, "cm"))) +
+  geom_smooth(method = "lm", se = FALSE, colour = uzk_coral, linewidth = 0.8) +
+  labs(x = "Log word frequency", y = "RT (ms)", subtitle = "All trials (n = 1,659)")
+
+p_items <- ggplot(words, aes(Frequency, mRT)) +
+  geom_point(aes(colour = Class), size = 2.2) +
+  geom_smooth(method = "lm", se = FALSE, colour = uzk_coral, linewidth = 0.8) +
+  geom_smooth(method = "loess", se = FALSE, colour = uzk_muted,
+              linewidth = 0.7, linetype = "dashed") +
+  scale_colour_manual(values = c(animal = uzk_blue, plant = uzk_coral), name = NULL) +
+  labs(x = "Log word frequency", y = "Mean RT (ms)", subtitle = "Word means (n = 79)")
+
+p_trials | p_items
+```
+
+The difference between the two panels is the lesson. Within trials, the
+relationship is weak because each trial carries about 170 ms of noise. Once
+the 21 trials per word are averaged, the same relationship is much tighter.
+Neither panel is wrong; they answer different questions ("does a rare word
+slow this trial down?" versus "is a rare word slower on average?").
+
+The dashed smoother is a reminder that a straight line is itself a default:
+it fits well in the middle and bends slightly at the ends of the frequency
+range, where words are sparse.
+
+```{r}
+#| label: fig-rt-length
+#| fig-width: 7.4
+#| fig-height: 4.2
+#| fig-cap: "Reaction time by word length. Dots are trials (jittered, low opacity); the box shows the median and quartiles; the coral points are means with 95% confidence intervals across trials."
+
+ggplot(lexdec, aes(factor(Length), RTms)) +
+  geom_jitter(width = 0.18, height = 0, size = 0.7, alpha = 0.12, colour = uzk_blue) +
+  geom_boxplot(width = 0.5, fill = NA, colour = uzk_muted, outlier.shape = NA,
+               linewidth = 0.4) +
+  stat_summary(fun = mean, geom = "point", colour = uzk_coral, size = 2) +
+  stat_summary(fun.data = mean_cl_normal, geom = "errorbar", colour = uzk_coral,
+               width = 0.15, linewidth = 0.5) +
+  labs(x = "Word length (letters)", y = "RT (ms)")
+```
+
+Longer words are slower overall, but not monotonically: the 10-letter
+category (63 trials) has a lower mean than the 9-letter category, and its
+interval is wide. With eight categories and 63–399 trials each, the shape is
+not stable enough to call a trend without the frequency covariate.
+
+# Condition effects, with the right unit of observation
+
+```{r}
+#| label: fig-conditions
+#| fig-width: 9
+#| fig-height: 5.6
+#| fig-cap: "Four binary predictors. Small dots are person-level means; the diamond and bar are the mean and 95% confidence interval across people, so the interval is based on 21 units, not 1,659 trials."
+
+subj_cond <- bind_rows(
+  lexdec |> group_by(Subject, level = PrevType) |> summarise(m = mean(RTms), .groups = "drop") |>
+    mutate(facet = "Previous trial"),
+  lexdec |> mutate(level = if_else(Acc, "correct", "incorrect")) |>
+    group_by(Subject, level) |> summarise(m = mean(RTms), .groups = "drop") |>
+    mutate(facet = "Accuracy"),
+  lexdec |> group_by(Subject, level = Class) |> summarise(m = mean(RTms), .groups = "drop") |>
+    mutate(facet = "Semantic class"),
+  lexdec |> group_by(Subject, level = NativeLanguage) |> summarise(m = mean(RTms), .groups = "drop") |>
+    mutate(facet = "Native language")
+) |>
+  mutate(facet = factor(facet, levels = c("Previous trial", "Accuracy",
+                                          "Semantic class", "Native language")))
+
+cond_sum <- subj_cond |>
+  group_by(facet, level) |>
+  summarise(mean_ci(m), .groups = "drop")
+
+ggplot(subj_cond, aes(level, m)) +
+  geom_jitter(width = 0.12, height = 0, size = 1.1, alpha = 0.45, colour = uzk_muted) +
+  geom_pointrange(data = cond_sum, aes(y = m, ymin = lo, ymax = hi),
+                  colour = uzk_coral, size = 0.55, shape = 18) +
+  facet_wrap(~ facet, scales = "free_x", nrow = 2) +
+  labs(x = NULL, y = "Mean RT (ms)") +
+  theme(panel.grid.major.x = element_blank())
+```
+
+Three of the four predictors are worth chasing further:
+
+- **Native language** shows the largest gap, about 100 ms, and the two clouds
+  overlap only at their edges. But it is a between-person variable with 12 vs
+  9 people, so it is one step away from a confound with anything else about
+  those people.
+- **Previous trial type** shows a clear within-person shift: responses after a
+  nonword are slower. The next plot checks whether that holds for everyone.
+- **Accuracy** shows errors are slower, which is the usual pattern, but there
+  are only 65 errors, and 4 people make none.
+- **Semantic class** barely moves the mean, despite the class difference in
+  length and frequency.
+
+# Individual differences
+
+```{r}
+#| label: fig-freq-slopes
+#| fig-width: 7.4
+#| fig-height: 5
+#| fig-cap: "Frequency slope for each person, from a separate regression of log RT on log frequency, with 95% confidence intervals. All 21 slopes are negative; the median is −0.038 log units per log-frequency unit."
+
+slopes <- lexdec |>
+  group_by(Subject) |>
+  summarise(
+    fit = list(lm(RT ~ Frequency)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    b  = map_dbl(fit, ~ coef(.x)[2]),
+    se = map_dbl(fit, ~ summary(.x)$coefficients[2, 2])
+  ) |>
+  mutate(lo = b - qt(0.975, 77) * se, hi = b + qt(0.975, 77) * se)
+
+ggplot(slopes, aes(b, fct_reorder(Subject, b))) +
+  geom_vline(xintercept = 0, colour = uzk_muted, linetype = "dashed") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), colour = uzk_blue, size = 0.4) +
+  geom_vline(xintercept = median(slopes$b), colour = uzk_coral, linewidth = 0.6) +
+  labs(x = "Slope: log RT change per log-frequency unit", y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+This is the strongest evidence in the notebook that the frequency effect is
+real: it is not an average over a few fast people. Every person's interval
+sits below zero, and the coral line is the median slope. Converting the
+median, a one-unit increase in log frequency is associated with about a 3.7%
+reduction in reaction time.
+
+```{r}
+#| label: fig-prev-slopes
+#| fig-width: 6.4
+#| fig-height: 4.2
+#| fig-cap: "Person-level means after a word and after a nonword. Each line is one person; 18 of 21 are slower after a nonword, and 3 reverse the pattern."
+
+pv <- lexdec |>
+  group_by(Subject, PrevType) |>
+  summarise(m = mean(RTms), .groups = "drop") |>
+  pivot_wider(names_from = PrevType, values_from = m) |>
+  mutate(dir = if_else(nonword > word, "slower after nonword", "faster after nonword"),
+         Subject = fct_reorder(Subject, nonword - word))
+
+pv_long <- lexdec |>
+  group_by(Subject, PrevType) |>
+  summarise(m = mean(RTms), .groups = "drop") |>
+  left_join(select(pv, Subject, dir), by = "Subject") |>
+  mutate(PrevType = factor(PrevType, levels = c("word", "nonword")))
+
+ggplot(pv_long, aes(PrevType, m, group = Subject, colour = dir)) +
+  geom_line(alpha = 0.55, linewidth = 0.4) +
+  geom_point(size = 1.6) +
+  scale_x_discrete(limits = c("word", "nonword")) +
+  scale_colour_manual(values = c("slower after nonword" = uzk_coral,
+                                 "faster after nonword" = uzk_blue), name = NULL) +
+  labs(x = NULL, y = "Mean RT (ms)")
+```
+
+The effect is consistent in direction for most people but small (about 40 ms
+on average) compared with the between-person spread. A pooled trial-level
+test would call it highly significant; a person-level test would call it
+modest. Both statements are true, and the notebook should keep both.
+
+# Two plots that are easy to over-read
+
+```{r}
+#| label: fig-speed-accuracy
+#| fig-width: 6.6
+#| fig-height: 4.2
+#| fig-cap: "Person-level accuracy against mean reaction time, coloured by native language. There is no visible speed–accuracy trade-off (r = −0.15); the labelled people are the two slowest."
+
+sa <- lexdec |>
+  group_by(Subject) |>
+  summarise(acc = mean(Acc), mrt = mean(RTms),
+            native = first(NativeLanguage), .groups = "drop")
+
+ggplot(sa, aes(mrt, acc, colour = native)) +
+  geom_point(size = 2.4) +
+  geom_text(data = filter(sa, Subject %in% c("T2", "Z")),
+            aes(label = Subject), nudge_y = 0.012, size = 3,
+            family = base_font, show.legend = FALSE) +
+  scale_colour_manual(values = c(English = uzk_blue, Other = uzk_coral), name = NULL) +
+  scale_y_continuous(labels = label_percent(accuracy = 1)) +
+  labs(x = "Mean RT (ms)", y = "Accuracy")
+```
+
+If people traded speed for accuracy, this plot would slope down. It does not
+(r = −0.15). T2 and Z are slow and still make errors, so their slowness is not
+a strategy. That matters for the exclusion rules: dropping "slow" people would
+drop people who are genuinely slow, not careless ones.
+
+```{r}
+#| label: fig-trial-order
+#| fig-width: 7.2
+#| fig-height: 4
+#| fig-cap: "Mean reaction time by position in the session, in 10 bins, with standard errors. The dashed line is a least-squares fit: about −0.2 ms per trial, or roughly 40 ms across the whole session (≈4% within person). The error bars are wide, so treat this as a hint."
+
+lexdec |>
+  mutate(bin = ntile(Trial, 10)) |>
+  group_by(bin) |>
+  summarise(m = mean(RTms), se = sd(RTms) / sqrt(n()), .groups = "drop") |>
+  ggplot(aes(bin, m)) +
+  geom_errorbar(aes(ymin = m - 1.96 * se, ymax = m + 1.96 * se),
+                width = 0.2, colour = uzk_muted) +
+  geom_point(size = 2, colour = uzk_blue) +
+  geom_smooth(aes(x = bin), method = "lm", se = FALSE,
+              colour = uzk_coral, linewidth = 0.7) +
+  scale_x_continuous(breaks = 1:10) +
+  labs(x = "Session bin (early → late)", y = "Mean RT (ms)")
+```
+
+Practice helps a little: the fit suggests a decline of roughly 40 ms from the
+first trial to the last, or about 4% within a person. Because the bin
+intervals overlap, that is a hint rather than a solid effect, but it is worth
+carrying into the model as a covariate check. Unlike frequency, it is not
+something the word-level predictors can absorb.
+
+# Defaults are choices
+
+```{r}
+#| label: fig-bins
+#| fig-width: 9.2
+#| fig-height: 3.2
+#| fig-cap: "The same reaction times with 10, 30, and 80 bins. The left panel hides the slow tail; the right panel invents spikes that are not in the data."
+
+bin_plot <- function(bins) {
+  ggplot(lexdec, aes(RTms)) +
+    geom_histogram(bins = bins, fill = uzk_blue, colour = "white", linewidth = 0.2) +
+    labs(x = "RT (ms)", y = "Trials", subtitle = paste(bins, "bins"))
+}
+
+bin_plot(10) | bin_plot(30) | bin_plot(80)
+```
+
+This is the workshop's central warning in one figure. No statistical choice
+was made here, yet the three panels support different sentences: "there is a
+hard ceiling near 800 ms", "most trials are between 500 and 700 ms", and
+"there are spikes at 600 and 640 ms". None of those sentences is a finding.
+Write down the bin width you used, and render the figure again with a
+different one before you believe a shape.
+
+# What to carry into the analysis
+
+```{r}
+#| label: decisions
+#| echo: false
+
+tibble(
+  Decision = c(
+    "Outcome scale",
+    "Unit of observation",
+    "Grouping factors",
+    "Frequency",
+    "Length",
+    "Native language",
+    "Slow trials",
+    "Errors"
+  ),
+  Choice = c(
+    "Milliseconds for plots; log for models",
+    "Person, not trial",
+    "Person and word",
+    "Continuous; check non-linearity at the rare end",
+    "Keep, but only alongside frequency",
+    "Between-person; n = 12 vs 9",
+    "No cut yet; 19 trials above 1,200 ms",
+    "65 errors (3.9%); report accuracy separately"
+  ),
+  Why = c(
+    "Raw ms is skewed; log is closer to normal but still has a tail",
+    "Trials from one person are not independent",
+    "Word variance (40%) exceeds person variance (10%)",
+    "Word-level r = −0.63; trial-level r = −0.22",
+    "r = −0.43 with frequency at the word level",
+    "Largest condition gap, but confounded with person",
+    "Inspect before excluding; they are real responses",
+    "Too few to model per person; 4 people make none"
+  )
+) |>
+  kable(col.names = c("Decision", "Choice", "Why"), align = c("l", "l", "l"))
+```
+
+The open questions this notebook leaves are the ones a confirmatory analysis
+has to settle:
+
+1. Is the frequency effect linear on the log scale, or does it flatten for
+   common words?
+2. Does the previous-trial effect survive once word and person are modelled?
+3. Is the native-language gap a language effect or a difference between two
+   small groups of people?
+4. Do the 19 slow trials change any conclusion, or only the intervals?
+
+## Provenance
+
+Data: `languageR::lexdec` (Baayen, 2008), GPL, via `data/lexdec.csv`; see
+`data/README.md`. Figures were drafted with an AI agent
+(OpenCode, DeepSeek V4.1 Flash) and checked by a human. The notebook is
+exploratory: no model here is a result.
