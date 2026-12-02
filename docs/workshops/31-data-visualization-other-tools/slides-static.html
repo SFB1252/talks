@@ -1571,6 +1571,40 @@ overflow: hidden!important;
 display:block!important;
 }</style></aside>
 </section>
+<section id="prompting-a-static-figure" class="slide level2 smaller">
+<h2>Prompting a static figure</h2>
+<p>You can also use an AI assistant to draft or port a figure between tools — specify the <strong>normalisation, statistical rule, axes, and vector export</strong> so the model does not invent defaults:</p>
+<ul>
+<li><strong>Port <code>ggplot2</code> → <code>plotnine</code>:</strong> &gt; <em>“Read <code>data/ohiovowels.csv</code> (<code>F1</code>, <code>F2</code>, <code>speaker</code>), z-score <code>F1</code> and <code>F2</code> within each speaker (<code>ddof=1</code>), and plot a reversed-axis vowel space in <code>plotnine</code> with 68% ellipses and <code>theme_minimal()</code>. Save SVG and 300 dpi PNG.”</em></li>
+<li><strong>Draft explicit <code>matplotlib</code> + SciencePlots:</strong> &gt; <em>“Rewrite this Lobanov vowel plot in <code>matplotlib</code> using <code>plt.style.use([&#39;science&#39;, &#39;no-latex&#39;])</code>. Compute 68% 2D-normal covariance ellipses explicitly (<code>scale = sqrt(-2 * ln(0.32))</code>), invert both axes, and export SVG + PNG.”</em></li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Always inspect the generated script before keeping the figure — especially <code>ddof=1</code> vs. <code>ddof=0</code>, ellipse radius (<code>1.51</code> vs. <code>1.0</code>), and font embedding.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Short, explicit prompts make porting between R and Python much faster. Notice how every statistical and formatting choice is named in the prompt, and the output is still a plain script you inspect and archive.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
 <section id="what-changed-what-did-not" class="slide level2 smaller">
 <h2>What changed, what did not</h2>
 <table class="caption-top">

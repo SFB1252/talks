@@ -382,6 +382,25 @@ Saving SVG and PNG from the same loop guarantees the slide image and the paper f
 
 ---
 
+## Prompting a static figure {.smaller}
+
+You can also use an AI assistant to draft or port a figure between tools — specify the **normalisation, statistical rule, axes, and vector export** so the model does not invent defaults:
+
+- **Port `ggplot2` → `plotnine`:**
+  > *"Read `data/ohiovowels.csv` (`F1`, `F2`, `speaker`), z-score `F1` and `F2` within each speaker (`ddof=1`), and plot a reversed-axis vowel space in `plotnine` with 68% ellipses and `theme_minimal()`. Save SVG and 300 dpi PNG."*
+- **Draft explicit `matplotlib` + SciencePlots:**
+  > *"Rewrite this Lobanov vowel plot in `matplotlib` using `plt.style.use(['science', 'no-latex'])`. Compute 68% 2D-normal covariance ellipses explicitly (`scale = sqrt(-2 * ln(0.32))`), invert both axes, and export SVG + PNG."*
+
+::: {.callout-note}
+Always inspect the generated script before keeping the figure — especially `ddof=1` vs. `ddof=0`, ellipse radius (`1.51` vs. `1.0`), and font embedding.
+:::
+
+::: {.notes}
+Short, explicit prompts make porting between R and Python much faster. Notice how every statistical and formatting choice is named in the prompt, and the output is still a plain script you inspect and archive.
+:::
+
+---
+
 ## What changed, what did not {.smaller}
 
 | Choice | `ggplot2` | `plotnine` | `matplotlib` + SciencePlots |

@@ -165,34 +165,6 @@ Look at both panels together: the exact same 1.2M points look like soft blobs at
 
 ---
 
-## Try it live {.smaller}
-
-::: {.columns}
-::: {.column width="56%"}
-### Live on a server
-
-The Hugging Face Space (**Scale** tab) runs Datashader and SciPy in Python on whatever columns you map:
-
-- Move the **raster width** (160 to 1,200 px) and watch structure appear and vanish.
-- Switch the **spectrogram window** (128 vs. 2,048 samples) and check the time and frequency steps.
-
-Link: **[jobsch-vis.hf.space](https://jobsch-vis.hf.space)**
-
-### Without a server
-
-See **[examples/index.html](examples/index.html)** for a table of what works on a static host like GitHub Pages (pre-rendered Datashader PNGs or browser graphics, not live Python callbacks).
-:::
-::: {.column width="44%"}
-![](figures/space-scale.png){fig-alt="The live Space with the Datashader raster-width slider and a spectrogram" style="max-height: 480px; width: auto;"}
-:::
-:::
-
-::: {.notes}
-If you have internet, open the **Scale** tab of `jobsch-vis.hf.space` and slide the width from 160 to 1,200 pixels. Note that `examples/index.html` is a static site, so Datashader only appears there in the hosting table as static images.
-:::
-
----
-
 ## A spectrogram is already a picture of cells {.smaller}
 
 ![](figures/through-spectrogram-256.png){fig-alt="Spectrogram with a 256-sample window" width="86%"}
@@ -278,6 +250,27 @@ Same takeaway as Decks 1 and 2: use GPU tools to explore big datasets interactiv
 
 ---
 
+## Prompting a high-throughput figure {.smaller}
+
+Short prompts work well for exploring large datasets too — pin the **pixel grid, aggregation rule, window, and colour scale** up front:
+
+- **Datashader raster (`Python`):**
+  > *"Rasterise `Frequency` vs. `RT_ms` from a large CSV with `datashader` on a `1200x900` canvas using `ds.count()` and `tf.shade(..., how='eq_hist')`. Save a 300 dpi PNG and print the average rows per pixel."*
+- **Spectrogram window trade-off (`Python`):**
+  > *"Load `data/wonderland_excerpt.wav` with `soundfile` and plot two `scipy.signal.spectrogram` panels (0–5 kHz, `magma`, dB scale, 75% Hann overlap): 256 samples vs. 1,024 samples. Print the time and frequency step of each."*
+- **Fast large scatter in R (`ggplot2` + `scattermore`):**
+  > *"Plot 500,000 rows (`Frequency`, `RT_ms`) with `ggplot2` using `scattermore::geom_scattermore(pixels = c(1000, 700), pointsize = 1.5)` and export a 300 dpi PNG."*
+
+::: {.callout-note}
+If the prompt omits grid size, window length, or dB range, every re-run can change what looks visible. Put those parameters in the prompt and the caption.
+:::
+
+::: {.notes}
+These three prompts cover the most common high-throughput tasks in linguistics and phonetics. Naming the pixel grid, `eq_hist`, window length, and dB scale keeps the generated script reproducible.
+:::
+
+---
+
 ## Quarto: pictures survive the PDF {.smaller}
 
 ::: {.columns}
@@ -301,6 +294,29 @@ Put interactive large-data views only in HTML (`when-format="html"`), and put a 
 
 ::: {.notes}
 A density map without its grid size, or a spectrogram without its window length, is like a histogram without a bin width. One clear sentence in the caption or methods covers it.
+:::
+
+---
+
+## Try it live (server demo) {.smaller}
+
+::: {.columns}
+::: {.column width="56%"}
+When a dataset is too large to ship to the browser — or users need to re-aggregate live in Python — a server app can recompute rasters on demand:
+
+- Open the **Scale** tab at **[jobsch-vis.hf.space](https://jobsch-vis.hf.space)**
+- Slide the **raster width** (160 to 1,200 px) and watch structure appear and vanish
+- Switch the **spectrogram window** (128 vs. 2,048 samples) and compare the time and frequency steps
+
+For static hosting (GitHub Pages / git.nrw Pages), export the shaded PNG and commit the script; see **[examples/index.html](examples/index.html)**.
+:::
+::: {.column width="44%"}
+![](figures/space-scale.png){fig-alt="The live Space with the Datashader raster-width slider and a spectrogram" style="max-height: 480px; width: auto;"}
+:::
+:::
+
+::: {.notes}
+Put server-based Datashader/SciPy exploration at the end: the server recomputes the raster on each slider change, which is useful when you cannot ship millions of rows to the browser, though slower than native client-side interaction.
 :::
 
 ---

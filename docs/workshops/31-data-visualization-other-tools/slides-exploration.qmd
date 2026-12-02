@@ -41,10 +41,10 @@ Three habits:
 - **Question the defaults.** Bin width, smoothing, colour, and error bars are choices.
 - **Write down what you changed.** You will need that record when you build the paper figure.
 
-This deck uses one small reading dataset to try `seaborn`, `plotly`, Lets-Plot, Bokeh, browser tools, and no-code tools.
+
 
 ::: {.notes}
-Deck 2 takes about 25 to 30 minutes. Unlike Deck 1, here speed matters most and you throw most plots away. The trap is copying an exploratory plot straight into a paper without checking what the defaults did.
+Deck 2 takes about 25 to 30 minutes. Unlike Deck 1, here speed matters most and you throw most plots away. The trap is copying an exploratory plot straight into a paper without checking what the defaults did. Notice we start with fast scripted and browser-based tools, and leave server-based apps for the end.
 :::
 
 ---
@@ -191,6 +191,27 @@ Ask why the trial interval is so much narrower: counting 79 repeated trials from
 
 ---
 
+## Prompting an AI to explore {.smaller}
+
+Short prompts are one of the fastest ways to draft exploratory views — as long as you name the **columns, scale, and unit**:
+
+- **Check distributions and units (`seaborn`):**
+  > *"Load `data/lexdec.csv`, compute `RT_ms = exp(RT)`, and plot histograms of `RT_ms` and `RT` with median lines. Then compare high vs. low `Frequency` (median split) with `sns.pointplot`, once over rows and once with `units='Subject'`."*
+- **Inspect slow outliers (`plotly`):**
+  > *"From `data/lexdec.csv`, make a standalone `plotly` scatter of `Frequency` vs. `RT_ms` coloured by `Class`, showing `Word`, `Subject`, and `Length` on hover. Save with `include_plotlyjs=True`."*
+- **Browser chart (`Observable Plot`):**
+  > *"Write one HTML page using Observable Plot to load `../data/lexdec.csv`, plot `Frequency` vs. `exp(RT)` clipped to 300–1400 ms, and add a 24-bin median line."*
+
+::: {.callout-warning}
+AI tools happily accept silent defaults (row-level CIs, pooled smoothers, dropped outliers). Read the generated code before trusting or keeping any plot.
+:::
+
+::: {.notes}
+Prompting is an easy way to test three views in two minutes. The habit that keeps it honest is identical to coding by hand: specify the columns, scale, and resampling unit explicitly, then inspect what the model wrote.
+:::
+
+---
+
 ## Plotly: point at a point {.smaller}
 
 ::: {.columns}
@@ -250,26 +271,31 @@ Lets-Plot (from JetBrains) is handy when you want ggplot2 syntax in Python plus 
 
 ---
 
-## Bokeh: linked panels and standalone HTML {.smaller}
+## Bokeh: linked views in standalone HTML {.smaller}
 
 ::: {.columns}
-::: {.column width="56%"}
-```python
-from bokeh.models import ColumnDataSource, HoverTool
+::: {.column width="58%"}
+```{.python code-line-numbers="5,7-10,12"}
+from bokeh.layouts import row
+from bokeh.models import ColumnDataSource
 from bokeh.plotting import figure, save
 from bokeh.resources import INLINE
 
 source = ColumnDataSource(df)
-p = figure(tools="pan,wheel_zoom,box_zoom,reset")
-p.scatter("Frequency", "RT_ms", source=source)
-p.add_tools(HoverTool(tooltips=[("word", "@Word")]))
-save(p, "widgets/lexdec-bokeh.html", resources=INLINE)
+tools = "box_select,lasso_select,wheel_zoom,reset"
+p1 = figure(width=380, height=340, tools=tools)
+p1.scatter("Frequency", "RT_ms", source=source)
+p2 = figure(width=380, height=340, tools=tools)
+p2.scatter("Length", "RT_ms", source=source)
+
+save(row(p1, p2), "linked.html", resources=INLINE)
 ```
 :::
-::: {.column width="44%"}
-- Bokeh's main strength is **linked views**: when two panels share a `ColumnDataSource`, selecting points in one updates the other.
-- Above about 100,000 points, pair Bokeh with **Datashader** (Deck 3).
-- `save(..., resources=INLINE)` writes one HTML file that needs no server. See [lexdec-bokeh.html](widgets/lexdec-bokeh.html) (single panel with hover and zoom).
+::: {.column width="42%"}
+- **Bokeh's main strength is linked views:** both panels share one `ColumnDataSource`.
+- Drag a selection box over slow trials in `p1` and the **same trials** light up in `p2` — no callback code, no server needed.
+- Above ~100,000 points, pair Bokeh with **Datashader** (Deck 3).
+- `resources=INLINE` writes one offline HTML file (see standalone export [lexdec-bokeh.html](widgets/lexdec-bokeh.html)).
 :::
 :::
 
@@ -278,83 +304,28 @@ If the result must last, save a static image or one self-contained HTML file. *"
 :::
 
 ::: {.notes}
-If you open `lexdec-bokeh.html`, mention that it is a single-panel standalone file showing `resources=INLINE` without a server, rather than a multi-panel Bokeh server app.
+Emphasise lines 5–10: sharing a single `ColumnDataSource` is all Bokeh needs to link selections across two, three, or four panels — and `resources=INLINE` keeps it working as a plain static HTML file with no Bokeh server. Mention that `lexdec-bokeh.html` is a single-panel standalone export showing the hover + inline runtime.
 :::
 
 ---
 
 ## Browser tools: grammars and toolkits {.smaller}
 
-When you plot directly in the browser, tools differ in how much of the chart they draw for you:
+Browser libraries run directly on static hosts (GitHub Pages, git.nrw Pages, Zenodo) with **zero backend** — and feel much snappier than server apps:
 
-| Tool | Language | How you write it | Good for |
-| --- | --- | --- | --- |
-| **Altair / Vega-Lite** | Python / JSON | Short chart spec | Linked views and a clean, readable JSON spec |
-| **Observable Plot** | JavaScript | Grammar of graphics | Quick web charts (dots + binned median in ~20 lines) |
-| **Apache ECharts** | JS / Python / R | Settings object | Fast canvas charts, zoom sliders, dashboards |
-| **D3.js** | JavaScript | Building blocks | Custom visuals no chart library has (slow to build, easy to archive) |
+| Tool | Mental model | Typical size | Built-in interaction | Reach for it when… |
+| --- | --- | --- | --- | --- |
+| **[Altair / Vega-Lite](examples/index.html#demo-vega)** | Declarative JSON grammar | ~20 lines | Pan, zoom, tooltips, linked brushes | You want reproducible specs from Python or JSON with linked views |
+| **[Observable Plot](examples/index.html#demo-plot)** | Grammar of graphics (JS) | ~15 lines | Tooltips, facets, tidy marks | You want concise web charts in plain JS or Quarto `{ojs}` |
+| **[Apache ECharts](examples/index.html#demo-echarts)** | Option object (Canvas) | ~30 lines | Zoom sliders, smooth hover, toggles | You have many series or need fast canvas interaction |
+| **[D3.js](examples/index.html#demo-d3)** | Low-level DOM + scales | 60–150+ lines | Whatever you wire by hand | No standard chart library has the mark or layout you need |
 
-See all four (plus Plotly and Bokeh) draw `data/lexdec.csv` directly in your browser: **[examples/index.html](examples/index.html)**
-
-::: {.notes}
-Open `examples/index.html` briefly if you have internet or local files ready. Point out the gap between D3 (where you place every bar and axis by hand) and Observable Plot or Vega-Lite (which handle almost all standard research charts in far fewer lines).
-:::
-
----
-
-## Try it live {.smaller}
-
-::: {.columns}
-::: {.column width="56%"}
-| Where | What runs | Link |
-| --- | --- | --- |
-| **Hugging Face Space** | A figure builder that returns the script | [jobsch-vis.hf.space](https://jobsch-vis.hf.space) |
-| **UoC JupyterHub** | Copies the workshop into *your* hub folder and opens the notebook | [open the notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *(university login)* |
-| **Static examples** | JavaScript in your browser; no server | [examples/index.html](examples/index.html) |
-
-The Space reads a file you bring, runs Python on a server and returns a figure **and the script that builds it**. The static page sends the CSV to your browser and runs **only JavaScript**.
-:::
-::: {.column width="44%"}
-![](figures/space-build.png){fig-alt="The Space building a lexical-decision figure with the generated Python and ggplot2 code beside it" style="max-height: 460px; width: auto;"}
-:::
+::: {.callout-note}
+**Rule of thumb:** start with **Observable Plot** or **Vega-Lite**; drop to **D3** only when the mark you need does not exist. Try all four live (with code and AI prompts) at **[examples/index.html](examples/index.html)**.
 :::
 
 ::: {.notes}
-Point out the difference between server and browser: the Space runs Python on a server, reads whatever file you upload, and sends back a figure plus the code — Python for the engine you picked and ggplot2 for the reader who will rebuild it. The static page works on GitHub Pages with no backend at all. The JupyterHub link gives each participant their own copy. The **Audit** tab is the Rule 6 demo: same estimate, interval over trials versus over subjects.
-:::
-
----
-
-## No-code tools: when speed matters more {.smaller}
-
-::: {.columns}
-::: {.column width="58%"}
-| Tool | Good for | Rebuild cost |
-| --- | --- | --- |
-| **Datawrapper** | Quick, clean charts for web and press | High |
-| **RAWGraphs** | Unusual chart types from pasted data | High |
-| **Flourish** | Animated web graphics | High |
-| **Gephi** | Network layout and exploration | High |
-| **QGIS** | Maps and print layouts | Medium to high |
-| **Tableau / Power BI** | Institutional dashboards (needs a licence) | High |
-:::
-::: {.column width="42%"}
-These are faster than code for a one-off chart, small data, or a web post.
-
-::: {.callout-important}
-### What to save if a GUI chart enters a paper
-
-1. The input CSV
-2. The saved project or settings file
-3. The tool version
-4. A screenshot of what you clicked
-5. A plain-text note in the methods
-:::
-:::
-:::
-
-::: {.notes}
-"High rebuild cost" does not mean "bad tool". Datawrapper is often the right pick for a blog post or press release. For a paper, clicks disappear unless you save the project bundle. Also warn about Tableau/Power BI licences expiring.
+Open `examples/index.html` and click straight from the top table into Observable Plot, D3, Vega-Lite, and ECharts. Compare the ~20-line Observable Plot and Vega-Lite code against the ~60-line D3 bar chart.
 :::
 
 ---
@@ -392,38 +363,63 @@ Point to the last column: Plotly and Altair can export to PDF automatically, but
 
 ---
 
-## Where the app runs {.smaller}
+## Server-based tools: when the browser is not enough {.smaller}
 
-| Setup | Examples | What it needs |
+::: {.columns}
+::: {.column width="56%"}
+Browser charts feel faster and cleaner because every click stays on your machine. Reach for a **server** only when users must upload their own files, run live Python/R models, or query data too large for the browser:
+
+| Demo | What runs on the server | Link |
 | --- | --- | --- |
-| **Static files** | GitHub / GitLab Pages, Quarto HTML, `examples/` | Any basic web host; lasts for years |
-| **In the browser (no server)** | `shinylive`, `stlite`, marimo, JupyterLite | No server; a bigger initial download (~10–30 MB) |
-| **Server** | Shiny, Dash, Streamlit, Panel, Gradio, Bokeh server | A running server, security updates, backups |
+| **Hugging Face Space** | Parses uploaded CSVs; runs `seaborn`, `plotnine`, `plotly`, Datashader; exports `.py` + `.R` | [jobsch-vis.hf.space](https://jobsch-vis.hf.space) |
+| **UoC JupyterHub** | Clones this repo into your hub workspace and runs Python/R notebooks | [open notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *(UoC login)* |
 
-**At the University of Cologne** *(check before promising a URL in a paper)*:
-
-- **ITCC webspace** (static / PHP) · **git.nrw Pages** (static GitLab site) · **UoC JupyterHub** (`uni-koeln.jupyterhub.nrw`, university login)
-- **DCH hosting** (static, Python hosting, or Docker Compose; does not promise long-term upkeep after launch)
-- **Sciebo and SoFS** are for file storage and sharing, **not** running apps.
+Compare the lag of a server round-trip against the instant static page at **[examples/index.html](examples/index.html)**.
+:::
+::: {.column width="44%"}
+![](figures/space-build.png){fig-alt="The Space building a lexical-decision figure with the generated Python and ggplot2 code beside it" style="max-height: 460px; width: auto;"}
+:::
+:::
 
 ::: {.notes}
-People often ask where to host an interactive supplement for reviewers. Static HTML on GitHub Pages, git.nrw Pages, or Zenodo needs almost no upkeep. Anything that needs a live server has to be planned with hosting support first.
+Be candid: server-based exploration apps (Gradio, Streamlit, Shiny, Bokeh server) feel clumsier than native browser tools because every dropdown change makes a round-trip to Python. Use them only when you truly need server-side computation or arbitrary user uploads — and notice how our Space mitigates the archive problem by returning the Python and ggplot2 script alongside every plot.
+:::
+
+---
+
+## Where the app runs {.smaller}
+
+Choose the **lightest runtime** that does the job — moving right adds maintenance and shortens lifespan:
+
+| Tier | Tools | Hosting examples | Lifespan & trade-off |
+| --- | --- | --- | --- |
+| **1. Static files** *(default)* | Quarto HTML, Observable Plot, Vega-Lite, D3, ECharts, standalone Plotly/Bokeh | GitHub Pages, **git.nrw Pages**, **ITCC webspace**, Zenodo | **Years** — zero server upkeep, instant load |
+| **2. Browser WASM** | `shinylive`, `stlite`, marimo WASM, JupyterLite | Any static host above | **Years** — runs Python/R locally, 10–30 MB initial download |
+| **3. Managed app host** | Gradio, Streamlit, Shiny, Dash, Panel | Hugging Face Spaces, Posit Connect Cloud, shinyapps.io | **Months–years** — cold starts, free-tier limits |
+| **4. University server** | Docker Compose, Python web apps, notebooks | **DCH hosting**, **UoC JupyterHub** *(UoC login)* | **Project-scoped** — needs upkeep plan; Sciebo/SoFS are storage only |
+
+::: {.callout-important}
+Never promise a live server URL in a paper unless someone has agreed to maintain it. Archive a static HTML export or static figures alongside the code.
+:::
+
+::: {.notes}
+Start at Tier 1 and only move down the table if you have a clear reason. Point out the local Cologne specifics: git.nrw Pages and ITCC webspace handle static sites cleanly; DCH can deploy Python or Compose stacks but does not guarantee indefinite maintenance; Sciebo and SoFS are file storage, not app hosts.
 :::
 
 ---
 
 ## Hands-on (10 minutes) {.smaller}
 
-Use the [UoC JupyterHub notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) *or* local `data/lexdec.csv` (`scripts/make-exploration-figures.py`):
+Start in the browser at **[examples/index.html](examples/index.html)**, *or* open the [UoC JupyterHub notebook](https://uni-koeln.jupyterhub.nrw/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2FSFB1252%2Ftalks&branch=main&urlpath=lab%2Ftree%2Ftalks%2Fdocs%2Fworkshops%2F31-data-visualization-other-tools%2Fjupyterhub%2Flexdec-explorer.ipynb) / local `data/lexdec.csv`:
 
-1. Make **three quick views**: the reaction-time distribution, the frequency trend, and one view split by `Subject` or `Class`.
-2. Change **one default** in each view (bin width, scale, smoother, or colour) and note what changed.
-3. Compute the common-vs.-rare difference with **both** the trial interval and the person interval.
-4. Open [widgets/lexdec-plotly.html](widgets/lexdec-plotly.html) and hover over the three slowest points: are they one person or one word?
+1. Open [examples/index.html](examples/index.html), click two tools in the top table, and inspect their **code** and **AI prompt**.
+2. Hover over the three slowest points in Plotly or ECharts: are they one person or one word?
+3. In Python (or the Space's **Audit** tab), compare the common-vs.-rare difference using **both** the trial interval and the person interval.
+4. Change **one default** (bin width, scale, or smoother) and note what changed.
 5. Pick **one view** that deserves a proper model and a static figure.
 
 ::: {.notes}
-Give 10 minutes. Step 4 is a nice talking point: hovering immediately shows whether the slowest points come from one participant or a few rare words.
+Give 10 minutes. Starting with `examples/index.html` lets everyone participate immediately with zero login friction, while participants with Python or a UoC login can also run the notebook or the Space's Audit tab.
 :::
 
 ---
@@ -435,7 +431,7 @@ Give 10 minutes. Step 4 is a nice talking point: hovering immediately shows whet
 - **Exploration is for finding the pattern; the paper figure is a separate job.**
 - **Defaults are choices:** bin width, smoother, average, and error-bar unit.
 - **What counts as one observation** changes how wide your interval is.
-- **No-code tools save time**, but make rebuilding harder. Save the project bundle if you use one.
+- **Prefer browser-native tools first;** add a server only when you need live uploads or server-side Python/R.
 - **Keep interactive plots as extras**, never as the only evidence.
 
 **Navigate:** [Deck 1: Static](slides-static.html) · [Deck 3: High-throughput](slides-throughput.html) · [Workshop page](./) · [Resources](resources/)
