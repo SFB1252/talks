@@ -224,6 +224,9 @@ python scripts/other-tools-demo.py
 - **JupyterHub notebook:**
   [`jupyterhub/lexdec-explorer.ipynb`](jupyterhub/lexdec-explorer.ipynb) — open
   directly via the [nbgitpuller link](#try-it-now)
+- **Exploratory notebook:** [`lexdec-exploration.qmd`](lexdec-exploration.qmd) —
+  a worked walkthrough of the 1,659 lexical-decision trials, from the raw data
+  to condition effects with the right unit of observation
 - **Browser-only examples:** [`examples/`](examples/index.html) — Observable
   Plot, D3, Vega-Lite, ECharts, Plotly, and Bokeh on static hosting
 - **Standalone widgets:** [`lexdec-plotly.html`](widgets/lexdec-plotly.html)

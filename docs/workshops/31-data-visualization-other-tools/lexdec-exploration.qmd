@@ -17,7 +17,7 @@ format:
     toc-location: left
     code-fold: false
     code-overflow: wrap
-    fig-width: 7
+    fig-width: 6.2
     fig-height: 4.2
     fig-dpi: 200
     fig-cap-location: bottom
@@ -38,6 +38,9 @@ Everything below runs on `data/lexdec.csv` (1,659 trials, 21 people,
 79 words; `languageR::lexdec`, GPL). Reaction time is stored as natural-log
 milliseconds, so `exp(RT)` turns it back into milliseconds.
 
+The plots are interactive: **hover** over a mark to see the trial, person, or
+word behind it, **drag** to zoom into a region, and **double-click** to reset.
+
 ```{r}
 #| label: setup
 #| code-summary: "Setup"
@@ -51,6 +54,7 @@ suppressPackageStartupMessages({
   library(purrr)
   library(scales)
   library(patchwork)
+  library(plotly)
   library(knitr)
 })
 
@@ -96,7 +100,14 @@ lexdec <- read_csv("data/lexdec.csv", show_col_types = FALSE) |>
     RTms    = exp(RT),
     Acc     = Correct == "correct",
     Subject = factor(Subject),
-    Word    = factor(Word)
+    Word    = factor(Word),
+    # Hover text: everything a reader needs to identify a single trial.
+    tip = paste0(
+      Word, " (", Class, ", ", Length, " letters)<br>",
+      "person ", Subject, " · trial ", Trial, "<br>",
+      "RT ", round(RTms), " ms · ", Correct,
+      "<br>log freq ", round(Frequency, 2), " · after ", PrevType
+    )
   )
 
 # One row per person-level or word-level summary, with a t-based 95% interval.
@@ -105,6 +116,25 @@ mean_ci <- function(x) {
   m  <- mean(x)
   se <- sd(x) / sqrt(n)
   tibble(m = m, lo = m - qt(0.975, n - 1) * se, hi = m + qt(0.975, n - 1) * se)
+}
+
+# Wrap a ggplot in a plotly widget with a consistent look. `tooltip = "text"`
+# means each layer shows the `text` aesthetic, so build the hover string there.
+interactive_plot <- function(p, tooltip = "text") {
+  plotly::ggplotly(p, tooltip = tooltip) |>
+    plotly::config(
+      displaylogo = FALSE,
+      modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d")
+    ) |>
+    plotly::layout(
+      font = list(
+        family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+        size = 12
+      ),
+      hoverlabel = list(font = list(
+        family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+      ))
+    )
 }
 ```
 
@@ -146,38 +176,45 @@ holes, and it means trial-level counts will not be biased by missing cells.
 
 ```{r}
 #| label: fig-overview
-#| fig-width: 7.2
-#| fig-height: 4.8
-#| fig-cap: "Every one of the 1,659 trials. People are ordered by their mean reaction time (slowest at the top), words by theirs (slowest on the right). The block is solid because the design is balanced; the vertical stripes are the words that are simply hard for everyone."
+#| fig-height: 5.4
+#| fig-cap: "Every one of the 1,659 trials. People are ordered by their mean reaction time (slowest at the top), words by theirs (slowest on the right). The block is solid because the design is balanced; the vertical stripes are the words that are simply hard for everyone. Hover over a cell to identify the trial."
 
 subj_order <- lexdec |> group_by(Subject) |> summarise(m = mean(RTms)) |> arrange(m) |> pull(Subject)
 word_order <- lexdec |> group_by(Word)    |> summarise(m = mean(RTms)) |> arrange(m) |> pull(Word)
 
-lexdec |>
-  mutate(
-    person = as.integer(factor(Subject, levels = subj_order)),
-    item   = as.integer(factor(Word,    levels = word_order))
+idx <- cbind(
+  match(as.character(lexdec$Subject), as.character(subj_order)),
+  match(as.character(lexdec$Word),    as.character(word_order))
+)
+
+z  <- matrix(NA_real_, length(subj_order), length(word_order))
+cd <- matrix("", length(subj_order), length(word_order))
+z[idx]  <- lexdec$RTms
+cd[idx] <- paste0(round(lexdec$RTms), " ms · trial ", lexdec$Trial)
+
+plot_ly(
+  x          = word_order,
+  y          = subj_order,
+  z          = log10(z),
+  customdata = cd,
+  type       = "heatmap",
+  colors     = c(uzk_pale, "#7fa8b8", uzk_blue, "#001f2d"),
+  hovertemplate = "%{y} · %{x}<br>%{customdata}<extra></extra>"
+) |>
+  colorbar(
+    title    = "RT (ms)",
+    tickvals = log10(c(400, 600, 1000)),
+    ticktext = c("400", "600", "1000")
   ) |>
-  ggplot(aes(item, person, fill = RTms)) +
-  geom_tile() +
-  scale_fill_gradientn(
-    colours = c(uzk_pale, "#7fa8b8", uzk_blue, "#001f2d"),
-    trans   = "log10",
-    breaks  = c(400, 600, 1000),
-    labels  = label_number(),
-    name    = "RT (ms)",
-    guide   = guide_colourbar(barwidth = unit(6, "cm"), barheight = unit(0.25, "cm"))
-  ) +
-  labs(
-    x = "Words, ordered by mean RT →",
-    y = "People, ordered by mean RT →",
-    caption = "Each cell is one trial. Colour is on a log scale."
-  ) +
-  theme(
-    panel.grid = element_blank(),
-    axis.text  = element_blank(),
-    axis.ticks = element_blank()
-  )
+  layout(
+    margin = list(l = 140, r = 20, t = 10, b = 50),
+    xaxis  = list(title = "Words, ordered by mean RT →",
+                  showticklabels = FALSE, showgrid = FALSE),
+    yaxis  = list(title = "People, ordered by mean RT →", showgrid = FALSE),
+    font   = list(family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+                  size = 12)
+  ) |>
+  config(displaylogo = FALSE)
 ```
 
 Two things are already visible without a model:
@@ -192,8 +229,8 @@ Two things are already visible without a model:
 
 ```{r}
 #| label: fig-dist
-#| fig-width: 9.2
-#| fig-height: 3.4
+#| fig-width: 6.2
+#| fig-height: 3.2
 #| fig-cap: "The same 1,659 trials on three scales: milliseconds (left), log milliseconds (middle), and a normal quantile plot of log milliseconds (right). The dashed curve is a normal distribution with the same mean and SD."
 
 med_ms <- median(lexdec$RTms)
@@ -217,7 +254,7 @@ p_log <- ggplot(lexdec, aes(RT)) +
 p_qq <- ggplot(lexdec, aes(sample = RT)) +
   stat_qq(size = 0.7, colour = uzk_blue, alpha = 0.5) +
   stat_qq_line(colour = uzk_coral, linewidth = 0.7) +
-  labs(x = "Theoretical normal quantiles", y = "Observed log RT",
+  labs(x = "Normal quantiles", y = "Observed log RT",
        subtitle = "Normal quantile plot")
 
 p_raw | p_log | p_qq
@@ -232,6 +269,28 @@ the two decisions should be recorded separately.
 
 The minimum is 340 ms. Nothing here is implausibly fast, so no floor cut is
 obvious; the upper tail (19 trials above 1,200 ms) is the part to discuss.
+The next plot is the one to use for that: every trial in session order, with
+its identity on hover.
+
+```{r}
+#| label: fig-outliers
+#| fig-height: 4.8
+#| fig-cap: "Every trial in session order, coloured by accuracy. Hover to identify a trial. The extreme values sit above the dashed line at 1,200 ms, and they are not random: 17 of the 19 slowest trials are correct answers, and most belong to the three slowest people."
+
+p <- ggplot(lexdec, aes(Trial, RTms, colour = Correct, text = tip)) +
+  geom_hline(yintercept = 1200, linetype = "dashed", colour = uzk_muted, linewidth = 0.4) +
+  geom_point(size = 1.4, alpha = 0.7) +
+  scale_colour_manual(values = c(correct = uzk_blue, incorrect = uzk_coral), name = NULL) +
+  labs(x = "Trial number within the session", y = "RT (ms)") 
+
+interactive_plot(p)
+```
+
+Two things to try: zoom into the top strip to see which trials are up there,
+and check whether the errors cluster anywhere. They do not — errors are spread
+across the session (mean trial number 105 for errors, 105 for correct
+responses). The slow tail is also not a sign of carelessness: it is mostly
+correct answers from people who are slow throughout.
 
 # Where does the variance live?
 
@@ -240,9 +299,8 @@ relative to trials.
 
 ```{r}
 #| label: fig-subject-caterpillar
-#| fig-width: 7.2
-#| fig-height: 5
-#| fig-cap: "Mean reaction time per person, with 95% confidence intervals, coloured by native language. The dashed line is the grand mean. T2 and Z are more than 150 ms slower than the fastest person."
+#| fig-height: 5.6
+#| fig-cap: "Mean reaction time per person, with 95% confidence intervals, coloured by native language. The dashed line is the grand mean. T2 and Z are more than 150 ms slower than the fastest person. Hover for each person's mean and interval."
 
 subj <- lexdec |>
   group_by(Subject) |>
@@ -254,29 +312,34 @@ subj <- lexdec |>
     .groups = "drop"
   ) |>
   mutate(
-    lo = m - qt(0.975, n - 1) * se,
-    hi = m + qt(0.975, n - 1) * se
+    lo  = m - qt(0.975, n - 1) * se,
+    hi  = m + qt(0.975, n - 1) * se,
+    tip = paste0(Subject, " (", native, ")<br>mean ", round(m), " ms<br>",
+                 "95% CI ", round(lo), "–", round(hi), " ms<br>", n, " trials")
   )
 
-ggplot(subj, aes(m, fct_reorder(Subject, m), colour = native)) +
+p <- ggplot(subj, aes(m, fct_reorder(Subject, m), colour = native, text = tip)) +
   geom_pointrange(aes(xmin = lo, xmax = hi), size = 0.4) +
   geom_vline(xintercept = mean(lexdec$RTms), linetype = "dashed", colour = uzk_muted) +
   scale_colour_manual(values = c(English = uzk_blue, Other = uzk_coral), name = NULL) +
   guides(colour = guide_legend(override.aes = list(linetype = 0, size = 1.5))) +
   labs(x = "Mean RT (ms)", y = NULL) +
-  theme(panel.grid.major.y = element_blank())
+  theme(panel.grid.major.y = element_blank()) 
+
+interactive_plot(p)
 ```
 
 ```{r}
 #| label: fig-item-caterpillar
-#| fig-width: 7.2
-#| fig-height: 8
-#| fig-cap: "Mean reaction time per word, with 95% confidence intervals, ordered and coloured by semantic class. Every word is labelled. The intervals are wide because each mean rests on 21 trials."
+#| fig-height: 8.2
+#| fig-cap: "Mean reaction time per word, with 95% confidence intervals, ordered and coloured by semantic class. Every word is labelled. The intervals are wide because each mean rests on 21 trials. Hover for frequency, length, and the interval."
 
 item <- lexdec |>
   group_by(Word) |>
   summarise(
     class = first(Class),
+    freq  = first(Frequency),
+    len   = first(Length),
     n     = n(),
     m     = mean(RTms),
     se    = sd(RTms) / sqrt(n),
@@ -285,10 +348,13 @@ item <- lexdec |>
   mutate(
     lo  = m - qt(0.975, n - 1) * se,
     hi  = m + qt(0.975, n - 1) * se,
-    ord = fct_reorder(Word, m)
+    ord = fct_reorder(Word, m),
+    tip = paste0(Word, " (", class, ")<br>mean ", round(m), " ms<br>",
+                 "95% CI ", round(lo), "–", round(hi), " ms<br>",
+                 "log freq ", round(freq, 2), " · ", len, " letters")
   )
 
-ggplot(item, aes(m, ord, colour = class)) +
+p <- ggplot(item, aes(m, ord, colour = class, text = tip)) +
   geom_segment(aes(x = lo, xend = hi, yend = ord), colour = "grey80", linewidth = 0.3) +
   geom_point(size = 1.3) +
   scale_colour_manual(values = c(animal = uzk_blue, plant = uzk_coral), name = NULL) +
@@ -296,8 +362,10 @@ ggplot(item, aes(m, ord, colour = class)) +
   labs(x = "Mean RT (ms)", y = NULL) +
   theme(
     panel.grid.major.y = element_blank(),
-    axis.text.y        = element_text(size = 6)
-  )
+    axis.text.y        = element_text(size = 8)
+  ) 
+
+interactive_plot(p)
 ```
 
 The person spread runs from about 485 ms to 927 ms; the word spread from
@@ -307,8 +375,8 @@ trial-level plots can mislead.
 
 ```{r}
 #| label: fig-varcomp
-#| fig-width: 7
-#| fig-height: 3.2
+#| fig-width: 6.2
+#| fig-height: 2.8
 #| fig-cap: "Variance components from an intercept-only model, RT ~ 1 + (1 | Subject) + (1 | Word), on log milliseconds. Roughly 40% of the variance is between words, 10% between people, and half is trial noise."
 
 suppressPackageStartupMessages(library(lme4))
@@ -343,9 +411,8 @@ Frequency and length are not independent: common words tend to be shorter.
 
 ```{r}
 #| label: fig-freq-length
-#| fig-width: 7.2
-#| fig-height: 4.4
-#| fig-cap: "The 79 words: log frequency against length, coloured by semantic class. Length is jittered vertically so that words of the same length are visible. The line is a least-squares fit; r = −0.43 at the word level."
+#| fig-height: 4.8
+#| fig-cap: "The 79 words: log frequency against length, coloured by semantic class. Length is jittered vertically so that words of the same length are visible. The line is a least-squares fit; r = −0.43 at the word level. Hover for each word's mean RT."
 
 words <- lexdec |>
   group_by(Word) |>
@@ -355,11 +422,15 @@ words <- lexdec |>
     Class     = first(Class),
     mRT       = mean(RTms),
     .groups   = "drop"
+  ) |>
+  mutate(
+    tip = paste0(Word, " (", Class, ")<br>log freq ", round(Frequency, 2),
+                 " · ", Length, " letters<br>mean RT ", round(mRT), " ms")
   )
 
 word_labs <- words |> filter(Word %in% c("gherkin", "hedgehog", "cat", "apple"))
 
-ggplot(words, aes(Frequency, Length, colour = Class)) +
+p <- ggplot(words, aes(Frequency, Length, colour = Class, text = tip)) +
   geom_point(size = 2.4, alpha = 0.9,
              position = position_jitter(width = 0, height = 0.12, seed = 1)) +
   geom_smooth(aes(group = 1), method = "lm", se = FALSE,
@@ -368,7 +439,9 @@ ggplot(words, aes(Frequency, Length, colour = Class)) +
             family = base_font, show.legend = FALSE) +
   scale_colour_manual(values = c(animal = uzk_blue, plant = uzk_coral), name = NULL) +
   scale_y_continuous(breaks = 3:10) +
-  labs(x = "Log word frequency", y = "Length (letters)")
+  labs(x = "Log word frequency", y = "Length (letters)") 
+
+interactive_plot(p)
 ```
 
 The trade-off matters for interpretation. If long words are also rare words,
@@ -381,30 +454,38 @@ sit in the common-and-short corner.
 
 ```{r}
 #| label: fig-rt-freq
-#| fig-width: 9
-#| fig-height: 3.8
-#| fig-cap: "Reaction time against log frequency. Left: all 1,659 trials, binned into a two-dimensional histogram because points overplot. Right: the 79 word means. The trial-level correlation is −0.22; the word-level correlation is −0.63."
+#| fig-height: 5
+#| fig-cap: "Reaction time against log frequency. Left: all 1,659 trials, drawn with transparency so the density is visible; hover to identify a trial. Right: the 79 word means. The trial-level correlation is −0.22; the word-level correlation is −0.63."
 
-p_trials <- ggplot(lexdec, aes(Frequency, RTms)) +
-  geom_bin2d(bins = 26) +
-  scale_fill_gradientn(colours = c(uzk_pale, "#7fa8b8", uzk_blue),
-                       name = "Trials", trans = "log10",
-                       breaks = c(1, 5, 20),
-                       labels = label_number(accuracy = 1),
-                       guide = guide_colourbar(barwidth = unit(5, "cm"),
-                                               barheight = unit(0.25, "cm"))) +
+p_trials <- ggplot(lexdec, aes(Frequency, RTms, text = tip)) +
+  geom_point(size = 0.7, alpha = 0.25, colour = uzk_blue) +
   geom_smooth(method = "lm", se = FALSE, colour = uzk_coral, linewidth = 0.8) +
-  labs(x = "Log word frequency", y = "RT (ms)", subtitle = "All trials (n = 1,659)")
+  labs(x = "All 1,659 trials — log word frequency", y = "RT (ms)")
 
-p_items <- ggplot(words, aes(Frequency, mRT)) +
-  geom_point(aes(colour = Class), size = 2.2) +
+p_items <- ggplot(words, aes(Frequency, mRT, colour = Class, text = tip)) +
+  geom_point(size = 2.2) +
   geom_smooth(method = "lm", se = FALSE, colour = uzk_coral, linewidth = 0.8) +
   geom_smooth(method = "loess", se = FALSE, colour = uzk_muted,
               linewidth = 0.7, linetype = "dashed") +
   scale_colour_manual(values = c(animal = uzk_blue, plant = uzk_coral), name = NULL) +
-  labs(x = "Log word frequency", y = "Mean RT (ms)", subtitle = "Word means (n = 79)")
+  labs(x = "79 word means — log word frequency", y = "Mean RT (ms)")
 
-p_trials | p_items
+subplot(
+  ggplotly(p_trials, tooltip = "text"),
+  ggplotly(p_items, tooltip = "text"),
+  nrows    = 1,
+  margin   = 0.07,
+  titleX   = TRUE,
+  titleY   = TRUE
+) |>
+  layout(
+    font = list(family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+                size = 12),
+    hoverlabel = list(font = list(
+      family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    ))
+  ) |>
+  config(displaylogo = FALSE)
 ```
 
 The difference between the two panels is the lesson. Within trials, the
@@ -419,18 +500,33 @@ range, where words are sparse.
 
 ```{r}
 #| label: fig-rt-length
-#| fig-width: 7.4
-#| fig-height: 4.2
-#| fig-cap: "Reaction time by word length. Dots are trials (jittered, low opacity); the box shows the median and quartiles; the coral points are means with 95% confidence intervals across trials."
+#| fig-height: 4.8
+#| fig-cap: "Reaction time by word length. Dots are trials (jittered, low opacity); the box shows the median and quartiles; the coral points are means with 95% confidence intervals across trials. Hover over a trial to identify it."
 
-ggplot(lexdec, aes(factor(Length), RTms)) +
+len_sum <- lexdec |>
+  group_by(Length) |>
+  summarise(
+    n  = n(),
+    m  = mean(RTms),
+    se = sd(RTms) / sqrt(n()),
+    .groups = "drop"
+  ) |>
+  mutate(
+    lo  = m - qt(0.975, n - 1) * se,
+    hi  = m + qt(0.975, n - 1) * se,
+    tip = paste0(Length, " letters (n = ", n, ")<br>mean ", round(m),
+                 " ms<br>95% CI ", round(lo), "–", round(hi), " ms")
+  )
+
+p <- ggplot(lexdec, aes(factor(Length), RTms, text = tip)) +
   geom_jitter(width = 0.18, height = 0, size = 0.7, alpha = 0.12, colour = uzk_blue) +
   geom_boxplot(width = 0.5, fill = NA, colour = uzk_muted, outlier.shape = NA,
                linewidth = 0.4) +
-  stat_summary(fun = mean, geom = "point", colour = uzk_coral, size = 2) +
-  stat_summary(fun.data = mean_cl_normal, geom = "errorbar", colour = uzk_coral,
-               width = 0.15, linewidth = 0.5) +
+  geom_pointrange(data = len_sum, aes(factor(Length), m, ymin = lo, ymax = hi, text = tip),
+                  colour = uzk_coral, size = 0.45) +
   labs(x = "Word length (letters)", y = "RT (ms)")
+
+interactive_plot(p)
 ```
 
 Longer words are slower overall, but not monotonically: the 10-letter
@@ -442,9 +538,8 @@ not stable enough to call a trend without the frequency covariate.
 
 ```{r}
 #| label: fig-conditions
-#| fig-width: 9
-#| fig-height: 5.6
-#| fig-cap: "Four binary predictors. Small dots are person-level means; the diamond and bar are the mean and 95% confidence interval across people, so the interval is based on 21 units, not 1,659 trials."
+#| fig-height: 6
+#| fig-cap: "Four binary predictors. Small dots are person-level means; the diamond and bar are the mean and 95% confidence interval across people, so the interval is based on 21 units, not 1,659 trials. Hover over a dot to identify the person."
 
 subj_cond <- bind_rows(
   lexdec |> group_by(Subject, level = PrevType) |> summarise(m = mean(RTms), .groups = "drop") |>
@@ -457,20 +552,27 @@ subj_cond <- bind_rows(
   lexdec |> group_by(Subject, level = NativeLanguage) |> summarise(m = mean(RTms), .groups = "drop") |>
     mutate(facet = "Native language")
 ) |>
-  mutate(facet = factor(facet, levels = c("Previous trial", "Accuracy",
-                                          "Semantic class", "Native language")))
+  mutate(
+    facet = factor(facet, levels = c("Previous trial", "Accuracy",
+                                     "Semantic class", "Native language")),
+    tip   = paste0(Subject, " · ", facet, " = ", level, "<br>mean ", round(m), " ms")
+  )
 
 cond_sum <- subj_cond |>
   group_by(facet, level) |>
-  summarise(mean_ci(m), .groups = "drop")
+  summarise(mean_ci(m), .groups = "drop") |>
+  mutate(tip = paste0("across people: ", round(m), " ms<br>95% CI ",
+                      round(lo), "–", round(hi), " ms"))
 
-ggplot(subj_cond, aes(level, m)) +
+p <- ggplot(subj_cond, aes(level, m, text = tip)) +
   geom_jitter(width = 0.12, height = 0, size = 1.1, alpha = 0.45, colour = uzk_muted) +
-  geom_pointrange(data = cond_sum, aes(y = m, ymin = lo, ymax = hi),
+  geom_pointrange(data = cond_sum, aes(y = m, ymin = lo, ymax = hi, text = tip),
                   colour = uzk_coral, size = 0.55, shape = 18) +
   facet_wrap(~ facet, scales = "free_x", nrow = 2) +
   labs(x = NULL, y = "Mean RT (ms)") +
-  theme(panel.grid.major.x = element_blank())
+  theme(panel.grid.major.x = element_blank()) 
+
+interactive_plot(p)
 ```
 
 Three of the four predictors are worth chasing further:
@@ -490,9 +592,8 @@ Three of the four predictors are worth chasing further:
 
 ```{r}
 #| label: fig-freq-slopes
-#| fig-width: 7.4
-#| fig-height: 5
-#| fig-cap: "Frequency slope for each person, from a separate regression of log RT on log frequency, with 95% confidence intervals. All 21 slopes are negative; the median is −0.038 log units per log-frequency unit."
+#| fig-height: 5.6
+#| fig-cap: "Frequency slope for each person, from a separate regression of log RT on log frequency, with 95% confidence intervals. All 21 slopes are negative; the median is −0.038 log units per log-frequency unit. Hover for each person's slope and interval."
 
 slopes <- lexdec |>
   group_by(Subject) |>
@@ -504,14 +605,22 @@ slopes <- lexdec |>
     b  = map_dbl(fit, ~ coef(.x)[2]),
     se = map_dbl(fit, ~ summary(.x)$coefficients[2, 2])
   ) |>
-  mutate(lo = b - qt(0.975, 77) * se, hi = b + qt(0.975, 77) * se)
+  mutate(
+    lo  = b - qt(0.975, 77) * se,
+    hi  = b + qt(0.975, 77) * se,
+    tip = paste0(Subject, "<br>slope ", round(b, 3), " log units<br>",
+                 "95% CI ", round(lo, 3), " to ", round(hi, 3), "<br>",
+                 "≈ ", round(100 * (exp(b) - 1), 1), "% per log-frequency unit")
+  )
 
-ggplot(slopes, aes(b, fct_reorder(Subject, b))) +
+p <- ggplot(slopes, aes(b, fct_reorder(Subject, b), text = tip)) +
   geom_vline(xintercept = 0, colour = uzk_muted, linetype = "dashed") +
   geom_pointrange(aes(xmin = lo, xmax = hi), colour = uzk_blue, size = 0.4) +
   geom_vline(xintercept = median(slopes$b), colour = uzk_coral, linewidth = 0.6) +
   labs(x = "Slope: log RT change per log-frequency unit", y = NULL) +
-  theme(panel.grid.major.y = element_blank())
+  theme(panel.grid.major.y = element_blank()) 
+
+interactive_plot(p)
 ```
 
 This is the strongest evidence in the notebook that the frequency effect is
@@ -522,9 +631,8 @@ reduction in reaction time.
 
 ```{r}
 #| label: fig-prev-slopes
-#| fig-width: 6.4
-#| fig-height: 4.2
-#| fig-cap: "Person-level means after a word and after a nonword. Each line is one person; 18 of 21 are slower after a nonword, and 3 reverse the pattern."
+#| fig-height: 4.8
+#| fig-cap: "Person-level means after a word and after a nonword. Each line is one person; 18 of 21 are slower after a nonword, and 3 reverse the pattern. Hover over a point for the person and value."
 
 pv <- lexdec |>
   group_by(Subject, PrevType) |>
@@ -537,15 +645,20 @@ pv_long <- lexdec |>
   group_by(Subject, PrevType) |>
   summarise(m = mean(RTms), .groups = "drop") |>
   left_join(select(pv, Subject, dir), by = "Subject") |>
-  mutate(PrevType = factor(PrevType, levels = c("word", "nonword")))
+  mutate(
+    PrevType = factor(PrevType, levels = c("word", "nonword")),
+    tip      = paste0(Subject, " · after ", PrevType, "<br>mean ", round(m), " ms")
+  )
 
-ggplot(pv_long, aes(PrevType, m, group = Subject, colour = dir)) +
+p <- ggplot(pv_long, aes(PrevType, m, group = Subject, colour = dir, text = tip)) +
   geom_line(alpha = 0.55, linewidth = 0.4) +
   geom_point(size = 1.6) +
   scale_x_discrete(limits = c("word", "nonword")) +
   scale_colour_manual(values = c("slower after nonword" = uzk_coral,
                                  "faster after nonword" = uzk_blue), name = NULL) +
-  labs(x = NULL, y = "Mean RT (ms)")
+  labs(x = NULL, y = "Mean RT (ms)") 
+
+interactive_plot(p)
 ```
 
 The effect is consistent in direction for most people but small (about 40 ms
@@ -557,23 +670,29 @@ modest. Both statements are true, and the notebook should keep both.
 
 ```{r}
 #| label: fig-speed-accuracy
-#| fig-width: 6.6
-#| fig-height: 4.2
-#| fig-cap: "Person-level accuracy against mean reaction time, coloured by native language. There is no visible speed–accuracy trade-off (r = −0.15); the labelled people are the two slowest."
+#| fig-height: 4.8
+#| fig-cap: "Person-level accuracy against mean reaction time, coloured by native language. There is no visible speed–accuracy trade-off (r = −0.15); the labelled people are the two slowest. Hover for each person's accuracy and mean RT."
 
 sa <- lexdec |>
   group_by(Subject) |>
-  summarise(acc = mean(Acc), mrt = mean(RTms),
-            native = first(NativeLanguage), .groups = "drop")
+  summarise(acc = mean(Acc), mrt = mean(RTms), n_err = sum(!Acc),
+            native = first(NativeLanguage), .groups = "drop") |>
+  mutate(
+    tip = paste0(Subject, " (", native, ")<br>accuracy ",
+                 round(100 * acc, 1), "%<br>mean RT ", round(mrt), " ms<br>",
+                 n_err, " errors")
+  )
 
-ggplot(sa, aes(mrt, acc, colour = native)) +
+p <- ggplot(sa, aes(mrt, acc, colour = native, text = tip)) +
   geom_point(size = 2.4) +
   geom_text(data = filter(sa, Subject %in% c("T2", "Z")),
             aes(label = Subject), nudge_y = 0.012, size = 3,
             family = base_font, show.legend = FALSE) +
   scale_colour_manual(values = c(English = uzk_blue, Other = uzk_coral), name = NULL) +
   scale_y_continuous(labels = label_percent(accuracy = 1)) +
-  labs(x = "Mean RT (ms)", y = "Accuracy")
+  labs(x = "Mean RT (ms)", y = "Accuracy") 
+
+interactive_plot(p)
 ```
 
 If people traded speed for accuracy, this plot would slope down. It does not
@@ -583,22 +702,30 @@ drop people who are genuinely slow, not careless ones.
 
 ```{r}
 #| label: fig-trial-order
-#| fig-width: 7.2
-#| fig-height: 4
+#| fig-height: 4.5
 #| fig-cap: "Mean reaction time by position in the session, in 10 bins, with standard errors. The dashed line is a least-squares fit: about −0.2 ms per trial, or roughly 40 ms across the whole session (≈4% within person). The error bars are wide, so treat this as a hint."
 
-lexdec |>
+p <- lexdec |>
   mutate(bin = ntile(Trial, 10)) |>
   group_by(bin) |>
-  summarise(m = mean(RTms), se = sd(RTms) / sqrt(n()), .groups = "drop") |>
-  ggplot(aes(bin, m)) +
-  geom_errorbar(aes(ymin = m - 1.96 * se, ymax = m + 1.96 * se),
-                width = 0.2, colour = uzk_muted) +
+  summarise(
+    m   = mean(RTms),
+    se  = sd(RTms) / sqrt(n()),
+    lo  = m - 1.96 * se,
+    hi  = m + 1.96 * se,
+    .groups = "drop"
+  ) |>
+  mutate(tip = paste0("bin ", bin, "<br>mean ", round(m), " ms<br>",
+                      "±", round(1.96 * se), " ms (95%)")) |>
+  ggplot(aes(bin, m, text = tip)) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.2, colour = uzk_muted) +
   geom_point(size = 2, colour = uzk_blue) +
   geom_smooth(aes(x = bin), method = "lm", se = FALSE,
               colour = uzk_coral, linewidth = 0.7) +
   scale_x_continuous(breaks = 1:10) +
-  labs(x = "Session bin (early → late)", y = "Mean RT (ms)")
+  labs(x = "Session bin (early → late)", y = "Mean RT (ms)") 
+
+interactive_plot(p)
 ```
 
 Practice helps a little: the fit suggests a decline of roughly 40 ms from the
@@ -611,8 +738,8 @@ something the word-level predictors can absorb.
 
 ```{r}
 #| label: fig-bins
-#| fig-width: 9.2
-#| fig-height: 3.2
+#| fig-width: 6.2
+#| fig-height: 2.8
 #| fig-cap: "The same reaction times with 10, 30, and 80 bins. The left panel hides the slow tail; the right panel invents spikes that are not in the data."
 
 bin_plot <- function(bins) {
