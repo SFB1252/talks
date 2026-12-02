@@ -10,7 +10,7 @@
 | Speaker | Job Schepens, Project S, CRC 1252 |
 | Prerequisites | No formal prerequisites listed on this page. |
 | Materials status | Workshop materials and references are available below. |
-| Slides / recording | No slide deck or recording is currently listed; repository materials are linked below. |
+| Slides / recording | [Rendered HTML modules (`01`–`04`) on `brms-ws`](https://jobschepens.github.io/brms-ws/01_setting_priors.html) · [GitHub repository](https://github.com/jobschepens/brms-ws) |
 
 </div>
 
@@ -53,7 +53,14 @@ We will learn how to specify domain-specific priors, validate them with prior an
 
 ## Materials & Resources
 
-**Full workshop materials:** [brms-ws GitHub repository](https://github.com/jobschepens/brms-ws)
+**Full workshop materials:** [brms-ws GitHub repository](https://github.com/jobschepens/brms-ws) (includes Docker, Binder, and VS Code Dev Container setup)
+
+**Rendered HTML tutorials:**
+
+- **Module 1 — Setting Priors:** [Reaction times (`01_setting_priors.html`)](https://jobschepens.github.io/brms-ws/01_setting_priors.html) · [Grammaticality (`01_setting_priors_gram.html`)](https://jobschepens.github.io/brms-ws/01_setting_priors_gram.html)
+- **Module 2 — Prior Predictive Checks:** [Reaction times (`02_prior_predictive_checks_rt.html`)](https://jobschepens.github.io/brms-ws/02_prior_predictive_checks_rt.html) · [Grammaticality (`02_prior_predictive_checks_gram.html`)](https://jobschepens.github.io/brms-ws/02_prior_predictive_checks_gram.html)
+- **Module 3 — Posterior Predictive Checks:** [Reaction times (`03_posterior_predictive_checks_rt.html`)](https://jobschepens.github.io/brms-ws/03_posterior_predictive_checks_rt.html) · [Grammaticality (`03_posterior_predictive_checks_gram.html`)](https://jobschepens.github.io/brms-ws/03_posterior_predictive_checks_gram.html)
+- **Module 4 — Comparing Priors (Sensitivity Analysis):** [Reaction times (`04_comparing_priors_rt.html`)](https://jobschepens.github.io/brms-ws/04_comparing_priors_rt.html)
 
 **References:**
 - [brms documentation](https://paul-buerkner.github.io/brms/)

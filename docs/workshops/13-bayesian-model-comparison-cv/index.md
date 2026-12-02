@@ -12,7 +12,7 @@
 | Speaker | Job Schepens, Project S, CRC 1252 |
 | Prerequisites | See prerequisites below. |
 | Materials status | Notebook and repository materials are available below; additional materials may follow. |
-| Slides / recording | No slide deck or recording is currently listed. |
+| Slides / recording | [Rendered notebook: `05_loo.html`](https://jobschepens.github.io/brms-ws/05_loo.html) · [GitHub repository](https://github.com/jobschepens/brms-ws) |
 
 </div>
 

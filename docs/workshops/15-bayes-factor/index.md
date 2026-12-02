@@ -12,7 +12,7 @@
 | Speaker | Job Schepens, Project S, CRC 1252 |
 | Prerequisites | See prerequisites below. |
 | Materials status | Resource links are available below. |
-| Slides / recording | No slide deck or recording is currently listed. |
+| Slides / recording | [`07_bayes_factors.html`](https://jobschepens.github.io/brms-ws/07_bayes_factors.html) · [`06_sequential_testing.html`](https://jobschepens.github.io/brms-ws/06_sequential_testing.html) · [GitHub repository](https://github.com/jobschepens/brms-ws) |
 
 </div>
 

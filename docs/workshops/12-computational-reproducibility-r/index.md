@@ -9,7 +9,7 @@
 | Location | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne |
 | Speaker | Luke Günther, Project S, CRC 1252 |
 | Prerequisites | No formal prerequisites listed on this page. |
-| Materials status | Placeholder materials are listed; additional resources may still be added. |
+| Materials status | Example reproducible R repository linked below; session slides may still be added. |
 | Slides / recording | Slides are marked as still to be added; no recording is listed. |
 
 </div>
@@ -34,7 +34,7 @@ Reproducible research workflows in R. We will cover R Markdown/Quarto, package m
 
 ## Materials
 - Slides (to be added)
-- Example projects (to be added)
+- **Example reproducible R + Stan project:** [jobschepens/brms-ws](https://github.com/jobschepens/brms-ws) — CRC 1252 workshop repository demonstrating Docker / Docker Hub, GitHub Container Registry, Binder, and VS Code Dev Containers for reproducible R/Quarto workflows.
 
 ## Related
 - See schedule entry in `agenda/winter-2025-26-schedule.md` for context.

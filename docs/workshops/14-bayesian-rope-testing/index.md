@@ -12,7 +12,7 @@
 | Speaker | Job Schepens, Project S, CRC 1252 |
 | Prerequisites | See prerequisites below. |
 | Materials status | Tutorial and repository materials are available below. |
-| Slides / recording | No slide deck or recording is currently listed. |
+| Slides / recording | [Rendered tutorial: `06_rope.html`](https://jobschepens.github.io/brms-ws/06_rope.html) · [GitHub repository](https://github.com/jobschepens/brms-ws) |
 
 </div>
 
