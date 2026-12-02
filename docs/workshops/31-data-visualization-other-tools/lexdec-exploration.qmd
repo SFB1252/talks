@@ -501,7 +501,7 @@ range, where words are sparse.
 ```{r}
 #| label: fig-rt-length
 #| fig-height: 4.8
-#| fig-cap: "Reaction time by word length. Dots are trials (jittered, low opacity); the box shows the median and quartiles; the coral points are means with 95% confidence intervals across trials. Hover over a trial to identify it."
+#| fig-cap: "Reaction time by word length. Dots are trials (jittered, low opacity); the coral point is the mean with a 95% confidence interval. Hover over a trial to identify it."
 
 len_sum <- lexdec |>
   group_by(Length) |>
@@ -520,8 +520,6 @@ len_sum <- lexdec |>
 
 p <- ggplot(lexdec, aes(factor(Length), RTms, text = tip)) +
   geom_jitter(width = 0.18, height = 0, size = 0.7, alpha = 0.12, colour = uzk_blue) +
-  geom_boxplot(width = 0.5, fill = NA, colour = uzk_muted, outlier.shape = NA,
-               linewidth = 0.4) +
   geom_pointrange(data = len_sum, aes(factor(Length), m, ymin = lo, ymax = hi, text = tip),
                   colour = uzk_coral, size = 0.45) +
   labs(x = "Word length (letters)", y = "RT (ms)")
