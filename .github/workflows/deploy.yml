@@ -35,29 +35,42 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      - name: Cache pip dependencies
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
+          cache: "pip"
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
+
+      - name: Cache rendered Quarto presentations
+        id: cache-quarto
+        uses: actions/cache@v5
+        with:
+          path: |
+            docs/workshops/22-version-control-collaboration-workflows/slides.html
+            docs/workshops/23-latex-getting-started/slides.html
+            docs/workshops/24-latex-thesis-workflows/slides.html
+            docs/workshops/25-licensing/slides.html
+            docs/workshops/26-smlp2026-recap/slides.html
+            docs/workshops/28-data-management-plans-in-practice/slides.html
+            docs/workshops/29-backups/slides.html
+            docs/workshops/30-data-visualization-ggplot2/slides.html
+            docs/workshops/30-data-visualization-ggplot2/slides-advanced.html
+            docs/workshops/30-data-visualization-ggplot2/slides-sfb.html
+            docs/resources/crc-day-2026/slides.html
+            docs/resources/crc-day-2026/slides_files
+          key: quarto-slides-v1-${{ hashFiles('docs/workshops/22-version-control-collaboration-workflows/slides.qmd', 'docs/workshops/23-latex-getting-started/slides.qmd', 'docs/workshops/23-latex-getting-started/references.bib', 'docs/workshops/24-latex-thesis-workflows/slides.qmd', 'docs/workshops/24-latex-thesis-workflows/figures/**', 'docs/workshops/24-latex-thesis-workflows/*.bib', 'docs/workshops/24-latex-thesis-workflows/*.csl', 'docs/workshops/25-licensing/slides.qmd', 'docs/workshops/25-licensing/references.bib', 'docs/workshops/26-smlp2026-recap/slides.qmd', 'docs/workshops/26-smlp2026-recap/references.bib', 'docs/workshops/28-data-management-plans-in-practice/slides.qmd', 'docs/workshops/28-data-management-plans-in-practice/images/**', 'docs/workshops/29-backups/slides.qmd', 'docs/workshops/29-backups/images/**', 'docs/workshops/30-data-visualization-ggplot2/*.qmd', 'docs/workshops/30-data-visualization-ggplot2/_quarto*.yml', 'docs/workshops/30-data-visualization-ggplot2/DESCRIPTION', 'docs/workshops/30-data-visualization-ggplot2/references.bib', 'docs/workshops/30-data-visualization-ggplot2/ai-assistance-meta.html', 'docs/workshops/30-data-visualization-ggplot2/data/**', 'docs/resources/crc-day-2026/slides.qmd', 'docs/resources/crc-day-2026/mytheme.scss', 'docs/resources/crc-day-2026/references.bib', 'docs/stylesheets/mytheme.scss', 'docs/stylesheets/slides.css', 'docs/stylesheets/fonts/**', 'docs/logo.png') }}
 
       - name: Setup Quarto
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Setup R
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
 
       - name: Install R dependencies
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
           working-directory: docs/workshops/30-data-visualization-ggplot2
@@ -65,6 +78,7 @@ jobs:
           install-quarto: false
 
       - name: Render Quarto presentations
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         run: |
           quarto render docs/workshops/22-version-control-collaboration-workflows/slides.qmd
           quarto render docs/workshops/23-latex-getting-started/slides.qmd
@@ -128,15 +142,37 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Cache rendered Quarto presentations
+        id: cache-quarto
+        uses: actions/cache@v5
+        with:
+          path: |
+            docs/workshops/22-version-control-collaboration-workflows/slides.html
+            docs/workshops/23-latex-getting-started/slides.html
+            docs/workshops/24-latex-thesis-workflows/slides.html
+            docs/workshops/25-licensing/slides.html
+            docs/workshops/26-smlp2026-recap/slides.html
+            docs/workshops/28-data-management-plans-in-practice/slides.html
+            docs/workshops/29-backups/slides.html
+            docs/workshops/30-data-visualization-ggplot2/slides.html
+            docs/workshops/30-data-visualization-ggplot2/slides-advanced.html
+            docs/workshops/30-data-visualization-ggplot2/slides-sfb.html
+            docs/resources/crc-day-2026/slides.html
+            docs/resources/crc-day-2026/slides_files
+          key: quarto-slides-v1-${{ hashFiles('docs/workshops/22-version-control-collaboration-workflows/slides.qmd', 'docs/workshops/23-latex-getting-started/slides.qmd', 'docs/workshops/23-latex-getting-started/references.bib', 'docs/workshops/24-latex-thesis-workflows/slides.qmd', 'docs/workshops/24-latex-thesis-workflows/figures/**', 'docs/workshops/24-latex-thesis-workflows/*.bib', 'docs/workshops/24-latex-thesis-workflows/*.csl', 'docs/workshops/25-licensing/slides.qmd', 'docs/workshops/25-licensing/references.bib', 'docs/workshops/26-smlp2026-recap/slides.qmd', 'docs/workshops/26-smlp2026-recap/references.bib', 'docs/workshops/28-data-management-plans-in-practice/slides.qmd', 'docs/workshops/28-data-management-plans-in-practice/images/**', 'docs/workshops/29-backups/slides.qmd', 'docs/workshops/29-backups/images/**', 'docs/workshops/30-data-visualization-ggplot2/*.qmd', 'docs/workshops/30-data-visualization-ggplot2/_quarto*.yml', 'docs/workshops/30-data-visualization-ggplot2/DESCRIPTION', 'docs/workshops/30-data-visualization-ggplot2/references.bib', 'docs/workshops/30-data-visualization-ggplot2/ai-assistance-meta.html', 'docs/workshops/30-data-visualization-ggplot2/data/**', 'docs/resources/crc-day-2026/slides.qmd', 'docs/resources/crc-day-2026/mytheme.scss', 'docs/resources/crc-day-2026/references.bib', 'docs/stylesheets/mytheme.scss', 'docs/stylesheets/slides.css', 'docs/stylesheets/fonts/**', 'docs/logo.png') }}
+
       - name: Setup Quarto
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Setup R
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
 
       - name: Install R dependencies
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
           working-directory: docs/workshops/30-data-visualization-ggplot2
@@ -144,6 +180,7 @@ jobs:
           install-quarto: false
 
       - name: Render Quarto presentations
+        if: steps.cache-quarto.outputs.cache-hit != 'true'
         run: |
           quarto render docs/workshops/22-version-control-collaboration-workflows/slides.qmd
           quarto render docs/workshops/23-latex-getting-started/slides.qmd
