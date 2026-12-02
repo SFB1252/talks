@@ -3,9 +3,15 @@
 
 timeout = 20            # seconds per request
 max_retries = 3
-retry_wait_time = 2
-max_concurrency = 8
+retry_wait_time = 5
+max_concurrency = 4
 max_redirects = 10
+
+# Check self-repo blob links via raw.githubusercontent.com to avoid GitHub web
+# frontend 503 throttling on concurrent /blob/ HTML requests.
+remap = [
+  "^https://github\\.com/SFB1252/talks/blob/main/(.*)$ https://raw.githubusercontent.com/SFB1252/talks/main/$1",
+]
 
 # Healthy status codes (was aliveStatusCodes). 403 is accepted because some
 # sites block automated clients; without it those links would fail every run.

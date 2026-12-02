@@ -9,20 +9,25 @@ on:
 jobs:
   quality-check:
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: 'pip'
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: '18'
+          node-version: '22'
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
@@ -44,6 +49,7 @@ jobs:
         run: mkdocs build
         env:
           MKDOCS_ENV: production
+          MKDOCS_COMMITTERS_ENABLED: "false"
 
       - name: Test HTML output
         run: |
@@ -54,26 +60,33 @@ jobs:
   accessibility-check:
     runs-on: ubuntu-latest
     needs: quality-check
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: 'pip'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
       - name: Build site
         run: mkdocs build
+        env:
+          MKDOCS_COMMITTERS_ENABLED: "false"
 
       - name: Setup Node.js for accessibility testing
         uses: actions/setup-node@v6
         with:
-          node-version: '18'
+          node-version: '22'
 
       - name: Install accessibility tools
         run: npm install -g @axe-core/cli http-server browser-driver-manager
@@ -150,6 +163,6 @@ jobs:
           echo ""
           echo "🎓 Build Summary:"
           echo "Build system: MkDocs with Material theme"
-          echo "Python version: 3.11"
-          echo "Node.js version: 18"
+          echo "Python version: 3.12"
+          echo "Node.js version: 22"
           echo "Status: ✅ All quality checks completed"
