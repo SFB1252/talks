@@ -29,7 +29,7 @@ academic best practices.
   Accessible, Interoperable, Reusable
 - [DFG Guidelines on Handling Research Data](https://www.dfg.de/en/research_funding/principles_dfg_funding/research_data/) -
   German Research Foundation guidelines
-- [CLARIN-D](https://www.clarin-d.net/) - Digital research infrastructure for
+- [CLARIN-D](https://www.clarin-d.de/) - Digital research infrastructure for
   humanities
 - [re3data.org](https://www.re3data.org/) - Registry of research data
   repositories

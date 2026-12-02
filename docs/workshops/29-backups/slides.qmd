@@ -277,7 +277,7 @@ and the account not deleted or hacked
 :::
 
 ::: {.column width="45%"}
-![You never knew...](images/img_04.png)
+![You never knew...](images/img_04.jpg)
 :::
 
 ::::
@@ -362,7 +362,7 @@ You have probably heard of some "horror stories" of data loss. They are all very
 :::
 
 ::: {.column width="45%"}
-![Digital data is very fragile](images/img_05.png)
+![Digital data is very fragile](images/img_05.jpg)
 :::
 
 ::::

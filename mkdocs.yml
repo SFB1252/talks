@@ -6,6 +6,7 @@ site_url: "https://sfb1252.github.io/talks"
 # Repository information
 repo_url: "https://github.com/sfb1252/talks"
 repo_name: "sfb1252/talks"
+edit_uri: "edit/main/docs/"
 
 # Documentation directory
 docs_dir: "docs"
@@ -52,6 +53,7 @@ theme:
     - content.tabs.link
     - content.code.annotation
     - content.code.copy
+    - content.action.edit
 
 # MkDocs hooks (render the self-declared AI-assistance badge)
 hooks:

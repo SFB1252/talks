@@ -58,13 +58,12 @@ exclude = [
   'georgis-LLM',
   'slides\.html$',
   'slides-advanced\.html$',
+  'slides-sfb\.html$',
 
   # Known-broken or inaccessible from CI (carried over from the linkspector config)
   'https://farm\.pcibex\.ne/p/XmseQO/',
   'https://uni-koeln\.sciebo\.de/f/990545907',
-  'https://www\.clarin-d\.net',
   'https://www\.unesco\.org/en/artificial-intelligence',
-  'https://web\.dev/mobile',
   'https://standards\.ieee\.org/initiatives/artificial-intelligence-systems',
   'https://archive\.mpi\.nl/tla/elan',
 

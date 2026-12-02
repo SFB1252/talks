@@ -34,7 +34,7 @@ Manual and automated approaches to linguistic data analysis.
 **Note:** This presentation was generated almost completely with Claude
 Sonnet 4.
 
-- [🤖 Automatic Annotation Tools](Automatic%20Annotation%20Tools_JobFafa.pptx) -
+- [🤖 Automatic Annotation Tools (PDF)](Automatic%20Annotation%20Tools_JobFafa.pdf) -
   Brown bag lunch presentation by Job Schepens and Fahime Same (formerly INF)
 
 **Note:** This presentation was given during a brown bag lunch session last
@@ -50,7 +50,7 @@ year.
 
 ## Additional Resources
 
-- [CLARIN-D](https://www.clarin-d.net/) - Digital research infrastructure for
+- [CLARIN-D](https://www.clarin-d.de/) - Digital research infrastructure for
   humanities
 - [ELAN Documentation](https://archive.mpi.nl/tla/elan) - Multimedia annotation
   tool
