@@ -64,3 +64,7 @@ reproducibility.
   different research types
 - [Why Preregister?](https://www.cos.io/initiatives/prereg) - Benefits and best
   practices
+
+---
+
+[← Back to Workshop Overview](../index.md)

@@ -67,4 +67,8 @@ We will learn how to specify domain-specific priors, validate them with prior an
 - [Stan prior choice recommendations](https://github.com/stan-dev/stan/wiki/Prior-Choice-Recommendations)
 
 ## Related
-- See schedule entry in `agenda/winter-2025-26-schedule.md` for context.
+- See the [Winter 2025-26 schedule](../../agenda/winter-2025-26-schedule.md) for context.
+
+---
+
+[← Back to Workshop Overview](../index.md)

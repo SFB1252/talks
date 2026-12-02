@@ -7,7 +7,7 @@
 | Date | 3 June 2026 |
 | Time | 14:00 - 15:30 |
 | Location | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne |
-| Speakers | TBC |
+| Speakers | Job Schepens |
 | Prerequisites | No prior LaTeX experience required. Bringing a laptop is recommended. |
 | Materials status | Slides are available. |
 | Slides / recording | [HTML slides](slides.html) are linked below; no recording is currently listed. |
@@ -90,3 +90,7 @@ and BetterBibTeX, and closes with a hands-on exercise.
 - [Zotero — Reference Manager](https://www.zotero.org)
 - [BetterBibTeX for Zotero](https://retorque.re/zotero-better-bibtex/)
 - [tex.stackexchange.com](https://tex.stackexchange.com)
+
+---
+
+[← Back to Workshop Overview](../index.md)

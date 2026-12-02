@@ -11,7 +11,7 @@
 | Location           | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne |
 | Speaker            | Lukas Lammers, Job Schepens                                           |
 | Prerequisites      | Bring your laptop and note where your research data is currently kept |
-| Materials status   | Upcoming workshop — materials will be added before the session.       |
+| Materials status   | Available — HTML slides linked below.                                 |
 | Slides / recording | [HTML slides](slides.html)                                            |
 
 </div>
@@ -36,7 +36,7 @@ Data loss is one of the most common yet preventable disruptions to research. Thi
 - **Date:** 4 November 2026
 - **Time:** 14:00 - 15:30
 - **Location:** House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne
-- **Speaker:** TBC
+- **Speaker:** Lukas Lammers, Job Schepens
 
 ## Related CRC 1252 Workshops
 

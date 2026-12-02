@@ -24,3 +24,7 @@ Writing a data management plan (DMP) is often an unpopular task. However, fundin
 - Understanding what content is important in a DMP
 - Recommendations for software to support implementation
 - Raising awareness for the relevance of DMPs
+
+---
+
+[← Back to Workshop Overview](../index.md)

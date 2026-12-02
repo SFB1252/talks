@@ -40,3 +40,7 @@ Materials for this workshop will be added here.
 
 - [Declaration of Helsinki](https://www.wma.net/policies-post/wma-declaration-of-helsinki-ethical-principles-for-medical-research-involving-human-subjects/)
 - [European Code of Conduct for Research Integrity](https://www.allea.org/wp-content/uploads/2017/05/ALLEA-European-Code-of-Conduct-for-Research-Integrity-2017.pdf)
+
+---
+
+[← Back to Workshop Overview](../index.md)

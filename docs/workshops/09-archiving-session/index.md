@@ -37,4 +37,8 @@ Long-term data preservation strategies, standards, and institutional repository 
 - Templates/checklists (to be added)
 
 ## Related
-- See schedule entry in `agenda/winter-2025-26-schedule.md` for context.
+- See the [Winter 2025-26 schedule](../../agenda/winter-2025-26-schedule.md) for context.
+
+---
+
+[← Back to Workshop Overview](../index.md)

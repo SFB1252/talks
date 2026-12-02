@@ -7,7 +7,7 @@
 | Date | 15 July 2026 |
 | Time | 14:00 - 15:30 |
 | Location | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne |
-| Speakers | TBC |
+| Speakers | Job Schepens |
 | Prerequisites | None |
 | Materials status | Slides are available. |
 | Slides / recording | [HTML slides](slides.html) |
@@ -59,3 +59,7 @@ This session focuses on educating linguistics researchers about general data and
 - [Choose an open source license](https://choosealicense.com/)
 - [Creative Commons Licenses](https://creativecommons.org/licenses/)
 - [The Turing Way: Licensing](https://the-turing-way.netlify.app/reproducible-research/licensing.html)
+
+---
+
+[← Back to Workshop Overview](../index.md)

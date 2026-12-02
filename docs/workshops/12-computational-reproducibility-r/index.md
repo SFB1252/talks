@@ -37,4 +37,8 @@ Reproducible research workflows in R. We will cover R Markdown/Quarto, package m
 - **Example reproducible R + Stan project:** [jobschepens/brms-ws](https://github.com/jobschepens/brms-ws) — CRC 1252 workshop repository demonstrating Docker / Docker Hub, GitHub Container Registry, Binder, and VS Code Dev Containers for reproducible R/Quarto workflows.
 
 ## Related
-- See schedule entry in `agenda/winter-2025-26-schedule.md` for context.
+- See the [Winter 2025-26 schedule](../../agenda/winter-2025-26-schedule.md) for context.
+
+---
+
+[← Back to Workshop Overview](../index.md)

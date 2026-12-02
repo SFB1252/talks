@@ -61,6 +61,10 @@ venv/
 *.out
 *.synctex.gz
 *.toc
+*.bcf
+*.run.xml
+*.fff
+*.ttt
 
 # Large Files (>50MB should be tracked with Git LFS)
 *.zip

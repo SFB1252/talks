@@ -34,3 +34,7 @@ Materials for this workshop will be added here.
 
 - [DFG Guidelines for Safeguarding Good Research Practice](https://www.dfg.de/en/research_funding/principles_dfg_funding/good_scientific_practice/)
 - [University of Cologne Guidelines on Good Scientific Practice](https://uni-koeln.de/forschung/ueberblick/wissenschaftliche-grundsaetze/gute-wissenschaftliche-praxis)
+
+---
+
+[← Back to Workshop Overview](../index.md)

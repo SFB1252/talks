@@ -51,3 +51,7 @@ gitlab.nrw can support personal and collaborative projects.
 
 - [GitHub Skills](https://skills.github.com/)
 - [Git documentation](https://git-scm.com/doc)
+
+---
+
+[← Back to Workshop Overview](../index.md)

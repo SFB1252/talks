@@ -7,7 +7,7 @@
 | Date | 20 May 2026 |
 | Time | 14:00 - 15:30 |
 | Location | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne |
-| Speakers | TBC |
+| Speakers | Job Schepens |
 | Prerequisites | Familiarity with basic Git concepts such as repositories and commits is recommended. |
 | Materials status | Draft slides are available below. |
 | Slides / recording | [HTML slides](slides.html) are linked below; no recording is currently listed. |
@@ -45,3 +45,7 @@ review, and project organization for shared research work.
 - [GitHub Docs: Collaborating with pull requests](https://docs.github.com/en/pull-requests)
 - [GitLab Docs: Merge requests](https://docs.gitlab.com/ee/user/project/merge_requests/)
 - [Happy Git and GitHub for the useR](https://happygitwithr.com/)
+
+---
+
+[← Back to Workshop Overview](../index.md)

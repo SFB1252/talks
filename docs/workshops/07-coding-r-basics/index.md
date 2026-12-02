@@ -76,3 +76,7 @@ Before the workshop, please:
 
 This workshop prepares participants for the advanced "Computational
 Reproducibility Session using R" workshop later in the semester.
+
+---
+
+[← Back to Workshop Overview](../index.md)

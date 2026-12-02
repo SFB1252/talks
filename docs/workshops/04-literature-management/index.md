@@ -47,3 +47,7 @@ citing, and sharing research sources.
   citation formats
 - [Mendeley](https://www.mendeley.com/) - Alternative reference manager
 - [EndNote](https://endnote.com/) - Professional reference management
+
+---
+
+[← Back to Workshop Overview](../index.md)

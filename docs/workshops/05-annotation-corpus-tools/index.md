@@ -58,3 +58,7 @@ year.
   annotation platform
 - [Natural Language Toolkit (NLTK)](https://www.nltk.org/) - Python library for
   NLP
+
+---
+
+[← Back to Workshop Overview](../index.md)

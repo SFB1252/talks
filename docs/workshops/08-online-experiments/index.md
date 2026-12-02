@@ -190,3 +190,7 @@ Contact: ooezsoy@uni-koeln.de
 
 This workshop complements the ethics approval and preregistration workshops in
 understanding online research methodology.
+
+---
+
+[← Back to Workshop Overview](../index.md)

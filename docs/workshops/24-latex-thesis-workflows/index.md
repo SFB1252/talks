@@ -7,7 +7,7 @@
 | Date | 17 June 2026 |
 | Time | 14:00 - 15:30 |
 | Location | House of Prominence, Attic (Top floor), Luxemburger Str. 299, Cologne |
-| Speakers | TBC |
+| Speakers | Job Schepens |
 | Prerequisites | Basic familiarity with LaTeX document structure is recommended (Session 1). |
 | Materials status | Slides are available. |
 | Slides / recording | [HTML slides](slides.html) are linked below; no recording is currently listed. |
@@ -86,3 +86,7 @@ integrate LaTeX with the broader research workflow.
 - [Overleaf thesis templates](https://www.overleaf.com/gallery/tagged/thesis)
 - [TeX Stack Exchange](https://tex.stackexchange.com/)
 - [A not so short introduction to LaTeX2e](https://tobi.oetiker.ch/lshort/lshort.pdf)
+
+---
+
+[← Back to Workshop Overview](../index.md)

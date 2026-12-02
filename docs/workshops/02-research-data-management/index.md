@@ -38,3 +38,7 @@ lifecycle.
 - [FAIR Data Principles](https://doi.org/10.1038/sdata.2016.18)
 - [Research Data Management at University of Cologne](https://fdm.uni-koeln.de/)
 - [DFG Guidelines on Handling Research Data](https://www.dfg.de/en/research_funding/principles_dfg_funding/research_data/)
+
+---
+
+[← Back to Workshop Overview](../index.md)
