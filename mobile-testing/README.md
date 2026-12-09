@@ -534,7 +534,7 @@ Before each release, verify:
 
 - [Google Mobile SEO Guide](https://developers.google.com/search/mobile-sites)
 - [MDN Responsive Design](https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design)
-- [Web.dev Mobile Performance](https://web.dev/mobile/)
+- [Web.dev Mobile Performance](https://web.dev/performance)
 
 ### University Resources
 

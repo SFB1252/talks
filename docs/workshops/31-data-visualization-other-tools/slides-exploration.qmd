@@ -315,10 +315,10 @@ Browser libraries run directly on static hosts (GitHub Pages, git.nrw Pages, Zen
 
 | Tool | Mental model | Typical size | Built-in interaction | Reach for it when… |
 | --- | --- | --- | --- | --- |
-| **[Altair / Vega-Lite](examples/index.html#demo-vega)** | Declarative JSON grammar | ~20 lines | Pan, zoom, tooltips, linked brushes | You want reproducible specs from Python or JSON with linked views |
-| **[Observable Plot](examples/index.html#demo-plot)** | Grammar of graphics (JS) | ~15 lines | Tooltips, facets, tidy marks | You want concise web charts in plain JS or Quarto `{ojs}` |
-| **[Apache ECharts](examples/index.html#demo-echarts)** | Option object (Canvas) | ~30 lines | Zoom sliders, smooth hover, toggles | You have many series or need fast canvas interaction |
-| **[D3.js](examples/index.html#demo-d3)** | Low-level DOM + scales | 60–150+ lines | Whatever you wire by hand | No standard chart library has the mark or layout you need |
+| **[Altair / Vega-Lite](examples/index.html#vega-lite)** | Declarative JSON grammar | ~20 lines | Pan, zoom, tooltips, linked brushes | You want reproducible specs from Python or JSON with linked views |
+| **[Observable Plot](examples/index.html#observable-plot)** | Grammar of graphics (JS) | ~15 lines | Tooltips, facets, tidy marks | You want concise web charts in plain JS or Quarto `{ojs}` |
+| **[Apache ECharts](examples/index.html#echarts)** | Option object (Canvas) | ~30 lines | Zoom sliders, smooth hover, toggles | You have many series or need fast canvas interaction |
+| **[D3.js](examples/index.html#d3)** | Low-level DOM + scales | 60–150+ lines | Whatever you wire by hand | No standard chart library has the mark or layout you need |
 
 ::: {.callout-note}
 **Rule of thumb:** start with **Observable Plot** or **Vega-Lite**; drop to **D3** only when the mark you need does not exist. Try all four live (with code and AI prompts) at **[examples/index.html](examples/index.html)**.

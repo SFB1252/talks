@@ -35,7 +35,7 @@ The [UzK KI-Richtlinie](https://am.uni-koeln.de/e45267/data/records54900/AM_2026
 
 | Requirement | Rule |
 |---|---|
-| Approved tools (§4, §7) | Only [KI-Whitelist](https://itcc.uni-koeln.de/services/software/kuenstliche-intelligenz/ki-whitelist) tools for official use |
+| Approved tools (§4, §7) | Only [KI-Whitelist](https://itcc.uni-koeln.de/services/support-information/kuenstliche-intelligenz/ki-whitelist) tools for official use |
 | Low-risk exception (§10) | Browser-based tools off-whitelist permitted if no sensitive data is entered |
 | Input data (§8) | Sensitive data (personal, confidential, trade secrets, research secrets) prohibited in public cloud; self-hosted/private cloud only |
 | Output verification (§9.1) | Mandatory check for correctness, validity, completeness, hallucinations, and bias before publication |
@@ -53,7 +53,7 @@ The [UzK KI-Richtlinie](https://am.uni-koeln.de/e45267/data/records54900/AM_2026
 
 ### Other Applicable Guidelines
 
-- **DFG**: Transparency and existing research integrity standards — [wissenschaftliche-integritaet.de](https://wissenschaftliche-integritaet.de/verwendung-generativer-modelle/)
+- **DFG**: Transparency and existing research integrity standards — [wissenschaftliche-integritaet.de](https://www.wissenschaftliche-integritaet.de/de/ki-gwp)
 - **ACL**: Transparency and accountability in NLP research — [Responsible NLP Research](https://aclrollingreview.org/responsibleNLPresearch/)
 - **Wikipedia**: Verification-first; no generating articles from scratch — [guidance](https://en.wikipedia.org/wiki/Wikipedia:Writing_articles_with_large_language_models)
 
@@ -79,7 +79,7 @@ For a broad critical perspective, see [Prof. Dr. Dagmar Monett's bibliography of
 
 A quick check before starting:
 
-1. Is the tool on the [KI-Whitelist](https://itcc.uni-koeln.de/services/software/kuenstliche-intelligenz/ki-whitelist)? If not, the §10 exception applies only if no sensitive data will be entered — worth confirming before you start.
+1. Is the tool on the [KI-Whitelist](https://itcc.uni-koeln.de/services/support-information/kuenstliche-intelligenz/ki-whitelist)? If not, the §10 exception applies only if no sensitive data will be entered — worth confirming before you start.
 2. What is the risk level of the application? Define an appropriate level of human oversight (see Annex 2.7 table in the regulatory section above).
 3. Is there a named person with final responsibility for this application? (§2.4b)
 
@@ -133,7 +133,7 @@ Keeping a brief record of AI use serves both research reproducibility and instit
 
 A practical reference for AI use at UzK — covers the main requirements from the KI-Richtlinie:
 
-1. ☐ Tool on [KI-Whitelist](https://itcc.uni-koeln.de/services/software/kuenstliche-intelligenz/ki-whitelist) or §10 exception confirmed
+1. ☐ Tool on [KI-Whitelist](https://itcc.uni-koeln.de/services/support-information/kuenstliche-intelligenz/ki-whitelist) or §10 exception confirmed
 2. ☐ Named person with final responsibility designated (§2.4b)
 3. ☐ Risk level assessed; appropriate control model defined (Annex 2.7)
 4. ☐ No sensitive data entered into public cloud services (§8)
@@ -149,9 +149,9 @@ A practical reference for AI use at UzK — covers the main requirements from th
 ### Policies and Regulations
 
 - [University of Cologne KI-Richtlinie](https://am.uni-koeln.de/e45267/data/records54900/AM_2026-02_KI_RL_ger.pdf) (January 2026)
-- [UzK KI-Whitelist](https://itcc.uni-koeln.de/services/software/kuenstliche-intelligenz/ki-whitelist)
+- [UzK KI-Whitelist](https://itcc.uni-koeln.de/services/support-information/kuenstliche-intelligenz/ki-whitelist)
 - [EU AI Act Compliance Checker](https://artificialintelligenceact.eu/assessment/eu-ai-act-compliance-checker/)
-- [DFG Guidelines on Generative Models](https://wissenschaftliche-integritaet.de/verwendung-generativer-modelle/)
+- [DFG Guidelines on Generative Models](https://www.wissenschaftliche-integritaet.de/de/ki-gwp)
 - [ACL Responsible NLP Research](https://aclrollingreview.org/responsibleNLPresearch/)
 - [ACM Code of Ethics](https://www.acm.org/code-of-ethics)
 - [UNESCO AI Ethics Recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics)
