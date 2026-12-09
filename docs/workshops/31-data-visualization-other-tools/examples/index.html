@@ -194,7 +194,132 @@
   }
 
   footer { color: var(--muted); font-size: 0.82rem; padding: 1.5rem 24px 3rem; }
-  code { font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+  code { font-family: "Fira Code", ui-monospace, monospace; font-size: 0.88em; }
+
+  /* --- navigation and the clickable availability table ------------------ */
+  html { scroll-behavior: smooth; }
+  a { color: var(--blue); }
+  a:hover { color: var(--coral); }
+  .table-wrap { overflow-x: auto; margin: 0.4rem 0 1.2rem; }
+  .table-wrap table { min-width: 760px; }
+  tbody tr.jump { cursor: pointer; }
+  tbody tr.jump:hover, tbody tr.jump:focus-within { background: #eaf4f9; }
+  tbody tr.jump td:first-child { font-weight: 700; color: var(--blue); }
+  .jump-arrow { text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .jump-arrow span { color: var(--coral); }
+  td.none { color: #8aa0aa; }
+  section.demo { scroll-margin-top: 18px; }
+  .demo-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .demo-head h2 { margin: 0 0 0.2rem; }
+  .back-table {
+    color: var(--muted);
+    font-size: 0.76rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .back-table:hover { color: var(--blue); }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0.7rem; }
+  .tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: #e7f1f6;
+    color: var(--blue);
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+  }
+  .tag.alt { background: #fdeceb; color: #a63a35; }
+  .try {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.55rem 0.7rem;
+    margin: 0.7rem 0 0.85rem;
+    font-size: 0.87rem;
+    color: #344b56;
+  }
+  .try strong { color: var(--blue); }
+  kbd {
+    font-family: inherit;
+    font-size: 0.85em;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 0 0.3em;
+    background: #fff;
+  }
+  .chart { position: relative; }
+  #d3-chart rect { cursor: pointer; }
+  #d3-chart rect:focus { outline: 2px solid var(--coral); outline-offset: 2px; }
+  .chart-tip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+    background: #102631;
+    color: #fff;
+    padding: 0.4rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    transform: translate(-50%, -115%);
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(16, 38, 49, 0.25);
+  }
+  .chart-tip strong { color: #ffd7d4; }
+  .snippet { margin-top: 0.9rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  .snippet summary {
+    cursor: pointer;
+    padding: 0.45rem 0.65rem;
+    color: var(--blue);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .snippet summary:hover { background: var(--surface); }
+  .snippet .code-wrap { position: relative; }
+  .snippet pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    background: #0f2632;
+    color: #e6f0f4;
+    overflow: auto;
+    max-height: 430px;
+    border-radius: 0 0 4px 4px;
+    font-size: 0.76rem;
+    line-height: 1.55;
+  }
+  .snippet pre code { white-space: pre; }
+  .copy-btn {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    border: 1px solid #3c5b69;
+    background: #183745;
+    color: #dcecf3;
+    border-radius: 3px;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.45rem;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+  .copy-btn:hover { opacity: 1; }
+  .choose { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 0.8rem 1rem; margin: 1.2rem 0; }
+  .choose h2 { color: var(--blue); font-size: 1.05rem; margin: 0 0 0.4rem; }
+  .choose ul { margin: 0.3rem 0 0; padding-left: 1.2rem; font-size: 0.92rem; }
+  .choose li { margin: 0.18rem 0; }
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: 14px; padding-right: 14px; }
+    h1 { font-size: 1.55rem; }
+    section.demo { padding: 0.8rem 0.8rem 0.9rem; }
+    .demo-head { display: block; }
+    .back-table { display: inline-block; margin-bottom: 0.4rem; }
+  }
 </style>
 </head>
 <body>
@@ -213,356 +338,563 @@
     your own CSV), see <a href="https://jobsch-vis.hf.space">the Hugging Face Space</a>.
   </div>
 
-  <h2 id="what-runs-where">What runs where</h2>
-  <p style="margin-top:-0.4rem; color:var(--muted); font-size:0.9rem;">Click a tool to jump to its live example below or its workshop reference.</p>
+  <h2 id="table">What runs where</h2>
+  <p style="font-size:0.9rem;color:#344b56;margin:0.2rem 0 0.6rem;">
+    The <strong>Live demo</strong> column links straight to the figure. The whole row is clickable,
+    so you can also click the tool name. Rows without a link are listed for comparison but are not
+    demoed here; some of them need a desktop install, a server process, or a hosted account.
+  </p>
   <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>Tool</th><th>On GitHub Pages</th><th>How</th></tr>
+      <tr><th>Tool</th><th>On GitHub Pages</th><th>How</th><th>Live demo</th></tr>
     </thead>
     <tbody>
-      <tr>
-        <td><a href="#demo-plot"><strong>Observable Plot</strong></a> <a class="jump-badge" href="#demo-plot">Demo 1 ↓</a></td>
-        <td class="yes">Yes</td>
-        <td>A JavaScript grammar of graphics; one script tag and a container.</td>
+      <tr><td>ggplot2, plotnine, matplotlib, seaborn</td><td class="yes">Yes, as images</td><td>Render locally or in CI; commit PNG/SVG or embed them in HTML.</td><td class="none">—</td></tr>
+      <tr class="jump" data-target="#plotly">
+        <td>Plotly</td><td class="yes">Yes</td><td>Standalone HTML with <code>plotly.js</code> (inline or vendored).</td>
+        <td><a class="jump-arrow" href="#plotly">5 · Plotly <span aria-hidden="true">↘</span></a></td>
       </tr>
-      <tr>
-        <td><a href="#demo-d3"><strong>D3.js</strong></a> <a class="jump-badge" href="#demo-d3">Demo 2 ↓</a></td>
-        <td class="yes">Yes</td>
-        <td>Client-side SVG/canvas building blocks; no build step required.</td>
+      <tr class="jump" data-target="#vega-lite">
+        <td>Altair / Vega-Lite</td><td class="yes">Yes</td><td>Export the Vega-Lite spec; <code>vega-embed</code> renders it in the browser.</td>
+        <td><a class="jump-arrow" href="#vega-lite">3 · Vega-Lite <span aria-hidden="true">↘</span></a></td>
       </tr>
-      <tr>
-        <td><a href="#demo-vega"><strong>Altair / Vega-Lite</strong></a> <a class="jump-badge" href="#demo-vega">Demo 3 ↓</a></td>
-        <td class="yes">Yes</td>
-        <td>Export the declarative Vega-Lite JSON spec; <code>vega-embed</code> renders it in the browser.</td>
+      <tr class="jump" data-target="#observable-plot">
+        <td>Observable Plot</td><td class="yes">Yes</td><td>A JavaScript library; one script tag and a container.</td>
+        <td><a class="jump-arrow" href="#observable-plot">1 · Observable Plot <span aria-hidden="true">↘</span></a></td>
       </tr>
-      <tr>
-        <td><a href="#demo-echarts"><strong>Apache ECharts</strong></a> <a class="jump-badge" href="#demo-echarts">Demo 4 ↓</a></td>
-        <td class="yes">Yes</td>
-        <td>Client-side canvas/SVG driven by a single option object.</td>
+      <tr class="jump" data-target="#d3">
+        <td>D3.js</td><td class="yes">Yes</td><td>Client-side SVG/canvas; no build step required.</td>
+        <td><a class="jump-arrow" href="#d3">2 · D3.js <span aria-hidden="true">↘</span></a></td>
       </tr>
-      <tr>
-        <td><a href="#demo-plotly"><strong>Plotly</strong></a> <a class="jump-badge" href="#demo-plotly">Demo 5 ↓</a></td>
-        <td class="yes">Yes</td>
-        <td>Standalone HTML with <code>plotly.js</code> (inline or vendored).</td>
+      <tr class="jump" data-target="#bokeh">
+        <td>Bokeh (standalone)</td><td class="yes">Yes</td><td><code>save(..., resources=INLINE)</code>; the BokehJS runtime is in the file.</td>
+        <td><a class="jump-arrow" href="#bokeh">6 · Bokeh <span aria-hidden="true">↘</span></a></td>
       </tr>
-      <tr>
-        <td><a href="#demo-bokeh"><strong>Bokeh (standalone)</strong></a> <a class="jump-badge" href="#demo-bokeh">Demo 6 ↓</a></td>
-        <td class="yes">Yes</td>
-        <td><code>save(..., resources=INLINE)</code>; linked views work with no Bokeh server.</td>
+      <tr><td>Bokeh server, Shiny, Panel server</td><td class="no">No</td><td>Needs a running Python/R process. Use a hosted service or a WASM build.</td><td class="none">—</td></tr>
+      <tr><td>Datashader</td><td class="partial">Static only</td><td>Export the shaded PNG; interactive zoom needs a server or Panel/WASM.</td><td class="none">—</td></tr>
+      <tr><td>deck.gl</td><td class="yes">Yes</td><td>WebGL/WebGPU in the browser; the data must be static files.</td><td class="none">—</td></tr>
+      <tr class="jump" data-target="#echarts">
+        <td>ECharts</td><td class="yes">Yes</td><td>Client-side canvas/SVG.</td>
+        <td><a class="jump-arrow" href="#echarts">4 · ECharts <span aria-hidden="true">↘</span></a></td>
       </tr>
-      <tr>
-        <td><a href="../slides-static.html">ggplot2, plotnine, matplotlib, seaborn</a></td>
-        <td class="yes">Yes, as images</td>
-        <td>Render locally or in CI; commit PNG/SVG or embed them in HTML (Deck 1).</td>
-      </tr>
-      <tr>
-        <td><a href="../slides-throughput.html">Datashader</a></td>
-        <td class="partial">Static only</td>
-        <td>Export the shaded PNG; interactive re-binning needs a server (Deck 3).</td>
-      </tr>
-      <tr>
-        <td><a href="../resources/#high-throughput">deck.gl</a></td>
-        <td class="yes">Yes</td>
-        <td>WebGL/WebGPU in the browser; data must be static files.</td>
-      </tr>
-      <tr>
-        <td><a href="../resources/#quarto-compatibility">Quarto</a></td>
-        <td class="yes">Yes</td>
-        <td>Render to HTML; OJS and widgets are client-side, PDF output is separate.</td>
-      </tr>
-      <tr>
-        <td><a href="https://jobsch-vis.hf.space">Bokeh server, Shiny, Panel, Gradio</a></td>
-        <td class="no">No</td>
-        <td>Needs a running Python/R process. Use a hosted service (like our Space) or WASM.</td>
-      </tr>
-      <tr>
-        <td><a href="../resources/#exploration-no-code-and-desktop">Datawrapper, Flourish</a></td>
-        <td class="partial">Embeds</td>
-        <td>Use their embed URL or export a static image; check the licence and link lifetime.</td>
-      </tr>
-      <tr>
-        <td><a href="../resources/#exploration-no-code-and-desktop">Tableau, Power BI</a></td>
-        <td class="no">No</td>
-        <td>Only public embeds; workbooks require the vendor platform.</td>
-      </tr>
-      <tr>
-        <td><a href="../resources/#exploration-no-code-and-desktop">Gephi, QGIS, Inkscape</a></td>
-        <td class="no">No</td>
-        <td>Desktop tools; export an image or SVG and publish that.</td>
-      </tr>
+      <tr><td>Quarto</td><td class="yes">Yes</td><td>Render to HTML; OJS and widgets are client-side, PDF output is separate.</td><td class="none">—</td></tr>
+      <tr><td>Datawrapper, Flourish</td><td class="partial">Embeds</td><td>Use their embed URL or export a static image; check the licence and link lifetime.</td><td class="none">—</td></tr>
+      <tr><td>Tableau, Power BI</td><td class="no">No</td><td>Only public embeds; the workbooks need the vendor platform.</td><td class="none">—</td></tr>
+      <tr><td>Gephi, QGIS, Inkscape</td><td class="no">No</td><td>Desktop tools; export an image or SVG and publish that.</td><td class="none">—</td></tr>
     </tbody>
   </table>
   </div>
 
-  <div id="load-error" class="error-banner" hidden role="alert"></div>
+  <p style="font-size:0.9rem;color:#344b56;margin:0.4rem 0 0;">
+    <strong>How to read the panels.</strong> Every live chart uses the same 1,659 trials. The
+    x-axis is log word frequency, the y-axis is reaction time in milliseconds, and each dot is
+    one trial, not one subject mean. The point clouds clip the y-axis to 300–1400 ms so that a
+    few long trials do not squash the pattern; the line or bars summarise the trend, and the bar
+    panel starts at zero because bars should. Each panel names one interaction to try, and the
+    code is folded away underneath.
+  </p>
 
-  <!-- 1. Observable Plot -->
-  <section id="demo-plot" class="demo">
-    <div class="demo-header">
+  <section class="demo" id="observable-plot">
+    <div class="demo-head">
       <h2>1. Observable Plot</h2>
-      <a class="top-link" href="#what-runs-where">Back to table ↑</a>
+      <a class="back-table" href="#table">↑ back to table</a>
     </div>
-    <p>A grammar of graphics in JavaScript: a dot mark plus 24-bin medians, in about twenty lines.</p>
-    <div id="plot" class="chart"></div>
+    <div class="tags">
+      <span class="tag">grammar of graphics</span>
+      <span class="tag">about 20 lines</span>
+      <span class="tag alt">hover for a tooltip</span>
+    </div>
+    <p>
+      <strong>What it is.</strong> Observable Plot is a small grammar of graphics for JavaScript.
+      You describe marks — dots, lines, rules, tips — and Plot chooses the scales, axes, and
+      legend. It is the closest thing in the browser to <code>ggplot2</code>: the two marks below
+      map to <code>geom_point()</code> plus a binned summary line.
+    </p>
+    <p>
+      <strong>What is plotted.</strong> The blue dots are individual trials. The coral line joins
+      the <em>median</em> RT in roughly 24 frequency bins, dropping bins with fewer than five trials. A
+      median is used because RT distributions have a long right tail; a mean would be pulled
+      around by a handful of slow trials. This is the same aggregation as a
+      <code>stat_summary()</code> layer in ggplot2.
+    </p>
+    <div class="try">
+      <strong>Try it:</strong> hover over the cloud. The tip shows the word, subject, semantic
+      class, frequency, and RT, and a dashed rule follows the pointer. The nearest point wins,
+      which is why the tip can sit between visible dots in a dense area.
+    </div>
+    <div id="plot" class="chart" role="img" aria-label="Scatter plot of reaction time against log word frequency, with a binned median line and a hover tooltip"></div>
     <p class="meta">Observable Plot 0.6.19 · data: <code>../data/lexdec.csv</code> · y-axis clipped to 300–1400 ms</p>
+    <details class="snippet">
+      <summary>Code — the whole panel (JavaScript)</summary>
+      <div class="code-wrap"><pre><code>const rows = await d3.csv("../data/lexdec.csv", d =&gt; ({
+  word: d.Word,
+  subject: d.Subject,
+  cls: d.Class,
+  freq: +d.Frequency,
+  rt: Math.exp(+d.RT)              // CSV stores log(ms)
+}));
 
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <span class="prompt-label">Example AI prompt</span>
-        <button class="copy-btn" type="button" data-copy-target="prompt-plot">Copy prompt</button>
-      </div>
-      <p id="prompt-plot" class="prompt-text">Create a standalone HTML page with Observable Plot that loads ../data/lexdec.csv, plots Frequency vs. exp(RT) clipped to 300–1400 ms as semi-transparent dots (#005176), and overlays a 24-bin median line (#ea564f) keeping bins with n &gt;= 5.</p>
-    </div>
-
-    <details class="code-panel">
-      <summary>Show code snippet (JavaScript — Observable Plot)</summary>
-      <div class="code-wrap">
-        <button class="copy-btn" type="button" data-copy-target="code-plot">Copy code</button>
-<pre><code id="code-plot">const binner = d3.bin().domain(domain).thresholds(24).value(d =&gt; d.freq);
-const medians = binner(rows)
-  .map(b =&gt; ({ freq: (b.x0 + b.x1) / 2, median: d3.median(b, d =&gt; d.rt), n: b.length }))
+// Binned medians: 24 bins, keep bins with at least 5 trials.
+const domain = d3.extent(rows, d =&gt; d.freq)
+  .map((v, i) =&gt; i === 0 ? v - 0.05 : v + 0.05);
+const medians = d3.bin()
+  .domain(domain)
+  .thresholds(24)
+  .value(d =&gt; d.freq)(rows)
+  .map(b =&gt; ({
+    freq: (b.x0 + b.x1) / 2,
+    median: d3.median(b, d =&gt; d.rt),
+    n: b.length
+  }))
   .filter(d =&gt; d.n &gt;= 5);
 
 document.querySelector("#plot").append(
   Plot.plot({
-    width: 980, height: 380, marginLeft: 62, grid: true,
-    x: { label: "log word frequency", domain, labelAnchor: "center" },
-    y: { label: "RT (ms)", domain: [300, 1400], labelAnchor: "center" },
+    width: 980,
+    height: 380,
+    marginLeft: 62,
+    x: { label: "log word frequency" },
+    y: { label: "RT (ms)", domain: [300, 1400] },
+    grid: true,
     marks: [
-      Plot.dot(rows, { x: "freq", y: "rt", fill: "#005176", fillOpacity: 0.22, r: 2 }),
-      Plot.line(medians, { x: "freq", y: "median", stroke: "#ea564f", strokeWidth: 2 }),
+      Plot.dot(rows, { x: "freq", y: "rt", r: 2, fillOpacity: 0.22 }),
+      Plot.line(medians, { x: "freq", y: "median", stroke: "#ea564f" }),
+
+      // Interaction: these two marks are driven by the pointer.
+      Plot.ruleX(rows, Plot.pointerX({
+        x: "freq", stroke: "#ea564f", strokeDasharray: "3,3"
+      })),
+      Plot.tip(rows, Plot.pointer({
+        x: "freq", y: "rt", maxRadius: 24,
+        title: d =&gt; `${d.word} · ${d.subject}
+class ${d.cls} · freq ${d.freq.toFixed(2)}
+RT ${d.rt.toFixed(0)} ms`
+      }))
     ]
   })
-);</code></pre>
-      </div>
+);</code></pre></div>
     </details>
   </section>
 
-  <!-- 2. D3.js -->
-  <section id="demo-d3" class="demo">
-    <div class="demo-header">
+  <section class="demo" id="d3">
+    <div class="demo-head">
       <h2>2. D3.js</h2>
-      <a class="top-link" href="#what-runs-where">Back to table ↑</a>
+      <a class="back-table" href="#table">↑ back to table</a>
     </div>
-    <p>No grammar: bins, scales, axes, and rectangles placed by hand — mean RT across 8 frequency bins (compared with the 24-bin medians in the Plot panel above).</p>
-    <div id="d3" class="chart"></div>
-    <p class="meta">D3 7.9.2 · mean RT by frequency bin</p>
-
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <span class="prompt-label">Example AI prompt</span>
-        <button class="copy-btn" type="button" data-copy-target="prompt-d3">Copy prompt</button>
-      </div>
-      <p id="prompt-d3" class="prompt-text">Using D3 v7, load ../data/lexdec.csv, bin Frequency into 8 equal bins, compute mean exp(RT) per bin, and draw a responsive SVG bar chart (viewBox 980x380, bar fill #005176) with labelled x/y axes and a descriptive aria-label.</p>
+    <div class="tags">
+      <span class="tag">toolkit, not a grammar</span>
+      <span class="tag">full control</span>
+      <span class="tag alt">hover or Tab to a bar</span>
     </div>
+    <p>
+      <strong>What it is.</strong> D3 is the layer underneath many chart libraries: scales, binning,
+      axes, shapes, selections, and transitions. It does not decide what a chart is. Here every
+      rectangle, tick, and label is placed by hand, which is why this panel is longer than the
+      Plot one even though it shows less.
+    </p>
+    <p>
+      <strong>What is plotted.</strong> The same trials are cut into eight equal-width frequency
+      bins. The bars show the <em>mean</em> RT per bin (the Plot panel uses a median), and the
+      number above each bar repeats that mean so the scale can be read without hovering. The
+      tooltip adds the exact bin edges and the trial count. Eight wide bins are used so that each
+      bar rests on enough trials to be stable.
+    </p>
+    <div class="try">
+      <strong>Try it:</strong> hover a bar, or press <kbd>Tab</kbd> until a bar has focus. It
+      turns coral, a tooltip reports the exact bin edges, mean RT, and <em>n</em>, and the native
+      SVG <code>&lt;title&gt;</code> gives the same summary to a screen reader. This is the
+      interaction you would otherwise get for free from Plot or Vega-Lite.
+    </div>
+    <div id="d3-chart" class="chart" role="group" aria-label="Bar chart of mean reaction time in eight log-frequency bins. Use Tab to move between bars."></div>
+    <p class="meta">D3 7.9.2 · mean RT by frequency bin · hover for exact values</p>
+    <details class="snippet">
+      <summary>Code — bins, bars, and the hover tooltip (JavaScript)</summary>
+      <div class="code-wrap"><pre><code>// rows: the shared parsed CSV from the Plot panel above.
+const domain = d3.extent(rows, d =&gt; d.freq)
+  .map((v, i) =&gt; i === 0 ? v - 0.05 : v + 0.05);
+const step = (domain[1] - domain[0]) / 8;
+const bins = d3.bin()
+  .domain(domain)
+  .thresholds(d3.range(domain[0] + step, domain[1], step))
+  .value(d =&gt; d.freq)(rows)
+  .map(b =&gt; ({
+    x0: b.x0,
+    x1: b.x1,
+    mean: d3.mean(b, d =&gt; d.rt),
+    n: b.length
+  }));
 
-    <details class="code-panel">
-      <summary>Show code snippet (JavaScript — D3.js)</summary>
-      <div class="code-wrap">
-        <button class="copy-btn" type="button" data-copy-target="code-d3">Copy code</button>
-<pre><code id="code-d3">const d3bins = d3.bin().domain(domain).thresholds(8).value(d =&gt; d.freq)(rows);
-const summary = d3bins.map(b =&gt; ({ x0: b.x0, mean: d3.mean(b, d =&gt; d.rt) }));
+const margin = { top: 20, right: 20, bottom: 55, left: 65 };
+const w = 980 - margin.left - margin.right;
+const h = 380 - margin.top - margin.bottom;
 
-const m = { top: 20, right: 20, bottom: 55, left: 65 };
-const w = 980 - m.left - m.right, h = 380 - m.top - m.bottom;
-const svg = d3.select("#d3").append("svg").attr("viewBox", [0, 0, 980, 380]);
-const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+const svg = d3.select("#d3-chart").append("svg")
+  .attr("viewBox", [0, 0, 980, 380]);
+const g = svg.append("g")
+  .attr("transform", `translate(${margin.left},${margin.top})`);
 
-const x = d3.scaleBand().domain(d3.range(summary.length)).range([0, w]).padding(0.18);
-const y = d3.scaleLinear().domain([0, d3.max(summary, d =&gt; d.mean) * 1.06]).nice().range([h, 0]);
+const x = d3.scaleBand()
+  .domain(d3.range(bins.length))
+  .range([0, w])
+  .padding(0.18);
+const y = d3.scaleLinear()
+  .domain([0, d3.max(bins, d =&gt; d.mean) * 1.06])
+  .nice()
+  .range([h, 0]);
 
-g.append("g").attr("transform", `translate(0,${h})`)
-  .call(d3.axisBottom(x).tickFormat(i =&gt; summary[i].x0.toFixed(1)));
-g.append("g").call(d3.axisLeft(y));
+const tip = d3.select("#d3-chart").append("div").attr("class", "chart-tip");
 
-g.selectAll("rect").data(summary).join("rect")
-  .attr("x", (d, i) =&gt; x(i)).attr("y", d =&gt; y(d.mean))
-  .attr("width", x.bandwidth()).attr("height", d =&gt; h - y(d.mean))
-  .attr("fill", "#005176");</code></pre>
-      </div>
+g.selectAll("rect")
+  .data(bins)
+  .join("rect")
+  .attr("x", (d, i) =&gt; x(i))
+  .attr("y", d =&gt; y(d.mean))
+  .attr("width", x.bandwidth())
+  .attr("height", d =&gt; h - y(d.mean))
+  .attr("fill", "#005176")
+  .on("pointerenter", function (event, d) {
+    d3.select(this).attr("fill", "#ea564f");
+    tip.style("opacity", 1).html(
+      `&lt;strong&gt;${d.x0.toFixed(2)}–${d.x1.toFixed(2)}&lt;/strong&gt;&lt;br&gt;` +
+      `mean ${d.mean.toFixed(0)} ms&lt;br&gt;n = ${d.n}`
+    );
+  })
+  .on("pointermove", event =&gt; {
+    const [mx, my] = d3.pointer(event, document.querySelector("#d3-chart"));
+    tip.style("left", `${mx}px`).style("top", `${my}px`);
+  })
+  .on("pointerleave", function () {
+    d3.select(this).attr("fill", "#005176");
+    tip.style("opacity", 0);
+  });
+
+// Axes are drawn manually too.
+g.append("g")
+  .attr("transform", `translate(0,${h})`)
+  .call(d3.axisBottom(x).tickFormat(i =&gt; bins[i].x0.toFixed(1)));
+g.append("g").call(d3.axisLeft(y));</code></pre></div>
     </details>
   </section>
 
-  <!-- 3. Vega-Lite -->
-  <section id="demo-vega" class="demo">
-    <div class="demo-header">
+  <section class="demo" id="vega-lite">
+    <div class="demo-head">
       <h2>3. Vega-Lite</h2>
-      <a class="top-link" href="#what-runs-where">Back to table ↑</a>
+      <a class="back-table" href="#table">↑ back to table</a>
     </div>
-    <p>A declarative JSON specification. Drag to pan, scroll to zoom; the interaction is part of the spec.</p>
-    <div id="vega" class="chart"></div>
-    <p class="meta">Vega-Lite 6.5.0 · vega-embed 7.4.0</p>
-
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <span class="prompt-label">Example AI prompt</span>
-        <button class="copy-btn" type="button" data-copy-target="prompt-vega">Copy prompt</button>
-      </div>
-      <p id="prompt-vega" class="prompt-text">Write a Vega-Lite JSON spec rendered with vega-embed (canvas renderer, container width) for ../data/lexdec.csv plotting Frequency vs. exp(RT) clipped to 300–1400 ms, with tooltips for Word, Subject, and RT, plus pan/zoom bound to the scales.</p>
+    <div class="tags">
+      <span class="tag">declarative JSON</span>
+      <span class="tag">Altair’s output format</span>
+      <span class="tag alt">shift-drag to brush</span>
     </div>
-
-    <details class="code-panel">
-      <summary>Show code snippet (JSON — Vega-Lite spec)</summary>
-      <div class="code-wrap">
-        <button class="copy-btn" type="button" data-copy-target="code-vega">Copy code</button>
-<pre><code id="code-vega">const vlSpec = {
-  width: "container",
-  height: 360,
-  autosize: { type: "fit-x", contains: "padding" },
-  data: { values: rows },
-  mark: { type: "point", size: 12, opacity: 0.4, color: "#005176" },
-  encoding: {
-    x: { field: "freq", type: "quantitative", title: "log word frequency" },
-    y: { field: "rt", type: "quantitative", title: "RT (ms)", scale: { domain: [300, 1400] } },
-    tooltip: [
-      { field: "word", title: "word" },
-      { field: "subject", title: "subject" },
-      { field: "rt", title: "RT (ms)", format: ".0f" }
+    <p>
+      <strong>What it is.</strong> A Vega-Lite chart is a JSON specification, not a program. The
+      data, encodings, and interaction are declared; <code>vega-embed</code> compiles the spec to
+      a Vega runtime. Altair emits exactly this JSON from Python, so a figure can move between
+      the notebook and the web page without being redrawn.
+    </p>
+    <p>
+      <strong>What is plotted.</strong> The same trial-level points, now coloured by semantic
+      class. Because the class is a nominal field, Vega-Lite adds a legend for free, and clicking
+      a legend entry hides that class. The axis domains stay fixed at 300–1400 ms; this panel
+      spends its drag gesture on a brush rather than on panning.
+    </p>
+    <div class="try">
+      <strong>Try it:</strong> hold <kbd>Shift</kbd> and drag a rectangle. Selected points stay
+      dark while the rest fade; the selection is a real data query, not a screenshot overlay.
+      Double-click the chart to clear the brush. Pan and zoom are also a spec one-liner
+      (<code>bind: "scales"</code>), but they claim the same drag gesture, so this example shows
+      the brush instead.
+    </div>
+    <div id="vega" class="chart" role="img" aria-label="Interactive scatter plot of reaction time against frequency, coloured by semantic class, with a shift-drag brush"></div>
+    <p class="meta">Vega-Lite 6.5.0 · vega-embed 7.4.0 · brush with Shift + drag · double-click to clear</p>
+    <details class="snippet">
+      <summary>Code — the declarative spec (Vega-Lite JSON; <code>rows</code> is the parsed CSV)</summary>
+      <div class="code-wrap"><pre><code>{
+  "width": 940,
+  "height": 360,
+  "data": { "values": rows },
+  "mark": { "type": "point", "size": 14, "clip": true },
+  "encoding": {
+    "x": { "field": "freq", "type": "quantitative",
+           "title": "log word frequency", "scale": { "zero": false } },
+    "y": { "field": "rt", "type": "quantitative", "title": "RT (ms)",
+           "scale": { "domain": [300, 1400] } },
+    "color": {
+      "field": "cls", "type": "nominal", "title": "class",
+      "scale": {
+        "domain": ["animal", "plant"],
+        "range": ["#005176", "#ea564f"]
+      }
+    },
+    "opacity": {
+      "condition": { "param": "brush", "value": 0.85 },
+      "value": 0.35
+    },
+    "tooltip": [
+      { "field": "word", "title": "word" },
+      { "field": "subject", "title": "subject" },
+      { "field": "cls", "title": "class" },
+      { "field": "freq", "title": "log frequency", "format": ".2f" },
+      { "field": "rt", "title": "RT (ms)", "format": ".0f" }
     ]
   },
-  params: [{ name: "zoom", select: "interval", bind: "scales" }]
-};
-vegaEmbed("#vega", vlSpec, { actions: false, renderer: "canvas" });</code></pre>
-      </div>
+  "params": [
+    {
+      "name": "brush",
+      "select": {
+        "type": "interval",
+        "encodings": ["x", "y"],
+        "on": "[pointerdown[event.shiftKey], window:pointerup] &gt; pointermove"
+      },
+      "empty": false
+    }
+  ]
+}</code></pre></div>
     </details>
   </section>
 
-  <!-- 4. ECharts -->
-  <section id="demo-echarts" class="demo">
-    <div class="demo-header">
-      <h2>4. Apache ECharts</h2>
-      <a class="top-link" href="#what-runs-where">Back to table ↑</a>
+  <section class="demo" id="echarts">
+    <div class="demo-head">
+      <h2>4. ECharts</h2>
+      <a class="back-table" href="#table">↑ back to table</a>
     </div>
-    <p>A canvas renderer with tooltips and inside zoom. The option object is the whole figure.</p>
-    <div id="echarts" style="width:100%; height:420px;"></div>
-    <p class="meta">ECharts 6.1.0 · tooltip shows word, subject, frequency, and RT</p>
-
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <span class="prompt-label">Example AI prompt</span>
-        <button class="copy-btn" type="button" data-copy-target="prompt-echarts">Copy prompt</button>
-      </div>
-      <p id="prompt-echarts" class="prompt-text">Build an Apache ECharts canvas scatter plot of Frequency vs. exp(RT) (300–1400 ms) from ../data/lexdec.csv, with hover tooltips showing word, subject, frequency, and RT, inside zoom, a bottom zoom slider, and responsive resize.</p>
+    <div class="tags">
+      <span class="tag">canvas renderer</span>
+      <span class="tag">dashboard polish</span>
+      <span class="tag alt">legend toggle · zoom · save PNG</span>
     </div>
+    <p>
+      <strong>What it is.</strong> ECharts is a canvas-first charting library from Apache. One
+      option object describes the axes, series, tooltip, legend, and toolbox; the runtime handles
+      hit-testing and redraw. It is heavier than Plot but ships the kind of controls people expect
+      from a dashboard.
+    </p>
+    <p>
+      <strong>What is plotted.</strong> The same points, split into two series by semantic class
+      so that the legend can toggle each series independently. The two colours match the rest of
+      the page: blue for animals, coral for plants.
+    </p>
+    <div class="try">
+      <strong>Try it:</strong> hover a point for its word and subject. Use the mouse wheel or the
+      slider at the bottom to zoom, and click <em>animal</em> or <em>plant</em> in the legend to
+      hide that series. The toolbox at the top right restores the original view or downloads the
+      current canvas as a PNG.
+    </div>
+    <div id="echarts-chart" style="width:100%; height:440px;" role="img" aria-label="Interactive scatter plot with a class legend, zoom slider, and hover tooltip"></div>
+    <p class="meta">ECharts 6.1.0 · legend toggles classes · inside zoom and a slider · toolbox restores or exports</p>
+    <details class="snippet">
+      <summary>Code — series, legend, zoom, and toolbox (JavaScript)</summary>
+      <div class="code-wrap"><pre><code>// rows: the shared parsed CSV from the Plot panel above.
+const chart = echarts.init(document.querySelector("#echarts-chart"), null, {
+  renderer: "canvas"
+});
 
-    <details class="code-panel">
-      <summary>Show code snippet (JavaScript — Apache ECharts)</summary>
-      <div class="code-wrap">
-        <button class="copy-btn" type="button" data-copy-target="code-echarts">Copy code</button>
-<pre><code id="code-echarts">const chart = echarts.init(document.querySelector("#echarts"), null, { renderer: "canvas" });
+const classes = [
+  { name: "animal", color: "#005176" },
+  { name: "plant",  color: "#ea564f" }
+];
+
 chart.setOption({
   animation: false,
+  grid: { left: 70, right: 25, top: 48, bottom: 90 },
+  legend: { top: 4, left: 8, icon: "circle" },
+  toolbox: {
+    right: 8,
+    top: 2,
+    feature: { restore: {}, saveAsImage: { backgroundColor: "#fff" } }
+  },
   tooltip: {
     trigger: "item",
-    formatter: p =&gt; `${p.data[2]} (${p.data[3]})&lt;br&gt;freq ${p.data[0].toFixed(2)}&lt;br&gt;RT ${p.data[1].toFixed(0)} ms`
+    formatter: p =&gt; `&lt;strong&gt;${p.data[2]}&lt;/strong&gt; · ${p.data[3]}&lt;br&gt;` +
+      `${p.seriesName} · freq ${p.data[0].toFixed(2)}&lt;br&gt;` +
+      `RT ${p.data[1].toFixed(0)} ms`
   },
-  xAxis: { type: "value", name: "log word frequency", scale: true },
-  yAxis: { type: "value", name: "RT (ms)", min: 300, max: 1400 },
-  dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 8 }],
-  series: [{
-    type: "scatter", symbolSize: 6,
-    itemStyle: { color: "#005176", opacity: 0.45 },
-    data: rows.map(r =&gt; [r.freq, r.rt, r.word, r.subject])
-  }]
-});</code></pre>
-      </div>
+  xAxis: {
+    type: "value", name: "log word frequency",
+    nameLocation: "middle", nameGap: 36, scale: true
+  },
+  yAxis: {
+    type: "value", name: "RT (ms)", nameLocation: "middle",
+    nameGap: 45, nameRotate: 90, min: 300, max: 1400
+  },
+  dataZoom: [
+    { type: "inside" },
+    { type: "slider", height: 18, bottom: 8 }
+  ],
+  series: classes.map(c =&gt; ({
+    name: c.name,
+    type: "scatter",
+    symbolSize: 6,
+    itemStyle: { color: c.color, opacity: 0.55 },
+    emphasis: { focus: "series" },
+    data: rows
+      .filter(r =&gt; r.cls === c.name)
+      .map(r =&gt; [r.freq, r.rt, r.word, r.subject])
+  }))
+});
+
+window.addEventListener("resize", () =&gt; chart.resize());</code></pre></div>
     </details>
   </section>
 
-  <!-- 5. Plotly -->
-  <section id="demo-plotly" class="demo">
-    <div class="demo-header">
+  <section class="demo" id="plotly">
+    <div class="demo-head">
       <h2>5. Plotly (standalone HTML)</h2>
-      <a class="top-link" href="#what-runs-where">Back to table ↑</a>
+      <a class="back-table" href="#table">↑ back to table</a>
     </div>
-    <p>The widget from the exploration deck, embedded in an iframe. It carries its own copy of plotly.js, so it works without a build step.</p>
+    <div class="tags">
+      <span class="tag">Python-made widget</span>
+      <span class="tag">self-contained file</span>
+      <span class="tag alt">hover · zoom · select · PNG</span>
+    </div>
+    <p>
+      <strong>What it is.</strong> The widget used in the exploration deck, written out as a
+      standalone HTML file and embedded below in an iframe. It carries its own copy of
+      <code>plotly.js</code>, so it works on a static host with no build step and no Python
+      process. That convenience has a cost: the file is about 4.9 MB. It is generated by
+      <a href="../scripts/make-exploration-figures.py"><code>scripts/make-exploration-figures.py</code></a>;
+      rerun that script to rebuild it.
+    </p>
+    <p>
+      <strong>What is plotted.</strong> The trial-level points, coloured by class, with a hover
+      card for word, subject, length, and RT. Plotly's modebar adds zoom, pan, box and lasso
+      selection, reset, and a PNG export without any extra code.
+    </p>
+    <div class="try">
+      <strong>Try it:</strong> hover a point, then use the modebar at the top right. Box-select or
+      lasso a cluster to highlight it; double-click to reset. The iframe is lazy-loaded, so the
+      first paint waits until you scroll this far.
+    </div>
     <iframe src="../widgets/lexdec-plotly.html" height="520" loading="lazy" title="Plotly lexical decision widget"></iframe>
-    <p class="meta">Plotly · <a href="../widgets/lexdec-plotly.html">open full screen</a></p>
-
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <span class="prompt-label">Example AI prompt</span>
-        <button class="copy-btn" type="button" data-copy-target="prompt-plotly">Copy prompt</button>
-      </div>
-      <p id="prompt-plotly" class="prompt-text">In Python with plotly.express, load data/lexdec.csv, compute RT_ms = np.exp(RT), and make a scatter plot of Frequency vs. RT_ms coloured by Class (#005176, #ea564f) with Word, Subject, and Length on hover. Save a self-contained HTML file with include_plotlyjs=True.</p>
-    </div>
-
-    <details class="code-panel">
-      <summary>Show code snippet (Python — plotly.express)</summary>
-      <div class="code-wrap">
-        <button class="copy-btn" type="button" data-copy-target="code-plotly">Copy code</button>
-<pre><code id="code-plotly">import numpy as np, pandas as pd
+    <p class="meta">Plotly 7.2.0 · <a href="../widgets/lexdec-plotly.html">open full screen</a> · standalone HTML (about 4.9 MB)</p>
+    <details class="snippet">
+      <summary>Code — export the widget from Python</summary>
+      <div class="code-wrap"><pre><code>import numpy as np
+import pandas as pd
 import plotly.express as px
 
 df = pd.read_csv("data/lexdec.csv")
 df["RT_ms"] = np.exp(df["RT"])
 
 fig = px.scatter(
-    df, x="Frequency", y="RT_ms", color="Class",
+    df,
+    x="Frequency",
+    y="RT_ms",
+    color="Class",
     hover_data=["Word", "Subject", "Length"],
-    color_discrete_sequence=["#005176", "#ea564f"],
     labels={"Frequency": "log word frequency", "RT_ms": "RT (ms)"},
-    title="Hover a point: which word, which subject?",
+    title="Hover a point: which word, which subject?"
 )
-fig.update_layout(template="simple_white")
-fig.write_html("widgets/lexdec-plotly.html", include_plotlyjs=True)</code></pre>
-      </div>
+fig.update_traces(marker=dict(size=6, opacity=0.6, line=dict(width=0)))
+fig.update_layout(template="simple_white", font=dict(family="Albert Sans"))
+
+# Inline the runtime: one file, no network, no build step.
+fig.write_html(
+    "widgets/lexdec-plotly.html",
+    include_plotlyjs=True,
+    full_html=True
+)</code></pre></div>
     </details>
   </section>
 
-  <!-- 6. Bokeh -->
-  <section id="demo-bokeh" class="demo">
-    <div class="demo-header">
+  <section class="demo" id="bokeh">
+    <div class="demo-head">
       <h2>6. Bokeh (standalone HTML)</h2>
-      <a class="top-link" href="#what-runs-where">Back to table ↑</a>
+      <a class="back-table" href="#table">↑ back to table</a>
     </div>
-    <p>Bokeh's main strength is <strong>linked views</strong> (two panels sharing one <code>ColumnDataSource</code>); here <code>resources=INLINE</code> puts the BokehJS runtime directly in one offline HTML file with no server.</p>
-    <iframe src="../widgets/lexdec-bokeh.html" height="480" loading="lazy" title="Bokeh lexical decision widget"></iframe>
-    <p class="meta">Bokeh · <a href="../widgets/lexdec-bokeh.html">open full screen</a></p>
-
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <span class="prompt-label">Example AI prompt</span>
-        <button class="copy-btn" type="button" data-copy-target="prompt-bokeh">Copy prompt</button>
-      </div>
-      <p id="prompt-bokeh" class="prompt-text">In Python with Bokeh, put data/lexdec.csv (Frequency, Length, RT_ms = np.exp(RT), Word, Subject, Class) into one shared ColumnDataSource, draw two linked side-by-side scatters (Frequency vs. RT_ms and Length vs. RT_ms) with box_select, lasso_select, and HoverTool, and save offline HTML with resources=INLINE.</p>
+    <div class="tags">
+      <span class="tag">Python-first</span>
+      <span class="tag">linked tools</span>
+      <span class="tag alt">hover · pan · box zoom</span>
     </div>
-
-    <details class="code-panel">
-      <summary>Show code snippet (Python — Bokeh standalone + linked views)</summary>
-      <div class="code-wrap">
-        <button class="copy-btn" type="button" data-copy-target="code-bokeh">Copy code</button>
-<pre><code id="code-bokeh">from bokeh.layouts import row
+    <p>
+      <strong>What it is.</strong> Bokeh's linked hover without the Bokeh server:
+      <code>save(..., resources=INLINE)</code> puts the BokehJS runtime inside the HTML file.
+      This is the export you want when a figure must be archived or dropped on a static host;
+      widgets and Python callbacks still need a server. Like the Plotly file, it is rebuilt by
+      <a href="../scripts/make-exploration-figures.py"><code>scripts/make-exploration-figures.py</code></a>.
+    </p>
+    <p>
+      <strong>What is plotted.</strong> The same points in one series, with a hover tool that
+      reports word, subject, class, and RT. The toolbar supplies pan, wheel zoom, box zoom, and
+      reset. Bokeh's real strength appears when several plots share one
+      <code>ColumnDataSource</code> and a selection in one panel highlights the others; that
+      requires more than this single panel.
+    </p>
+    <div class="try">
+      <strong>Try it:</strong> hover a point, then drag to pan or use the wheel to zoom. The
+      toolbar's box-zoom is useful for isolating a frequency band; reset restores the full view.
+    </div>
+    <iframe src="../widgets/lexdec-bokeh.html" height="480" loading="lazy" style="width:700px;max-width:100%;display:block;margin:0 auto;" title="Bokeh lexical decision widget"></iframe>
+    <p class="meta">Bokeh 3.10.2 · <a href="../widgets/lexdec-bokeh.html">open full screen</a> · <code>resources=INLINE</code> · standalone HTML (about 1.4 MB)</p>
+    <details class="snippet">
+      <summary>Code — the standalone Bokeh file (Python)</summary>
+      <div class="code-wrap"><pre><code>import numpy as np
+import pandas as pd
 from bokeh.models import ColumnDataSource, HoverTool
 from bokeh.plotting import figure, save
 from bokeh.resources import INLINE
 
-source = ColumnDataSource(df)
-tools = "pan,wheel_zoom,box_select,lasso_select,reset"
+df = pd.read_csv("data/lexdec.csv")
+df["RT_ms"] = np.exp(df["RT"])
 
-p1 = figure(width=460, height=380, tools=tools,
-            x_axis_label="log word frequency", y_axis_label="RT (ms)")
-p1.scatter("Frequency", "RT_ms", source=source, size=6, alpha=0.55, color="#005176")
-p1.add_tools(HoverTool(tooltips=[("word", "@Word"), ("subject", "@Subject"), ("RT", "@RT_ms{0} ms")]))
+source = ColumnDataSource(
+    df[["Frequency", "RT_ms", "Word", "Subject", "Class"]]
+      .rename(columns={"Frequency": "frequency", "RT_ms": "rt"})
+)
 
-# Add a second panel sharing the same ColumnDataSource for linked brushing:
-p2 = figure(width=460, height=380, tools=tools,
-            x_axis_label="word length", y_axis_label="RT (ms)")
-p2.scatter("Length", "RT_ms", source=source, size=6, alpha=0.55, color="#005176")
+p = figure(
+    width=680,
+    height=420,
+    title="Bokeh: linked hover, no notebook required",
+    x_axis_label="log word frequency",
+    y_axis_label="RT (ms)",
+    tools="pan,wheel_zoom,box_zoom,reset",
+)
+p.scatter("frequency", "rt", source=source, size=6, alpha=0.55, color="#005176")
+p.add_tools(HoverTool(tooltips=[
+    ("word", "@Word"),
+    ("subject", "@Subject"),
+    ("class", "@Class"),
+    ("RT", "@rt{0} ms"),
+]))
 
-save(row(p1, p2), filename="widgets/lexdec-bokeh-linked.html", resources=INLINE)</code></pre>
-      </div>
+# Inline the runtime so the file works offline.
+save(p, filename="widgets/lexdec-bokeh.html", resources=INLINE, title="lexdec")</code></pre></div>
     </details>
+  </section>
+
+  <section class="choose" id="choosing">
+    <h2>Which one should I use?</h2>
+    <ul>
+      <li><strong>A paper figure that must never change:</strong> ggplot2, plotnine,
+        matplotlib, or seaborn — render once, commit the PDF/SVG, and stop.</li>
+      <li><strong>A quick interactive view that lives in the repository:</strong> Observable
+        Plot. One script tag, one container, and a short grammar that is easy to review.</li>
+      <li><strong>Interaction that a co-author can regenerate from Python:</strong> Altair or
+        Vega-Lite. Commit the spec; the browser does the rest.</li>
+      <li><strong>A mark or interaction that no library provides:</strong> D3. Budget for the
+        extra code, and remember that tooltips, focus states, and resizing are now yours.</li>
+      <li><strong>A polished dashboard with many series and export buttons:</strong> ECharts or
+        Plotly. Accept the larger runtime and keep a static fallback.</li>
+      <li><strong>Linked brushing across several Python-made panels:</strong> Bokeh, with one
+        shared <code>ColumnDataSource</code> and a selection tool.</li>
+    </ul>
+    <p style="font-size:0.86rem;color:#344b56;margin:0.6rem 0 0;">
+      The interaction itself is not free: every hover, brush, and zoom is code that has to be
+      tested in the exported file, not only in the notebook. The static image remains the version
+      of record.
+    </p>
   </section>
 </main>
 
 <footer>
   <p>
     Data: <code>languageR::lexdec</code> (1,659 trials, 21 subjects), via
-    <a href="../data/">the workshop data notes</a>. Libraries are vendored under
-    <code>vendor/</code> with their licences. No request leaves this page except the CSV and the
-    library files themselves.
+    <a href="../data/README.md">the workshop data notes</a>. Libraries are vendored under
+    <code>vendor/</code> with their licences. No request leaves this origin except the data CSV,
+    the two widget HTML files, the font files, and the vendored libraries.
   </p>
 </footer>
 
@@ -573,21 +905,50 @@ save(row(p1, p2), filename="widgets/lexdec-bokeh-linked.html", resources=INLINE)
 <script src="vendor/vega-embed-7.4.0.min.js"></script>
 <script src="vendor/echarts-6.1.0.min.js"></script>
 <script>
-// Copy buttons for prompts and code snippets
-document.querySelectorAll("[data-copy-target]").forEach(btn => {
-  btn.addEventListener("click", async () => {
-    const el = document.getElementById(btn.dataset.copyTarget);
-    if (!el) return;
-    const original = btn.textContent;
+/* ---------------------------------------------------------------------------
+   0. Navigation, copy buttons, and the loaded data
+--------------------------------------------------------------------------- */
+document.querySelectorAll("tr.jump").forEach(row => {
+  row.addEventListener("click", event => {
+    if (event.target.closest("a, button")) return;
+    const selection = window.getSelection();
+    if (selection && String(selection).length) return;
+    const target = document.querySelector(row.dataset.target);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
     try {
-      await navigator.clipboard.writeText(el.textContent.trim());
-      btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = original; }, 1400);
+      history.pushState(null, "", row.dataset.target);
     } catch {
-      btn.textContent = "Select & Ctrl+C";
-      setTimeout(() => { btn.textContent = original; }, 1800);
+      // file:// or a sandboxed iframe can refuse history updates; scrolling still works.
     }
   });
+});
+
+document.querySelectorAll("details.snippet").forEach(details => {
+  const pre = details.querySelector("pre");
+  const wrap = details.querySelector(".code-wrap");
+  if (!pre || !wrap) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy-btn";
+  button.textContent = "copy";
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.innerText);
+      button.textContent = "copied";
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = pre.innerText;
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      button.textContent = "copied";
+    }
+    setTimeout(() => { button.textContent = "copy"; }, 1600);
+  });
+  wrap.append(button);
 });
 
 (async () => {
@@ -636,12 +997,30 @@ document.querySelectorAll("[data-copy-target]").forEach(btn => {
       marks: [
         Plot.dot(rows, { x: "freq", y: "rt", fill: "#005176", fillOpacity: 0.22, r: 2 }),
         Plot.line(medians, { x: "freq", y: "median", stroke: "#ea564f", strokeWidth: 2 }),
+        Plot.ruleX(rows, Plot.pointerX({
+          x: "freq",
+          stroke: "#ea564f",
+          strokeOpacity: 0.55,
+          strokeDasharray: "3,3"
+        })),
+        Plot.tip(rows, Plot.pointer({
+          x: "freq",
+          y: "rt",
+          maxRadius: 24,
+          title: d => `${d.word} · ${d.subject}\n` +
+            `class ${d.cls} · freq ${d.freq.toFixed(2)}\n` +
+            `RT ${d.rt.toFixed(0)} ms`
+        }))
       ]
     })
   );
 
   // 2. D3 -----------------------------------------------------------------
-  const d3bins = d3.bin().domain(domain).thresholds(8).value(d => d.freq)(rows);
+  const step = (domain[1] - domain[0]) / 8;
+  const d3bins = d3.bin()
+    .domain(domain)
+    .thresholds(d3.range(domain[0] + step, domain[1], step))
+    .value(d => d.freq)(rows);
   const summary = d3bins.map(b => ({
     x0: b.x0,
     x1: b.x1,
@@ -652,10 +1031,13 @@ document.querySelectorAll("[data-copy-target]").forEach(btn => {
   const m = { top: 20, right: 20, bottom: 55, left: 65 };
   const w = 980 - m.left - m.right;
   const h = 380 - m.top - m.bottom;
-  const svg = d3.select("#d3").append("svg")
+  const chartDiv = document.querySelector("#d3-chart");
+  const svg = d3.select("#d3-chart").append("svg")
     .attr("viewBox", [0, 0, 980, 380])
     .attr("role", "img")
     .attr("aria-label", "Bar chart of mean reaction time by word-frequency bin");
+
+  const tip = d3.select("#d3-chart").append("div").attr("class", "chart-tip");
 
   const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
   const x = d3.scaleBand().domain(d3.range(summary.length)).range([0, w]).padding(0.18);
@@ -670,14 +1052,50 @@ document.querySelectorAll("[data-copy-target]").forEach(btn => {
     .call(d3.axisLeft(y))
     .selectAll("text").attr("font-size", 11);
 
-  g.selectAll("rect")
+  const bars = g.selectAll("rect")
     .data(summary)
     .join("rect")
     .attr("x", (d, i) => x(i))
     .attr("y", d => y(d.mean))
     .attr("width", x.bandwidth())
     .attr("height", d => h - y(d.mean))
-    .attr("fill", "#005176");
+    .attr("fill", "#005176")
+    .attr("tabindex", 0)
+    .on("pointerenter focus", function (event, d) {
+      d3.select(this).attr("fill", "#ea564f");
+      tip.style("opacity", 1).html(
+        `<strong>${d.x0.toFixed(2)}–${d.x1.toFixed(2)}</strong><br>` +
+        `mean ${d.mean.toFixed(0)} ms<br>n = ${d.n}`
+      );
+      if (event.type === "focus") {
+        const box = this.getBoundingClientRect();
+        const parent = chartDiv.getBoundingClientRect();
+        tip.style("left", `${box.left - parent.left + box.width / 2}px`)
+          .style("top", `${box.top - parent.top}px`);
+      }
+    })
+    .on("pointermove", event => {
+      const [mx, my] = d3.pointer(event, chartDiv);
+      tip.style("left", `${mx}px`).style("top", `${my}px`);
+    })
+    .on("pointerleave blur", function () {
+      d3.select(this).attr("fill", "#005176");
+      tip.style("opacity", 0);
+    });
+
+  bars.append("title")
+    .text(d => `${d.x0.toFixed(2)}–${d.x1.toFixed(2)}: mean ${d.mean.toFixed(0)} ms (n = ${d.n})`);
+
+  g.selectAll(".bar-label")
+    .data(summary)
+    .join("text")
+    .attr("class", "bar-label")
+    .attr("x", (d, i) => x(i) + x.bandwidth() / 2)
+    .attr("y", d => y(d.mean) - 6)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 10)
+    .attr("fill", "#547685")
+    .text(d => d.mean.toFixed(0));
 
   g.append("text")
     .attr("x", w / 2)
@@ -702,35 +1120,86 @@ document.querySelectorAll("[data-copy-target]").forEach(btn => {
     height: 360,
     autosize: { type: "fit-x", contains: "padding" },
     data: { values: rows },
-    mark: { type: "point", size: 12, opacity: 0.4, color: "#005176" },
+    mark: { type: "point", size: 14, clip: true },
     encoding: {
-      x: { field: "freq", type: "quantitative", title: "log word frequency" },
+      x: {
+        field: "freq",
+        type: "quantitative",
+        title: "log word frequency",
+        scale: { zero: false }
+      },
       y: {
         field: "rt",
         type: "quantitative",
         title: "RT (ms)",
         scale: { domain: [300, 1400] }
       },
+      color: {
+        field: "cls",
+        type: "nominal",
+        title: "class",
+        scale: { domain: ["animal", "plant"], range: ["#005176", "#ea564f"] }
+      },
+      opacity: {
+        condition: { param: "brush", value: 0.85 },
+        value: 0.35
+      },
       tooltip: [
         { field: "word", title: "word" },
         { field: "subject", title: "subject" },
+        { field: "cls", title: "class" },
+        { field: "freq", title: "log frequency", format: ".2f" },
         { field: "rt", title: "RT (ms)", format: ".0f" }
       ]
     },
-    params: [{ name: "zoom", select: "interval", bind: "scales" }]
+    params: [
+      {
+        name: "brush",
+        select: {
+          type: "interval",
+          encodings: ["x", "y"],
+          on: "[pointerdown[event.shiftKey], window:pointerup] > pointermove"
+        },
+        empty: false
+      }
+    ]
   };
 
-  vegaEmbed("#vega", vlSpec, { actions: false, renderer: "canvas" });
+  vegaEmbed("#vega", vlSpec, { actions: false, renderer: "canvas" })
+    .catch(error => console.error("Vega-Lite failed to render", error));
 
   // 4. ECharts ------------------------------------------------------------
-  const chart = echarts.init(document.querySelector("#echarts"), null, { renderer: "canvas" });
+  const chart = echarts.init(document.querySelector("#echarts-chart"), null, { renderer: "canvas" });
+  const classes = [
+    { name: "animal", color: "#005176" },
+    { name: "plant", color: "#ea564f" }
+  ];
   chart.setOption({
     animation: false,
-    grid: { left: 70, right: 25, top: 25, bottom: 90 },
+    grid: { left: 70, right: 25, top: 48, bottom: 90 },
+    legend: {
+      top: 4,
+      left: 8,
+      icon: "circle",
+      itemWidth: 10,
+      itemHeight: 10,
+      data: classes.map(c => c.name)
+    },
+    toolbox: {
+      right: 8,
+      top: 2,
+      feature: {
+        restore: {},
+        saveAsImage: { backgroundColor: "#fff", pixelRatio: 2 }
+      }
+    },
     tooltip: {
       trigger: "item",
+      confine: true,
       formatter: p =>
-        `${p.data[2]} (${p.data[3]})<br>freq ${p.data[0].toFixed(2)}<br>RT ${p.data[1].toFixed(0)} ms`
+        `<strong>${p.data[2]}</strong> · ${p.data[3]}<br>` +
+        `${p.seriesName} · freq ${p.data[0].toFixed(2)}<br>` +
+        `RT ${p.data[1].toFixed(0)} ms`
     },
     xAxis: {
       type: "value",
@@ -739,17 +1208,29 @@ document.querySelectorAll("[data-copy-target]").forEach(btn => {
       nameGap: 36,
       scale: true
     },
-    yAxis: { type: "value", name: "RT (ms)", nameLocation: "middle", nameGap: 45, nameRotate: 90, min: 300, max: 1400 },
+    yAxis: {
+      type: "value",
+      name: "RT (ms)",
+      nameLocation: "middle",
+      nameGap: 45,
+      nameRotate: 90,
+      min: 300,
+      max: 1400
+    },
     dataZoom: [
       { type: "inside" },
       { type: "slider", height: 18, bottom: 8 }
     ],
-    series: [{
+    series: classes.map(c => ({
+      name: c.name,
       type: "scatter",
       symbolSize: 6,
-      itemStyle: { color: "#005176", opacity: 0.45 },
-      data: rows.map(r => [r.freq, r.rt, r.word, r.subject])
-    }]
+      itemStyle: { color: c.color, opacity: 0.55 },
+      emphasis: { focus: "series" },
+      data: rows
+        .filter(r => r.cls === c.name)
+        .map(r => [r.freq, r.rt, r.word, r.subject])
+    }))
   });
   window.addEventListener("resize", () => chart.resize());
 })();

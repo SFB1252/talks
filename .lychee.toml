@@ -2,9 +2,12 @@
 # Replaces the former linkspector config; full option list: lychee.example.toml upstream.
 
 timeout = 20            # seconds per request
-max_retries = 3
+# Retry 5xx/429 responses for longer. Remote hosts occasionally answer
+# 502 Bad Gateway for a few seconds (e.g. Springer on 30 Nov 2026) even
+# though the link itself is healthy.
+max_retries = 5
 retry_wait_time = 5
-max_concurrency = 4
+max_concurrency = 8
 max_redirects = 10
 
 # Check self-repo blob links via raw.githubusercontent.com to avoid GitHub web

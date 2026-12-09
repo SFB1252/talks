@@ -37,6 +37,18 @@ jobs:
           done
 
       - name: Check links with lychee
+        id: lychee
+        # A single remote host answering 502 should not mark the whole run
+        # red. Keep the failure and retry once below; genuine dead links
+        # still fail on the second pass.
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config .lychee.toml --no-progress --verbose './**/*.md'
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Retry link check once after transient failures
+        if: steps.lychee.outcome == 'failure'
         uses: lycheeverse/lychee-action@v2
         with:
           args: --config .lychee.toml --no-progress --verbose './**/*.md'
